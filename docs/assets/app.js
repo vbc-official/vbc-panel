@@ -97,12 +97,13 @@
   const state = {
     mode: "demo", // "demo" | "live"
     lang: "vi",
-    theme: "dark",
+    theme: "light",
     activeModule: "dashboard",
+    sidebarFilter: "",
     authenticated: false,
     csrfToken: "",
     activeNodeId: "node-1",
-    aiOpen: true,
+    aiOpen: false,
     aiProvider: "builtin",
     aiMessages: [],
     deadman: {
@@ -112,6 +113,8 @@
       timerId: null
     },
     metrics: {
+      loadPct: 13,
+      loadAvg: 0.44,
       cpu: 24,
       ram: 41,
       ramUsedGb: 3.3,
@@ -121,6 +124,7 @@
       diskTotalGb: 160,
       netInMbps: 18.4,
       netOutMbps: 42.7,
+      netHistory: [18, 22, 19, 26, 24, 31, 28, 35, 30, 38, 34, 42],
       uptime: "42d 11h 18m",
       shieldScore: 98
     },
@@ -295,21 +299,70 @@
   // =========================================================================
   // 3. WEB CRYPTO HELPERS (CSPRNG + REAL SHA-256 HASH CHAIN)
   // =========================================================================
+  function sha256PureJs(str) {
+    const bytes = new TextEncoder().encode(str);
+    const K = [
+      0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+    ];
+    const H = [
+      0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+      0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
+    ];
+    const bitLen = bytes.length * 8;
+    const paddedLen = Math.ceil((bytes.length + 9) / 64) * 64;
+    const padded = new Uint8Array(paddedLen);
+    padded.set(bytes);
+    padded[bytes.length] = 0x80;
+    const view = new DataView(padded.buffer);
+    view.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+    view.setUint32(paddedLen - 4, bitLen >>> 0, false);
+
+    const w = new Uint32Array(64);
+    const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+    for (let i = 0; i < paddedLen; i += 64) {
+      for (let t = 0; t < 16; t++) {
+        w[t] = view.getUint32(i + t * 4, false);
+      }
+      for (let t = 16; t < 64; t++) {
+        const s0 = rotr(w[t - 15], 7) ^ rotr(w[t - 15], 18) ^ (w[t - 15] >>> 3);
+        const s1 = rotr(w[t - 2], 17) ^ rotr(w[t - 2], 19) ^ (w[t - 2] >>> 10);
+        w[t] = (w[t - 16] + s0 + w[t - 7] + s1) >>> 0;
+      }
+      let [a, b, c, d, e, f, g, h] = H;
+      for (let t = 0; t < 64; t++) {
+        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        const ch = (e & f) ^ (~e & g);
+        const temp1 = (h + S1 + ch + K[t] + w[t]) >>> 0;
+        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const temp2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + temp1) >>> 0;
+        d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+      }
+      H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0;
+      H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+      H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0;
+      H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+    }
+    return H.map((x) => x.toString(16).padStart(8, "0")).join("");
+  }
+
   async function sha256Hex(str) {
-    if (typeof crypto !== "undefined" && crypto.subtle) {
+    if (typeof window !== "undefined" && window.crypto && window.crypto.subtle) {
       const data = new TextEncoder().encode(str);
-      const digest = await crypto.subtle.digest("SHA-256", data);
+      const digest = await window.crypto.subtle.digest("SHA-256", data);
       return Array.from(new Uint8Array(digest))
         .map((b) => b.toString(16).padStart(2, "0"))
         .join("");
     }
-    // Fallback deterministic non-crypto hex only if SubtleCrypto is unavailable
-    let h = 0x811c9dc5;
-    for (let i = 0; i < str.length; i++) {
-      h ^= str.charCodeAt(i);
-      h = Math.imul(h, 0x01000193);
-    }
-    return (h >>> 0).toString(16).padStart(64, "0");
+    return sha256PureJs(str);
   }
 
   function generateCsprngPassword(len = 28) {
@@ -515,19 +568,28 @@
 
   function renderSidebar() {
     const nav = document.getElementById("sidebar-nav");
-    nav.innerHTML = MODULES.map((m) => {
-      const active = state.activeModule === m.id ? "active" : "";
-      let badge = "";
-      if (m.id === "websites") badge = `<span class="nav-badge">${state.websites.length}</span>`;
-      if (m.id === "nodes") badge = `<span class="nav-badge">${state.nodes.length}</span>`;
-      return `
-        <button type="button" class="nav-item ${active}" data-module="${m.id}">
-          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${m.icon}</svg>
-          <span>${esc(t(m.key))}</span>
-          ${badge}
-        </button>
-      `;
-    }).join("");
+    const q = (state.sidebarFilter || "").trim().toLowerCase();
+    const filtered = MODULES.filter((m) => {
+      if (!q) return true;
+      const label = (t(m.key) || "").toLowerCase();
+      return label.includes(q) || m.id.toLowerCase().includes(q);
+    });
+
+    nav.innerHTML = filtered.length
+      ? filtered.map((m) => {
+          const active = state.activeModule === m.id ? "active" : "";
+          let badge = "";
+          if (m.id === "websites") badge = `<span class="nav-badge">${state.websites.length}</span>`;
+          if (m.id === "nodes") badge = `<span class="nav-badge">${state.nodes.length}</span>`;
+          return `
+            <button type="button" class="nav-item ${active}" data-module="${m.id}">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${m.icon}</svg>
+              <span>${esc(t(m.key))}</span>
+              ${badge}
+            </button>
+          `;
+        }).join("")
+      : `<div style="padding:12px;font-size:12px;color:var(--text-dim)">${txt("Không tìm thấy mục nào", "No matching modules")}</div>`;
 
     nav.querySelectorAll(".nav-item").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -590,6 +652,10 @@
         "Hỏi về cấu hình Nginx, WAF, SSL, Docker hoặc dịch câu lệnh Linux...",
         "Ask about Nginx, WAF, SSL, Docker, or Linux commands..."
       );
+    }
+    const sidebarSearch = document.getElementById("sidebar-search");
+    if (sidebarSearch) {
+      sidebarSearch.placeholder = txt("Tìm kiếm (Ctrl+K)", "Search (Ctrl+K)");
     }
     const aiKey = document.getElementById("ai-api-key");
     if (aiKey) {
@@ -662,6 +728,60 @@
     bindModuleEvents();
   }
 
+  function aaPanelGaugeCardHtml(title, pct, subText) {
+    const clamped = Math.min(100, Math.max(0, Number(pct) || 0));
+    const r = 34;
+    const c = 2 * Math.PI * r;
+    const offset = c - (clamped / 100) * c;
+    const tone = clamped >= 85 ? "danger" : clamped >= 65 ? "warn" : "ok";
+    return `
+      <div class="card aapanel-gauge-card">
+        <div class="aapanel-ring-wrap">
+          <svg class="aapanel-ring-svg" viewBox="0 0 84 84" aria-hidden="true">
+            <circle class="aapanel-ring-bg" cx="42" cy="42" r="${r}"></circle>
+            <circle class="aapanel-ring-fg ${tone}" cx="42" cy="42" r="${r}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"></circle>
+          </svg>
+          <div class="aapanel-ring-pct">${clamped}%</div>
+        </div>
+        <div>
+          <div class="aapanel-gauge-title">${esc(title)}</div>
+          <div class="aapanel-gauge-sub">${esc(subText)}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderTrafficSvgChart(values) {
+    const pts = (Array.isArray(values) && values.length >= 2) ? values : [18, 22, 19, 26, 24, 31];
+    const w = 360;
+    const h = 132;
+    const padX = 8;
+    const padY = 12;
+    const maxVal = Math.max(50, ...pts);
+    const stepX = (w - padX * 2) / (pts.length - 1);
+    const coords = pts.map((v, idx) => {
+      const x = +(padX + idx * stepX).toFixed(1);
+      const y = +(h - padY - ((v / maxVal) * (h - padY * 2))).toFixed(1);
+      return [x, y];
+    });
+    const linePath = coords.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x},${y}`).join(" ");
+    const areaPath = `${linePath} L${coords[coords.length - 1][0]},${h - padY} L${coords[0][0]},${h - padY} Z`;
+    return `
+      <svg class="traffic-chart-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-label="Network Traffic Chart">
+        <defs>
+          <linearGradient id="vbcTrafficGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.32" />
+            <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.02" />
+          </linearGradient>
+        </defs>
+        <line x1="${padX}" y1="${h - padY}" x2="${w - padX}" y2="${h - padY}" stroke="var(--border)" stroke-width="1" />
+        <line x1="${padX}" y1="${Math.round(h / 2)}" x2="${w - padX}" y2="${Math.round(h / 2)}" stroke="var(--border)" stroke-dasharray="3 3" stroke-width="1" />
+        <path d="${areaPath}" fill="url(#vbcTrafficGrad)" />
+        <path d="${linePath}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    `;
+  }
+
   function viewDashboard() {
     const m = state.metrics;
     const svcRows = state.services.map((s) => {
@@ -695,39 +815,107 @@
       </div>
 
       <div class="grid-4">
-        ${gaugeCardHtml("CPU Load", m.cpu, "4 vCPU / EPYC")}
-        ${gaugeCardHtml("RAM Usage", m.ram, `${m.ramUsedGb} / ${m.ramTotalGb} GB`)}
-        ${gaugeCardHtml("NVMe Disk", m.disk, `${m.diskUsedGb} / ${m.diskTotalGb} GB`)}
-        <div class="card gauge-card">
-          <div style="width:64px;height:64px;border-radius:50%;background:var(--ok-soft);color:var(--ok);display:grid;place-items:center;font-weight:800;font-size:18px;font-family:var(--font-mono);flex-shrink:0">
-            ${m.shieldScore}
-          </div>
-          <div class="gauge-info">
-            <div class="gauge-label">${txt("Điểm An toàn Bảo mật", "Security Score")}</div>
-            <div class="gauge-value">${m.shieldScore}/100</div>
-            <div class="gauge-sub">IN ${m.netInMbps} Mbps / OUT ${m.netOutMbps} Mbps</div>
-          </div>
-        </div>
+        ${aaPanelGaugeCardHtml(txt("Tải hệ thống", "System Load"), m.loadPct, txt(`Chạy mượt (Load ${m.loadAvg})`, `Smooth (Load ${m.loadAvg})`))}
+        ${aaPanelGaugeCardHtml("CPU", m.cpu, txt("4 Nhân (EPYC vCPU)", "4 Cores (EPYC vCPU)"))}
+        ${aaPanelGaugeCardHtml("RAM", m.ram, `${m.ramUsedGb} GB / ${m.ramTotalGb} GB`)}
+        ${aaPanelGaugeCardHtml(txt("Ổ đĩa /", "Disk /"), m.disk, `${m.diskUsedGb} GB / ${m.diskTotalGb} GB`)}
       </div>
 
-      <div class="card">
-        <div class="card-header">
-          <h3 class="card-title">${txt("Điều khiển Dịch vụ Hệ thống", "System Service Controls")}</h3>
-          <span class="badge badge-ok">systemd + cgroups v2</span>
+      <div class="overview-grid-5">
+        <button type="button" class="card overview-tile" data-nav-module="websites">
+          <div class="overview-tile-top">
+            <span>${txt("Website", "Websites")}</span>
+            <span class="badge badge-ok">Online</span>
+          </div>
+          <div class="overview-tile-value">${state.websites.length} ${txt("đang chạy", "running")} | ${txt("Đã dừng: 0", "Stopped: 0")}</div>
+          <div class="overview-tile-sub">${txt("Nginx + L7 WAF + Code Freeze", "Nginx + L7 WAF + Code Freeze")}</div>
+        </button>
+
+        <button type="button" class="card overview-tile" data-nav-module="files">
+          <div class="overview-tile-top">
+            <span>${txt("Tệp tin", "Files")}</span>
+            <span class="badge badge-accent">FIM</span>
+          </div>
+          <div class="overview-tile-value">/var/www</div>
+          <div class="overview-tile-sub">${txt("Quyền 750/640", "Perms 750/640")}</div>
+        </button>
+
+        <button type="button" class="card overview-tile" data-nav-module="databases">
+          <div class="overview-tile-top">
+            <span>${txt("Cơ sở dữ liệu", "Databases")}</span>
+            <span class="badge badge-ok">127.0.0.1</span>
+          </div>
+          <div class="overview-tile-value">${txt("Tất cả", "Total")}: ${state.databases.length}</div>
+          <div class="overview-tile-sub">MariaDB 11.4 / Redis 7.4</div>
+        </button>
+
+        <button type="button" class="card overview-tile" data-nav-module="security">
+          <div class="overview-tile-top">
+            <span>${txt("Bảo mật", "Security")}</span>
+            <span class="badge badge-ok">Zero-Trust</span>
+          </div>
+          <div class="overview-tile-value">${txt("Rủi ro: 0", "Risks: 0")} | ${txt("Điểm", "Score")}: ${m.shieldScore}/100</div>
+          <div class="overview-tile-sub">Dead-Man's Switch / Fail2ban</div>
+        </button>
+
+        <button type="button" class="card overview-tile" data-nav-module="backups">
+          <div class="overview-tile-top">
+            <span>${txt("Sao lưu 3-2-1", "3-2-1 Backups")}</span>
+            <span class="badge badge-accent">AES-256</span>
+          </div>
+          <div class="overview-tile-value">${state.backups.length} ${txt("bản AES-256", "AES-256 snapshots")}</div>
+          <div class="overview-tile-sub">${txt("Lưu trữ cục bộ + S3 bất biến", "Local + Immutable S3")}</div>
+        </button>
+      </div>
+
+      <div class="dashboard-split-2">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">${txt("Điều khiển Dịch vụ Hệ thống", "System Service Controls")}</h3>
+            <span class="badge badge-ok">systemd + cgroups v2</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Service</th>
+                  <th>${txt("Mô tả", "Description")}</th>
+                  <th>${t("common.status")}</th>
+                  <th>RAM</th>
+                  <th>${t("common.actions")}</th>
+                </tr>
+              </thead>
+              <tbody>${svcRows}</tbody>
+            </table>
+          </div>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Service</th>
-                <th>${txt("Mô tả", "Description")}</th>
-                <th>${t("common.status")}</th>
-                <th>RAM</th>
-                <th>${t("common.actions")}</th>
-              </tr>
-            </thead>
-            <tbody>${svcRows}</tbody>
-          </table>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">${txt("Lưu lượng Mạng & I/O (Traffic)", "Network Traffic & I/O")}</h3>
+            <span class="badge badge-accent">eth0 (1 Gbps)</span>
+          </div>
+          <div class="traffic-stats-grid">
+            <div class="traffic-stat-box">
+              <div class="traffic-stat-label">${txt("Tải lên", "Upload")}</div>
+              <div class="traffic-stat-val">${m.netOutMbps} Mbps</div>
+            </div>
+            <div class="traffic-stat-box">
+              <div class="traffic-stat-label">${txt("Tải xuống", "Download")}</div>
+              <div class="traffic-stat-val">${m.netInMbps} Mbps</div>
+            </div>
+            <div class="traffic-stat-box">
+              <div class="traffic-stat-label">${txt("Tổng đã gửi", "Total Sent")}</div>
+              <div class="traffic-stat-val">1.01 TB</div>
+            </div>
+            <div class="traffic-stat-box">
+              <div class="traffic-stat-label">${txt("Tổng đã nhận", "Total Received")}</div>
+              <div class="traffic-stat-val">981.80 GB</div>
+            </div>
+          </div>
+          <div class="traffic-chart-wrap">
+            ${renderTrafficSvgChart(m.netHistory)}
+          </div>
         </div>
       </div>
     `;
@@ -1689,6 +1877,13 @@
     const goSec = document.getElementById("btn-go-security");
     if (goSec) goSec.onclick = () => { state.activeModule = "security"; renderAll(); };
 
+    document.querySelectorAll("[data-nav-module]").forEach((btn) => {
+      btn.onclick = () => {
+        state.activeModule = btn.dataset.navModule;
+        renderAll();
+      };
+    });
+
     // Services
     document.querySelectorAll("[data-svc-act]").forEach((btn) => {
       btn.onclick = async () => {
@@ -2281,6 +2476,25 @@
       document.getElementById("sidebar").classList.remove("open");
     };
 
+    const sidebarSearch = document.getElementById("sidebar-search");
+    if (sidebarSearch) {
+      sidebarSearch.addEventListener("input", (e) => {
+        state.sidebarFilter = e.target.value;
+        renderSidebar();
+      });
+    }
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        const inp = document.getElementById("sidebar-search");
+        if (inp) {
+          document.getElementById("sidebar").classList.add("open");
+          inp.focus();
+          inp.select();
+        }
+      }
+    });
+
     const drawer = document.getElementById("ai-drawer");
     document.getElementById("btn-ai-toggle").onclick = () => {
       drawer.classList.toggle("collapsed");
@@ -2333,6 +2547,10 @@
       state.metrics.cpu = Math.min(82, Math.max(12, state.metrics.cpu + deltaCpu));
       state.metrics.netInMbps = +(15 + Math.random() * 8).toFixed(1);
       state.metrics.netOutMbps = +(38 + Math.random() * 11).toFixed(1);
+      if (Array.isArray(state.metrics.netHistory)) {
+        state.metrics.netHistory.push(Math.round(state.metrics.netOutMbps));
+        if (state.metrics.netHistory.length > 12) state.metrics.netHistory.shift();
+      }
       if (state.activeModule === "dashboard") {
         renderMain();
       }
@@ -2343,7 +2561,11 @@
   // 15. BOOTSTRAP
   // =========================================================================
   async function init() {
-    await initDemoAuditChain();
+    try {
+      await initDemoAuditChain();
+    } catch (_) {
+      state.auditChain = [];
+    }
     await detectMode();
     wireGlobalEvents();
     renderAll();
