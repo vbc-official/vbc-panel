@@ -1,0 +1,8 @@
+{
+  "name": "vbc-panel",
+  "version": "1.0.0",
+  "author": "Vietnam Enterprise Community Development Co., Ltd. (VBC)",
+  "license": "MIT",
+  "homepage": "https://vbc-official.github.io/vbc-panel/",
+  "description": "Free open-source Zero-Trust AI VPS Control Panel (Web UI, Terminal, Docker, WAF, 2FA, 3-2-1 Backup) | Hệ thống quản trị VPS miễn phí VBC Panel bảo mật 8 lớp tích hợp AI & Terminal"
+}

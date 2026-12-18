@@ -1,0 +1,116 @@
+# VBC Panel - Free Open-Source Zero-Trust AI VPS Control Panel
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-10B981.svg)](LICENSE)
+[![Zero Dependencies](https://img.shields.io/badge/Dependencies-0%20External-06B6D4.svg)](#)
+[![Security: 8-Layer Zero-Trust](https://img.shields.io/badge/Security-8--Layer%20Zero--Trust-3B82F6.svg)](#8-layer-zero-trust-security-architecture)
+
+**Live Demo:** [https://vbc-official.github.io/vbc-panel/](https://vbc-official.github.io/vbc-panel/)
+
+> **English:** VBC Panel is a 100% free, open-source, zero-dependency VPS control panel built with an **8-Layer Zero-Trust Security Architecture**, full Web UI, Web Terminal with Command Safety Guard, Docker manager, Nginx/WAF & SSL automation, 2FA TOTP, 60-second Dead-Man's Switch firewall protection, 3-2-1 encrypted backups, and a built-in AI SysAdmin Copilot.
+>
+> **Tiếng Việt:** **VBC Panel** là hệ thống quản trị VPS mã nguồn mở miễn phí 100%, không phụ thuộc thư viện ngoài (`pip`/`npm` = 0), tích hợp **Kiến trúc Bảo mật Zero-Trust 8 Lớp**, giao diện Web UI hiện đại, Web Terminal có bộ lọc lệnh nguy hiểm, quản lý Docker, Nginx/WAF & SSL tự động, xác thực 2 lớp TOTP, cơ chế Dead-Man's Switch 60 giây chống khóa SSH, sao lưu mã hóa 3-2-1 và Trợ lý AI SysAdmin tích hợp sẵn.
+
+---
+
+## Quick 1-Line Installer (Ubuntu / Debian)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/vbc-official/vbc-panel/main/install.sh | sudo bash
+```
+
+Dry-run preview without modifying the host:
+
+```bash
+bash install.sh --dry-run
+```
+
+---
+
+## Why VBC Panel? (Comparison vs Freemium Panels)
+
+| Feature / Tính năng | VBC Panel (MIT) | Freemium Panels (aaPanel / CyberPanel / Hestia) |
+| :--- | :--- | :--- |
+| **License & Cost / Bản quyền** | 100% Free & Open-Source (MIT), no paywalled modules | Pro WAF, Tamper-Proof, Backup & Monitor often paid |
+| **External Dependencies / Thư viện ngoài** | **0** (`Node.js` + `Python 3` stdlib only) | Heavy Python/PHP/Go stacks, dozens of packages |
+| **Stealth Entrance / Cổng ẩn** | Layer 2 Secret Path + Socket Drop (`stealth_strict`) | Fixed predictable admin ports/paths |
+| **Auth & 2FA / Xác thực** | `scrypt` + RFC 6238 TOTP + IP Jail + Rotating CSRF | Optional 2FA or plugin-based |
+| **SSH Lockout Protection / Chống khóa SSH** | 60s Dead-Man's Switch auto-rollback | Manual console recovery required |
+| **Tamper-Evident Audit / Nhật ký kiểm toán** | SHA-256 hash-chained log + verification API | Plain text logs |
+| **Secrets Vault / Kho bí mật** | AES-256-GCM encrypted vault (`encryptSecret`) | Often plaintext or base64 configs |
+| **AI SysAdmin Copilot** | Built-in bilingual EN/VI + optional Gemini/OpenAI | Paid add-on or unavailable |
+
+---
+
+## 12 Management Modules + AI Copilot
+
+1. **System Overview & Live Telemetry / Giám sát hệ thống:** Real-time CPU, RAM, disk, load average, uptime, and security score.
+2. **Websites & Staging Clone / Quản lý Website & Staging:** Isolated per-site Linux users, Nginx vhosts, 1-click staging clone (`staging.example.vn`), tamper-proof lock, and Git webhook tokens.
+3. **SSL / TLS Automation / Chứng chỉ SSL:** Automated Let's Encrypt issuance & renewal tracking with HSTS/TLS 1.3 profiles.
+4. **Databases / Cơ sở dữ liệu:** PostgreSQL, MySQL/MariaDB, and Redis provisioning with least-privilege credentials.
+5. **Jailed File Manager / Quản lý tệp tin:** Path-traversal-proof file browser jailed strictly to authorized web roots.
+6. **Docker & Compose Manager / Quản lý Docker:** Container lifecycle (`start`, `stop`, `restart`, `logs`), resource stats, and image hygiene.
+7. **8-Layer Security & WAF / Bảo mật & Tường lửa:** UFW zero-lockout rules, Fail2ban / IP jail, FIM webshell scanner, and Dead-Man's Switch.
+8. **Web Terminal + Command Safety Guard / Terminal an toàn:** Interactive shell execution with built-in guard blocking destructive commands (`rm -rf /`, `mkfs`, fork bombs, `dd`, SSH lockout, vault reads).
+9. **3-2-1 Encrypted Backups / Sao lưu 3-2-1:** AES-256-GCM encrypted archives with local + offsite S3/remote targets and retention policies.
+10. **Cron & Task Scheduler / Lập lịch Cron:** Managed background jobs with execution history.
+11. **Multi-Node Fleet & Alerts / Quản lý Multi-Node & Cảnh báo:** Multi-VPS inventory (`198.51.100.10`, `203.0.113.20`) with Telegram / Zalo OA / Webhook alert testing.
+12. **Tamper-Evident Audit Log / Nhật ký Hash-Chain:** Immutable SHA-256 chained audit trail with `/api/v1/audit/verify`.
+13. **AI SysAdmin Copilot / Trợ lý AI:** Bilingual EN/VI troubleshooting, Nginx/Docker/UFW diagnostics, and optional live Gemini/OpenAI-compatible endpoint integration.
+
+---
+
+## 8-Layer Zero-Trust Security Architecture
+
+See full specification in [references/eight-layer-zero-trust-architecture.md](references/eight-layer-zero-trust-architecture.md).
+
+- **Layer 1 - Privilege Separation:** Unprivileged `vbcpanel` web daemon communicates via strict JSON RPC with `scripts/vbc_root_helper.py` (strict regex validation + `subprocess.run(..., shell=False)`).
+- **Layer 2 - Stealth Entrance:** Panel UI (`docs/`) is served ONLY under `/<secret_entrance>/`. Unknown paths are dropped via `res.socket.destroy()` when `stealth_strict=true`.
+- **Layer 3 - Strong Auth & Anti-Brute-Force:** `crypto.scryptSync` password hashing, RFC 6238 TOTP 2FA (`+-1` 30s window), progressive IP jail after 5 failures, `HttpOnly; SameSite=Strict` cookies, and rotating `X-VBC-CSRF` tokens.
+- **Layer 4 - Jailed File & Path Isolation:** Canonical `path.resolve` containment preventing `../` traversal and symlink escapes.
+- **Layer 5 - Terminal Command Safety Guard:** Blocks catastrophic disk/system/vault/lockout commands before execution.
+- **Layer 6 - File Integrity Monitoring (FIM) & Tamper-Proof:** SHA-256 baseline hashing for web roots and webshell pattern scanning.
+- **Layer 7 - 60s Dead-Man's Switch:** Risky firewall/SSH changes arm a 60-second server-side countdown; if the admin does not confirm (`confirm`) within 60s, the panel automatically rolls back (`rollback`).
+- **Layer 8 - AES-256-GCM Vault & SHA-256 Hash-Chained Audit Log:** All secrets encrypted at rest; every sensitive action is cryptographically linked to the previous audit entry.
+
+---
+
+## `vbc` CLI Commands
+
+```bash
+vbc --cmd info --json
+vbc --cmd security-score --json
+vbc --cmd audit-verify --json
+vbc --cmd reset-password
+vbc --cmd rotate-entrance
+vbc --cmd show-2fa
+vbc --cmd unlock-ip
+vbc --cmd cancel-rollback
+```
+
+Interactive menu mode (options `1..12`):
+
+```bash
+vbc
+```
+
+---
+
+## Local Verification & Self-Tests
+
+```bash
+node server/vbc_panel_server.js --self-test
+python3 scripts/vbc_root_helper.py --self-test
+node scripts/vbc_cli.ts --cmd info --json
+```
+
+Windows PowerShell runner:
+
+```powershell
+.\scripts\Invoke-VbcPanel.ps1 -Mode SelfTest
+```
+
+---
+
+## License
+
+MIT License - Copyright (c) 2026 Vietnam Enterprise Community Development Co., Ltd. (VBC). See [LICENSE](LICENSE).

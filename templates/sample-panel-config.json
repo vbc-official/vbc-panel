@@ -1,0 +1,41 @@
+{
+  "panel": {
+    "name": "vbc-panel",
+    "version": "1.0.0",
+    "bind_host": "127.0.0.1",
+    "port": 28443,
+    "secret_entrance": "vbc-gate-demo",
+    "stealth_strict": true,
+    "allow_remote_console": false,
+    "tls_enabled": true
+  },
+  "server": {
+    "public_ip": "198.51.100.10",
+    "secondary_ip": "203.0.113.20",
+    "gateway_ip": "192.0.2.1",
+    "primary_domain": "example.vn",
+    "app_domain": "app.example.vn",
+    "staging_domain": "staging.example.vn",
+    "ssh_port": 22
+  },
+  "security": {
+    "totp_required": true,
+    "totp_window_steps": 1,
+    "max_login_attempts": 5,
+    "jail_duration_seconds": 900,
+    "deadman_timeout_seconds": 60,
+    "audit_hash_algorithm": "sha256",
+    "vault_cipher": "aes-256-gcm"
+  },
+  "backup": {
+    "strategy": "3-2-1",
+    "retention_days": 14,
+    "encrypt_archives": true,
+    "remote_target": "s3://vbc-backups-example/nodes/198.51.100.10"
+  },
+  "alerts": {
+    "telegram_enabled": false,
+    "zalo_oa_enabled": false,
+    "webhook_url": "https://app.example.vn/hooks/vbc-alerts"
+  }
+}

@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
+*.tmp
+data/runtime/
+data/vault.enc
+data/master.key
+out-test/

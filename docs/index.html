@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="VBC Panel - Zero-Trust Bilingual VPS Control Panel with 8-Layer Security, Dead-Man's Switch, Hash-Chained Audit Trail, and AI SysAdmin Copilot." />
+  <title>VBC Panel - Zero-Trust VPS Control Panel</title>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <!-- Top Installer Banner (Visible in Demo Mode) -->
+  <div id="demo-installer-bar" class="installer-bar" role="region" aria-label="Linux Installer">
+    <div class="installer-inner">
+      <div class="installer-badge">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span data-i18n="demo.bannerLabel">Interactive Live Demo Mode</span>
+      </div>
+      <div class="installer-cmd-wrap">
+        <span class="installer-prefix" data-i18n="demo.installPrompt">Install on Ubuntu/Debian VPS:</span>
+        <code id="installer-cmd" class="installer-cmd">curl -fsSL https://raw.githubusercontent.com/vbc-official/vbc-panel/main/install.sh | sudo bash</code>
+        <button type="button" id="btn-copy-installer" class="btn btn-xs btn-primary" data-i18n="common.copy">Copy</button>
+      </div>
+      <button type="button" id="btn-open-connect-top" class="btn btn-xs btn-ghost" data-i18n="nav.connectNode">+ Connect Remote VPS</button>
+    </div>
+  </div>
+
+  <!-- App Shell -->
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L3 6v6c0 5.25 3.83 10.15 9 11 5.17-.85 9-5.75 9-11V6l-9-4z" />
+              <path d="M9 12l2 2 4-4" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">VBC Panel</span>
+            <span class="brand-sub">Zero-Trust v2.6</span>
+          </div>
+        </div>
+        <button type="button" id="btn-close-sidebar" class="icon-btn mobile-only" aria-label="Close Menu">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="sidebar-node-pill">
+        <span class="status-dot status-ok"></span>
+        <span id="sidebar-active-node">VPS-HN-01 (198.51.100.10)</span>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav" aria-label="Modules">
+        <!-- Populated dynamically by app.js for crisp i18n -->
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="shield-mini">
+          <span data-i18n="sidebar.shield">8-Layer Shield</span>
+          <strong id="sidebar-shield-score">98/100</strong>
+        </div>
+        <div class="sidebar-meta">RFC 5737 / AES-256 / SHA-256</div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-column">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="btn-open-sidebar" class="icon-btn mobile-only" aria-label="Open Menu">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+          </button>
+          <div class="topbar-title-group">
+            <h1 id="page-title" class="page-title">Tong quan he thong</h1>
+            <span id="mode-pill" class="mode-pill mode-demo">DEMO MODE</span>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="node-switcher-wrap">
+            <label for="topbar-node-select" class="sr-only">Active VPS Node</label>
+            <select id="topbar-node-select" class="select-compact" aria-label="Select VPS Node"></select>
+            <button type="button" id="btn-connect-node" class="btn btn-sm btn-outline" data-i18n="topbar.addNode">+ Node</button>
+          </div>
+
+          <button type="button" id="btn-lang-toggle" class="btn btn-sm btn-ghost" title="Switch Language">VI / EN</button>
+
+          <button type="button" id="btn-theme-toggle" class="icon-btn" title="Toggle Dark/Light Theme" aria-label="Toggle Theme">
+            <svg id="icon-theme-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+            <svg id="icon-theme-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" class="hidden"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+
+          <button type="button" id="btn-ai-toggle" class="btn btn-sm btn-ai">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8L20 10.7l-6.1 1.9L12 18.4l-1.9-5.8L4 10.7l6.1-1.9L12 3z"/></svg>
+            <span data-i18n="topbar.aiCopilot">AI Copilot</span>
+          </button>
+
+          <button type="button" id="btn-auth-action" class="btn btn-sm btn-primary" data-i18n="topbar.login2fa">2FA Login</button>
+        </div>
+      </header>
+
+      <!-- Workspace Content + Persistent AI Drawer -->
+      <div class="workspace-wrap">
+        <main id="main-content" class="main-content" tabindex="-1">
+          <!-- Rendered dynamically by app.js -->
+        </main>
+
+        <!-- Persistent VBC AI SysAdmin Copilot Drawer -->
+        <aside id="ai-drawer" class="ai-drawer" aria-label="VBC AI SysAdmin Copilot">
+          <div class="ai-drawer-header">
+            <div class="ai-title-wrap">
+              <span class="ai-sparkle" aria-hidden="true">*</span>
+              <div>
+                <h2 class="ai-title" data-i18n="ai.title">VBC AI SysAdmin Copilot</h2>
+                <span class="ai-subtitle" id="ai-provider-badge">0-API Built-in Engine</span>
+              </div>
+            </div>
+            <button type="button" id="btn-ai-close" class="icon-btn" aria-label="Close AI Copilot">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <div class="ai-config-bar">
+            <div class="ai-config-row">
+              <label for="ai-provider-select" data-i18n="ai.provider">Engine</label>
+              <select id="ai-provider-select" class="select-compact">
+                <option value="builtin">Built-in 0-API (Offline)</option>
+                <option value="gemini">Google Gemini (Free AI Studio)</option>
+                <option value="openai">OpenAI-Compatible Endpoint</option>
+              </select>
+            </div>
+            <div id="ai-external-fields" class="ai-external-fields hidden">
+              <input type="password" id="ai-api-key" class="input-compact" placeholder="API Key (stored in session only)" autocomplete="off" />
+              <input type="text" id="ai-endpoint-url" class="input-compact hidden" placeholder="https://api.openai.com/v1/chat/completions" />
+              <input type="text" id="ai-model-name" class="input-compact" placeholder="gemini-2.0-flash" />
+            </div>
+          </div>
+
+          <div class="ai-quick-prompts" id="ai-quick-prompts">
+            <!-- Populated by app.js -->
+          </div>
+
+          <div id="ai-messages" class="ai-messages" role="log" aria-live="polite">
+            <!-- Chat messages -->
+          </div>
+
+          <form id="ai-form" class="ai-form">
+            <textarea id="ai-input" rows="2" class="ai-input" placeholder="Ask about Nginx, WAF, SSL, Docker, or Linux commands..."></textarea>
+            <div class="ai-form-actions">
+              <button type="button" id="btn-ai-clear" class="btn btn-xs btn-ghost" data-i18n="ai.clear">Clear</button>
+              <button type="submit" class="btn btn-sm btn-primary" data-i18n="ai.send">Send</button>
+            </div>
+          </form>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Root -->
+  <div id="modal-root" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title" class="modal-title">Modal</h3>
+        <button type="button" id="btn-modal-close" class="icon-btn" aria-label="Close Modal">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-footer" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Toast Root -->
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
