@@ -1006,7 +1006,42 @@
     };
   }
 
+  function ensureCoreStyles() {
+    if (document.getElementById("vbc-core-box-styles")) return;
+    const style = document.createElement("style");
+    style.id = "vbc-core-box-styles";
+    style.textContent = `
+      .vbc-panel-box {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 16px;
+        margin-bottom: 16px;
+        box-shadow: var(--shadow-sm);
+      }
+      .vbc-panel-box-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border);
+      }
+      .vbc-sql-result {
+        max-height: 220px;
+        overflow: auto;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        margin-top: 10px;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
   function renderMain() {
+    ensureCoreStyles();
     const main = document.getElementById("main-content");
     const V = window.VBCPanelViews;
     const ctx = getViewsCtx();
@@ -1018,19 +1053,19 @@
       case "databases": main.innerHTML = viewDatabases(); break;
       case "docker": main.innerHTML = viewDocker(); break;
       case "monitor": main.innerHTML = viewMonitor(); break;
-      case "security": main.innerHTML = V?.viewSecurity ? V.viewSecurity(ctx) : viewSecurity(); break;
-      case "waf": main.innerHTML = V?.viewWaf ? V.viewWaf(ctx) : viewWaf(); break;
-      case "mail": main.innerHTML = V?.viewMail ? V.viewMail(ctx) : viewMail(); break;
-      case "files": main.innerHTML = V?.viewFiles ? V.viewFiles(ctx) : viewFiles(); break;
-      case "audit": main.innerHTML = V?.viewAudit ? V.viewAudit(ctx) : viewAudit(); break;
-      case "domains": main.innerHTML = V?.viewDomains ? V.viewDomains(ctx) : viewDomains(); break;
+      case "security": main.innerHTML = (V?.viewSecurityPro || V?.viewSecurity) ? (V.viewSecurityPro || V.viewSecurity)(ctx) : viewSecurity(); break;
+      case "waf": main.innerHTML = (V?.viewWafPro || V?.viewWaf) ? (V.viewWafPro || V.viewWaf)(ctx) : viewWaf(); break;
+      case "mail": main.innerHTML = (V?.viewMailPro || V?.viewMail) ? (V.viewMailPro || V.viewMail)(ctx) : viewMail(); break;
+      case "files": main.innerHTML = (V?.viewFilesPro || V?.viewFiles) ? (V.viewFilesPro || V.viewFiles)(ctx) : viewFiles(); break;
+      case "audit": main.innerHTML = (V?.viewLogsPro || V?.viewAudit) ? (V.viewLogsPro || V.viewAudit)(ctx) : viewAudit(); break;
+      case "domains": main.innerHTML = (V?.viewDomainsPro || V?.viewDomains) ? (V.viewDomainsPro || V.viewDomains)(ctx) : viewDomains(); break;
       case "ssl": main.innerHTML = viewSsl(); break;
       case "terminal": main.innerHTML = viewTerminal(); break;
-      case "ai": main.innerHTML = V?.viewAi ? V.viewAi(ctx) : viewDashboard(); break;
-      case "cron": main.innerHTML = V?.viewCron ? V.viewCron(ctx) : viewCron(); break;
+      case "ai": main.innerHTML = (V?.viewAiCenterPro || V?.viewAi) ? (V.viewAiCenterPro || V.viewAi)(ctx) : viewDashboard(); break;
+      case "cron": main.innerHTML = (V?.viewCronPro || V?.viewCron) ? (V.viewCronPro || V.viewCron)(ctx) : viewCron(); break;
       case "backups": main.innerHTML = viewBackups(); break;
-      case "appstore": main.innerHTML = V?.viewAppStore ? V.viewAppStore(ctx) : viewAppStore(); break;
-      case "settings": main.innerHTML = V?.viewSettings ? V.viewSettings(ctx) : viewSettings(); break;
+      case "appstore": main.innerHTML = (V?.viewAppStorePro || V?.viewAppStore) ? (V.viewAppStorePro || V.viewAppStore)(ctx) : viewAppStore(); break;
+      case "settings": main.innerHTML = (V?.viewSettingsPro || V?.viewSettings) ? (V.viewSettingsPro || V.viewSettings)(ctx) : viewSettings(); break;
       default: main.innerHTML = viewDashboard();
     }
     bindModuleEvents();
@@ -1294,9 +1329,15 @@
             <tr>
               <td><input type="checkbox" data-site-select="${esc(w.id)}" ${selectedSet.has(w.id) ? "checked" : ""} aria-label="Select ${esc(w.domain)}" /></td>
               <td>
-                <button type="button" class="aa-link-btn" style="font-size:13.5px;padding:0" data-site-conf="${esc(w.id)}" data-site-tab="domain"><strong>${esc(w.domain)}</strong></button>
-                <div class="mono" style="color:var(--text-dim);font-size:11px">${esc(targetSub)}</div>
-                ${w.note ? `<div style="color:var(--text-muted);font-size:11px">${esc(w.note)}</div>` : ""}
+                <button type="button" class="aa-link-btn" style="font-size:13.5px;padding:0" data-site-conf="${esc(w.id)}" data-site-tab="domains"><strong>${esc(w.domain)}</strong></button>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px">
+                  <button type="button" class="aa-link-btn mono" style="color:var(--text-dim);font-size:11px;padding:0" data-open-site-root="${esc(w.id)}" title="${esc(txt("Mở thư mục gốc trong Trình quản lý Tệp", "Open root directory in File Manager"))}">${esc(w.root || targetSub)}</button>
+                  ${w.proxyTarget ? `<span class="badge badge-neutral" style="font-size:10px">${esc(w.proxyTarget)}</span>` : ""}
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;margin-top:2px">
+                  ${w.note ? `<span style="color:var(--text-muted);font-size:11px">${esc(w.note)}</span>` : ""}
+                  <button type="button" class="aa-link-btn" style="font-size:11px;padding:0" data-edit-site-note="${esc(w.id)}">${w.note ? txt("Sửa ghi chú", "Edit note") : txt("+ Ghi chú", "+ Note")}</button>
+                </div>
               </td>
               <td>
                 <span class="badge badge-accent">${esc(w.runtime)}</span>
@@ -1322,9 +1363,9 @@
                 <div class="aa-action-links">
                   <button type="button" class="aa-link-btn" data-site-stats="${esc(w.id)}">${txt("Thống kê", "Stats")}</button>
                   <span>|</span>
-                  <button type="button" class="aa-link-btn" data-site-conf="${esc(w.id)}" data-site-tab="waf">WAF</button>
+                  <button type="button" class="aa-link-btn" data-site-conf="${esc(w.id)}" data-site-tab="limits">WAF</button>
                   <span>|</span>
-                  <button type="button" class="aa-link-btn" data-site-conf="${esc(w.id)}" data-site-tab="domain">${txt("Cấu hình", "Conf")}</button>
+                  <button type="button" class="aa-link-btn" data-site-conf="${esc(w.id)}" data-site-tab="domains">${txt("Cấu hình", "Conf")}</button>
                   <span>|</span>
                   <button type="button" class="aa-link-btn danger" data-del-site="${esc(w.id)}">${t("common.delete")}</button>
                 </div>
@@ -1381,7 +1422,7 @@
     const rows = state.websites.map((w) => `
       <tr>
         <td><strong>${esc(w.domain)}</strong></td>
-        <td>${w.ssl ? `<span class="badge badge-ok">Let's Encrypt (${esc(w.sslExpiry)})</span>` : `<span class="badge badge-danger">Unsecured</span>`}</td>
+        <td>${w.ssl ? `<span class="badge badge-ok">${esc(w.sslType || "Let's Encrypt")} (${esc(w.sslExpiry)})</span>` : `<span class="badge badge-danger">Unsecured</span>`}</td>
         <td>
           <label class="switch">
             <input type="checkbox" data-ssl-prop="forceHttps" data-site="${esc(w.id)}" ${w.forceHttps ? "checked" : ""} />
@@ -1401,7 +1442,10 @@
           </label>
         </td>
         <td>
-          <button type="button" class="btn btn-xs btn-primary" data-renew-ssl="${esc(w.id)}">${txt("Cấp / Gia hạn SSL", "Issue / Renew")}</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn btn-xs btn-primary" data-renew-ssl="${esc(w.id)}">${txt("Cấp / Gia hạn", "Issue / Renew")}</button>
+            <button type="button" class="btn btn-xs btn-outline" data-ssl-pem="${esc(w.id)}">${txt("Chứng chỉ PEM", "Custom PEM")}</button>
+          </div>
         </td>
       </tr>
     `).join("");
@@ -1410,29 +1454,51 @@
       <div class="section-header">
         <div>
           <h2 class="section-title">${txt("Quản lý SSL & Tên miền", "SSL & Domain Security")}</h2>
-          <p class="section-sub">${txt("Let's Encrypt 1-Click, Force HTTPS, HSTS và Cloudflare Authenticated Origin Pulls (mTLS).", "Let's Encrypt 1-Click, Force HTTPS, HSTS, and Cloudflare Authenticated Origin Pulls (mTLS).")}</p>
+          <p class="section-sub">${txt("Let's Encrypt 1-Click, chứng chỉ PEM tùy chỉnh, Force HTTPS, HSTS và Cloudflare mTLS.", "Let's Encrypt 1-Click, custom PEM certificates, Force HTTPS, HSTS, and Cloudflare mTLS.")}</p>
         </div>
+        <button type="button" class="btn btn-sm btn-outline" id="btn-ssl-custom">+ ${txt("Cài SSL Tùy chỉnh (PEM)", "Install Custom PEM")}</button>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Domain</th>
-              <th>${txt("Chứng chỉ", "Certificate")}</th>
-              <th>Force HTTPS</th>
-              <th>HSTS</th>
-              <th>Cloudflare mTLS</th>
-              <th>${t("common.actions")}</th>
-            </tr>
-          </thead>
-          <tbody>${rows}</tbody>
-        </table>
+      <div class="vbc-panel-box">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Domain</th>
+                <th>${txt("Chứng chỉ", "Certificate")}</th>
+                <th>Force HTTPS</th>
+                <th>HSTS</th>
+                <th>Cloudflare mTLS</th>
+                <th>${t("common.actions")}</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
       </div>
     `;
   }
 
   function viewDatabases() {
-    const rows = state.databases.map((db) => `
+    const dbTabs = [
+      { id: "all", label: txt("Tất cả", "All") },
+      { id: "mysql", label: "MySQL / MariaDB" },
+      { id: "postgres", label: "PostgreSQL" },
+      { id: "redis", label: "Redis" }
+    ];
+    const activeTab = state.dbTab || "all";
+    const filtered = state.databases.filter((db) => {
+      if (activeTab === "all") return true;
+      const eng = (db.engine || "").toLowerCase();
+      if (activeTab === "mysql") return eng.includes("mysql") || eng.includes("mariadb");
+      if (activeTab === "postgres") return eng.includes("postgres");
+      if (activeTab === "redis") return eng.includes("redis");
+      return true;
+    });
+    const tabsHtml = dbTabs.map((tb) => `
+      <button type="button" class="aa-subtab ${activeTab === tb.id ? "active" : ""}" data-db-tab="${tb.id}">${esc(tb.label)}</button>
+    `).join("");
+
+    const rows = filtered.length ? filtered.map((db) => `
       <tr>
         <td class="mono"><strong>${esc(db.name)}</strong></td>
         <td><span class="badge badge-purple">${esc(db.engine)}</span></td>
@@ -1440,33 +1506,46 @@
         <td class="mono">${esc(db.bind)}</td>
         <td class="mono">${esc(db.size)}</td>
         <td>
-          <button type="button" class="btn btn-xs btn-outline" data-export-db="${esc(db.id)}">${txt("Xuất Backup .sql", "1-Click Export")}</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn btn-xs btn-primary" data-db-console="${esc(db.id)}">SQL Console</button>
+            <button type="button" class="btn btn-xs btn-outline" data-db-pass="${esc(db.id)}">${txt("Đổi mật khẩu", "Password")}</button>
+            <button type="button" class="btn btn-xs btn-outline" data-db-privs="${esc(db.id)}">${txt("Phân quyền", "Privileges")}</button>
+            <button type="button" class="btn btn-xs btn-outline" data-export-db="${esc(db.id)}">${txt("Sao lưu .sql", "Backup .sql")}</button>
+            <button type="button" class="btn btn-xs btn-danger" data-del-db="${esc(db.id)}">${t("common.delete")}</button>
+          </div>
         </td>
       </tr>
-    `).join("");
+    `).join("") : `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px">${txt("Không có cơ sở dữ liệu nào trong mục này.", "No databases in this engine tab.")}</td></tr>`;
 
     return `
       <div class="section-header">
         <div>
           <h2 class="section-title">${txt("Cơ sở dữ liệu (127.0.0.1 Bind)", "Databases (Localhost-Bound)")}</h2>
-          <p class="section-sub">${txt("Mặc định chỉ lắng nghe 127.0.0.1 và tạo mật khẩu CSPRNG 28 ký tự.", "Bound strictly to 127.0.0.1 with 28-char CSPRNG password generation.")}</p>
+          <p class="section-sub">${txt("Mặc định chỉ lắng nghe 127.0.0.1, SQL Console tương tác và mật khẩu CSPRNG 28 ký tự.", "Bound strictly to 127.0.0.1 with interactive SQL Console and 28-char CSPRNG passwords.")}</p>
         </div>
-        <button type="button" class="btn btn-sm btn-primary" id="btn-new-db">+ ${txt("Tạo Database", "Create Database")}</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-sm btn-outline" id="btn-db-root-pass">${txt("Đổi mật khẩu Root", "Root Password")}</button>
+          <button type="button" class="btn btn-sm btn-outline" id="btn-db-import">+ ${txt("Nhập .sql", "Import .sql")}</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btn-new-db">+ ${txt("Tạo Database", "Create Database")}</button>
+        </div>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Database</th>
-              <th>Engine</th>
-              <th>User</th>
-              <th>Bind Address</th>
-              <th>Size</th>
-              <th>${t("common.actions")}</th>
-            </tr>
-          </thead>
-          <tbody>${rows}</tbody>
-        </table>
+      <div class="vbc-panel-box">
+        <div class="aa-subtabs" role="tablist" style="margin-bottom:14px">${tabsHtml}</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Database</th>
+                <th>Engine</th>
+                <th>User</th>
+                <th>Bind Address</th>
+                <th>Size</th>
+                <th>${t("common.actions")}</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
       </div>
     `;
   }
@@ -1618,49 +1697,144 @@
   }
 
   function viewDocker() {
-    const cRows = state.containers.map((c) => `
-      <tr>
-        <td class="mono"><strong>${esc(c.name)}</strong></td>
-        <td class="mono">${esc(c.image)}</td>
-        <td>${c.status === "running" ? `<span class="badge badge-ok">running</span>` : `<span class="badge badge-danger">stopped</span>`}</td>
-        <td class="mono">${esc(c.cpu)}</td>
-        <td class="mono">${esc(c.ram)}</td>
-        <td class="mono">${esc(c.ports)}</td>
-        <td>
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button type="button" class="btn btn-xs btn-outline" data-c-act="start" data-cid="${esc(c.id)}">Start</button>
-            <button type="button" class="btn btn-xs btn-outline" data-c-act="restart" data-cid="${esc(c.id)}">Restart</button>
-            <button type="button" class="btn btn-xs btn-danger" data-c-act="stop" data-cid="${esc(c.id)}">Stop</button>
-            <button type="button" class="btn btn-xs btn-ghost" data-c-logs="${esc(c.id)}">Logs</button>
-          </div>
-        </td>
-      </tr>
+    const dTabs = [
+      { id: "containers", label: "Containers" },
+      { id: "compose", label: txt("Mẫu Compose 1-Click", "1-Click Compose") },
+      { id: "images", label: "Images" },
+      { id: "volumes", label: txt("Volumes & Mạng", "Volumes & Networks") }
+    ];
+    const activeTab = state.dockerTab || "containers";
+    const tabsHtml = dTabs.map((tb) => `
+      <button type="button" class="aa-subtab ${activeTab === tb.id ? "active" : ""}" data-docker-tab="${tb.id}">${esc(tb.label)}</button>
     `).join("");
+
+    let bodyHtml = "";
+    if (activeTab === "containers") {
+      const cRows = state.containers.map((c) => `
+        <tr>
+          <td class="mono"><strong>${esc(c.name)}</strong></td>
+          <td class="mono">${esc(c.image)}</td>
+          <td>${c.status === "running" ? `<span class="badge badge-ok">running</span>` : `<span class="badge badge-danger">stopped</span>`}</td>
+          <td class="mono">${esc(c.cpu)}</td>
+          <td class="mono">${esc(c.ram)}</td>
+          <td class="mono">${esc(c.ports)}</td>
+          <td>
+            <div style="display:flex;gap:5px;flex-wrap:wrap">
+              <button type="button" class="btn btn-xs btn-outline" data-c-act="start" data-cid="${esc(c.id)}">${txt("Bật", "Start")}</button>
+              <button type="button" class="btn btn-xs btn-outline" data-c-act="restart" data-cid="${esc(c.id)}">${txt("Khởi động lại", "Restart")}</button>
+              <button type="button" class="btn btn-xs btn-danger" data-c-act="stop" data-cid="${esc(c.id)}">${txt("Dừng", "Stop")}</button>
+              <button type="button" class="btn btn-xs btn-ghost" data-c-logs="${esc(c.id)}">Logs</button>
+              <button type="button" class="btn btn-xs btn-primary" data-c-exec="${esc(c.id)}">Terminal (Exec)</button>
+              <button type="button" class="btn btn-xs btn-danger" data-c-act="delete" data-cid="${esc(c.id)}">${t("common.delete")}</button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+      bodyHtml = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Container</th>
+                <th>Image</th>
+                <th>${t("common.status")}</th>
+                <th>CPU</th>
+                <th>RAM Limit</th>
+                <th>Ports</th>
+                <th>${t("common.actions")}</th>
+              </tr>
+            </thead>
+            <tbody>${cRows}</tbody>
+          </table>
+        </div>
+      `;
+    } else if (activeTab === "compose") {
+      const templates = [
+        { id: "tpl-n8n", name: "n8n + PostgreSQL 16", image: "n8nio/n8n:latest", ports: "127.0.0.1:5678", desc: txt("Tự động hóa workflow no-code", "No-code workflow automation stack") },
+        { id: "tpl-kuma", name: "Uptime Kuma Monitor", image: "louislam/uptime-kuma:1", ports: "127.0.0.1:3005", desc: txt("Giám sát uptime & cảnh báo Telegram", "Self-hosted uptime monitoring") },
+        { id: "tpl-redis", name: "Redis 7.4 Stack", image: "redis:7.4-alpine", ports: "127.0.0.1:6379", desc: txt("In-memory cache & rate-limit store", "In-memory cache & session store") },
+        { id: "tpl-portainer", name: "Portainer CE Agent", image: "portainer/portainer-ce:latest", ports: "127.0.0.1:9443", desc: txt("Quản trị Docker GUI qua đường hầm bảo mật", "Secure-tunnel Docker GUI") }
+      ];
+      bodyHtml = `
+        <div class="grid-2">
+          ${templates.map((tpl) => `
+            <div class="card" style="background:var(--bg-elevated)">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+                <div>
+                  <div style="font-weight:700;font-size:14px">${esc(tpl.name)}</div>
+                  <div class="mono" style="font-size:11.5px;color:var(--text-dim);margin-top:2px">${esc(tpl.image)} (${esc(tpl.ports)})</div>
+                  <div style="font-size:12.5px;color:var(--text-muted);margin-top:6px">${esc(tpl.desc)}</div>
+                </div>
+                <button type="button" class="btn btn-xs btn-primary" data-deploy-tpl="${esc(tpl.id)}">${txt("Triển khai", "Deploy")}</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    } else if (activeTab === "images") {
+      const images = [
+        { repo: "nginx", tag: "1.27-alpine", size: "44.2 MB", used: true },
+        { repo: "redis", tag: "7.4-alpine", size: "38.6 MB", used: true },
+        { repo: "louislam/uptime-kuma", tag: "1", size: "412 MB", used: true },
+        { repo: "n8nio/n8n", tag: "latest", size: "890 MB", used: false }
+      ];
+      bodyHtml = `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Repository</th><th>Tag</th><th>Size</th><th>${t("common.status")}</th><th>${t("common.actions")}</th></tr></thead>
+            <tbody>
+              ${images.map((im) => `
+                <tr>
+                  <td class="mono"><strong>${esc(im.repo)}</strong></td>
+                  <td class="mono">${esc(im.tag)}</td>
+                  <td class="mono">${esc(im.size)}</td>
+                  <td>${im.used ? `<span class="badge badge-ok">In Use</span>` : `<span class="badge badge-neutral">Unused</span>`}</td>
+                  <td><button type="button" class="btn btn-xs btn-outline" data-docker-pull="${esc(im.repo)}:${esc(im.tag)}">${txt("Cập nhật (Pull)", "Pull Latest")}</button></td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    } else {
+      const vols = [
+        { name: "vbc_nginx_conf", driver: "local", mount: "/var/lib/docker/volumes/vbc_nginx_conf/_data", net: "vbc_bridge (172.20.0.0/16)" },
+        { name: "vbc_redis_data", driver: "local", mount: "/var/lib/docker/volumes/vbc_redis_data/_data", net: "vbc_bridge (172.20.0.0/16)" },
+        { name: "vbc_kuma_data", driver: "local", mount: "/var/lib/docker/volumes/vbc_kuma_data/_data", net: "vbc_internal (isolated)" }
+      ];
+      bodyHtml = `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Volume</th><th>Driver</th><th>Mountpoint</th><th>Network</th></tr></thead>
+            <tbody>
+              ${vols.map((v) => `
+                <tr>
+                  <td class="mono"><strong>${esc(v.name)}</strong></td>
+                  <td class="mono">${esc(v.driver)}</td>
+                  <td class="mono" style="font-size:11.5px">${esc(v.mount)}</td>
+                  <td class="mono">${esc(v.net)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
 
     return `
       <div class="section-header">
         <div>
           <h2 class="section-title">${txt("Quản lý Docker Containers", "Docker Container Manager")}</h2>
-          <p class="section-sub">${txt("Giới hạn CPU/RAM từng container và điều khiển vòng đời Compose v2.", "Per-container CPU/RAM limits and Compose v2 lifecycle controls.")}</p>
+          <p class="section-sub">${txt("Giới hạn CPU/RAM từng container, Terminal Exec trực tiếp và Compose v2 1-Click.", "Per-container CPU/RAM limits, live Terminal Exec, and Compose v2 1-Click.")}</p>
         </div>
-        <button type="button" class="btn btn-sm btn-outline" data-nav-module="appstore">${txt("Mở Kho ứng dụng", "Open App Store")}</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-sm btn-outline" id="btn-docker-compose">+ ${txt("Triển khai Compose", "Deploy Compose")}</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btn-docker-new">+ ${txt("Tạo Container", "Create Container")}</button>
+        </div>
       </div>
-
-      <div class="table-wrap" style="margin-bottom:20px">
-        <table>
-          <thead>
-            <tr>
-              <th>Container</th>
-              <th>Image</th>
-              <th>${t("common.status")}</th>
-              <th>CPU</th>
-              <th>RAM Limit</th>
-              <th>Ports</th>
-              <th>${t("common.actions")}</th>
-            </tr>
-          </thead>
-          <tbody>${cRows}</tbody>
-        </table>
+      <div class="vbc-panel-box">
+        <div class="aa-subtabs" role="tablist" style="margin-bottom:14px">${tabsHtml}</div>
+        ${bodyHtml}
       </div>
     `;
   }
@@ -1744,7 +1918,11 @@
         <td class="mono">${esc(b.encryption)}</td>
         <td class="mono">${esc(b.size)}</td>
         <td class="mono">${esc(b.createdAt)}</td>
-        <td><button type="button" class="btn btn-xs btn-outline" data-restore-bk="${esc(b.id)}">${t("common.restore")}</button></td>
+        <td>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn btn-xs btn-primary" data-restore-bk="${esc(b.id)}">${txt("Khôi phục chọn lọc", "Selective Restore")}</button>
+          </div>
+        </td>
       </tr>
     `).join("");
 
@@ -1752,27 +1930,29 @@
       <div class="section-header">
         <div>
           <h2 class="section-title">${txt("Sao lưu 3-2-1 (Mã hóa AES-256)", "Backup 3-2-1 (AES-256 Encrypted)")}</h2>
-          <p class="section-sub">Target: <strong>${esc(state.backupTarget.provider)}</strong> (${esc(state.backupTarget.bucket)}) - Retention ${state.backupTarget.retentionDays}d</p>
+          <p class="section-sub">${txt("Đích lưu trữ:", "Target:")} <strong>${esc(state.backupTarget.provider)}</strong> (${esc(state.backupTarget.bucket)}) - ${txt("Lưu giữ", "Retention")} ${state.backupTarget.retentionDays}d</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn btn-sm btn-outline" id="btn-bk-config">${txt("Cấu hình Cloud Target", "Configure Cloud Target")}</button>
+          <button type="button" class="btn btn-sm btn-outline" id="btn-bk-config">${txt("Cấu hình Cloud Storage", "Cloud Storage Config")}</button>
           <button type="button" class="btn btn-sm btn-primary" id="btn-bk-create">+ ${txt("Tạo Snapshot AES-256", "Create AES-256 Snapshot")}</button>
         </div>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Snapshot</th>
-              <th>Cloud Target</th>
-              <th>Encryption</th>
-              <th>Size</th>
-              <th>Created</th>
-              <th>${t("common.actions")}</th>
-            </tr>
-          </thead>
-          <tbody>${rows}</tbody>
-        </table>
+      <div class="vbc-panel-box">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Snapshot</th>
+                <th>Cloud Target</th>
+                <th>Encryption</th>
+                <th>Size</th>
+                <th>Created</th>
+                <th>${t("common.actions")}</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
       </div>
     `;
   }
@@ -1910,13 +2090,18 @@
       `).join("");
 
       return `
-        <div class="card" style="margin-bottom:16px">
-          <div class="card-header">
+        <div class="vbc-panel-box">
+          <div class="vbc-panel-box-head">
             <div>
               <h3 class="card-title">${esc(wp.domain)} <span class="badge badge-ok">WP ${esc(wp.version)}</span> <span class="badge badge-accent">${esc(wp.php)}</span></h3>
               <div style="font-size:12px;color:var(--text-muted);margin-top:2px">Admin: <span class="mono">${esc(wp.adminUser)}</span></div>
             </div>
-            <button type="button" class="btn btn-sm btn-primary" data-wp-sso="${esc(wp.domain)}">${txt("Đăng nhập WP-Admin (1-Click SSO)", "1-Click WP-Admin SSO")}</button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="btn btn-xs btn-outline" data-wp-plugins="${esc(wp.id)}">${txt("Plugin & Giao diện", "Plugins & Themes")}</button>
+              <button type="button" class="btn btn-xs btn-outline" data-wp-pass="${esc(wp.id)}">${txt("Đổi mật khẩu WP-Admin", "WP-Admin Password")}</button>
+              <button type="button" class="btn btn-xs btn-outline" data-wp-backup="${esc(wp.id)}">${txt("Sao lưu / Nhân bản WP", "Backup / Clone WP")}</button>
+              <button type="button" class="btn btn-xs btn-primary" data-wp-sso="${esc(wp.domain)}">${txt("Đăng nhập WP-Admin (1-Click SSO)", "1-Click WP-Admin SSO")}</button>
+            </div>
           </div>
 
           <div class="grid-2" style="margin-bottom:14px">
@@ -1976,10 +2161,18 @@
             <div class="quota-bar"><div class="quota-bar-fill ${fillCls}" style="width:${pct}%"></div></div>
             <span class="mono" style="font-size:11.5px;margin-left:6px">${acc.usedMb} / ${acc.quotaMb} MB</span>
           </td>
-          <td><span class="badge ${acc.status === "active" ? "badge-ok" : "badge-danger"}">${esc(acc.status)}</span></td>
+          <td>
+            <label class="switch" title="${esc(txt("Bật / Tắt tài khoản FTP", "Toggle FTP account status"))}">
+              <input type="checkbox" data-ftp-tog="${esc(acc.id)}" ${acc.status === "active" ? "checked" : ""} />
+              <span class="slider"></span>
+            </label>
+            <span class="badge ${acc.status === "active" ? "badge-ok" : "badge-danger"}" style="margin-left:6px">${esc(acc.status)}</span>
+          </td>
           <td>
             <div style="display:flex;gap:6px;flex-wrap:wrap">
-              <button type="button" class="btn btn-xs btn-outline" data-ftp-edit="${esc(acc.id)}">${txt("Đổi mật khẩu / Quota", "Pass / Quota")}</button>
+              <button type="button" class="btn btn-xs btn-outline" data-ftp-pass="${esc(acc.id)}">${txt("Đổi mật khẩu", "Password")}</button>
+              <button type="button" class="btn btn-xs btn-outline" data-ftp-edit="${esc(acc.id)}">${txt("Sửa Quota & Thư mục", "Quota & Path")}</button>
+              <button type="button" class="btn btn-xs btn-primary" data-ftp-client="${esc(acc.id)}">${txt("Thông tin FileZilla", "FileZilla Info")}</button>
               <button type="button" class="btn btn-xs btn-danger" data-ftp-del="${esc(acc.id)}">${t("common.delete")}</button>
             </div>
           </td>
@@ -1991,7 +2184,7 @@
       <div class="section-header">
         <div>
           <h2 class="section-title">${txt("Quản lý Tài khoản FTP (Pure-FTPd)", "FTP Account Manager (Pure-FTPd)")}</h2>
-          <p class="section-sub">${txt("Cô lập thư mục gốc chroot từng user và giới hạn dung lượng quota.", "Per-user chroot directory isolation and disk quota enforcement.")}</p>
+          <p class="section-sub">${txt("Cô lập thư mục gốc chroot từng user, giới hạn quota và cấu hình nhanh FileZilla TLS.", "Per-user chroot directory isolation, disk quota enforcement, and FileZilla TLS config.")}</p>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
           <label style="font-size:12.5px;color:var(--text-muted)">${txt("Cổng FTP:", "FTP Port:")}</label>
@@ -2000,19 +2193,21 @@
           <button type="button" class="btn btn-sm btn-primary" id="btn-ftp-new">+ ${txt("Tạo tài khoản FTP", "Create FTP Account")}</button>
         </div>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Username</th>
-              <th>Chroot Path</th>
-              <th>Quota</th>
-              <th>${t("common.status")}</th>
-              <th>${t("common.actions")}</th>
-            </tr>
-          </thead>
-          <tbody>${rows}</tbody>
-        </table>
+      <div class="vbc-panel-box">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Chroot Path</th>
+                <th>Quota</th>
+                <th>${t("common.status")}</th>
+                <th>${t("common.actions")}</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
       </div>
     `;
   }
@@ -2058,26 +2253,28 @@
         </div>
       </div>
 
-      <div class="monitor-grid-2">
-        <div class="card">
-          <div class="card-header"><h3 class="card-title">CPU (%)</h3><span class="badge badge-ok">${state.metrics.cpu}%</span></div>
-          <div class="traffic-chart-wrap">${renderTrafficSvgChart(mon.cpuHistory)}</div>
-        </div>
-        <div class="card">
-          <div class="card-header"><h3 class="card-title">RAM (%)</h3><span class="badge badge-accent">${state.metrics.ram}%</span></div>
-          <div class="traffic-chart-wrap">${renderTrafficSvgChart(mon.ramHistory)}</div>
-        </div>
-        <div class="card">
-          <div class="card-header"><h3 class="card-title">Disk I/O (MB/s)</h3><span class="badge badge-ok">NVMe</span></div>
-          <div class="traffic-chart-wrap">${renderTrafficSvgChart(mon.diskIoHistory)}</div>
-        </div>
-        <div class="card">
-          <div class="card-header"><h3 class="card-title">${txt("Mạng (Mbps)", "Network (Mbps)")}</h3><span class="badge badge-accent">${state.metrics.netOutMbps} Mbps</span></div>
-          <div class="traffic-chart-wrap">${renderTrafficSvgChart(state.metrics.netHistory)}</div>
+      <div class="vbc-panel-box">
+        <div class="monitor-grid-2">
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">CPU (%)</h3><span class="badge badge-ok">${state.metrics.cpu}%</span></div>
+            <div class="traffic-chart-wrap">${renderTrafficSvgChart(mon.cpuHistory)}</div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">RAM (%)</h3><span class="badge badge-accent">${state.metrics.ram}%</span></div>
+            <div class="traffic-chart-wrap">${renderTrafficSvgChart(mon.ramHistory)}</div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">Disk I/O (MB/s)</h3><span class="badge badge-ok">NVMe</span></div>
+            <div class="traffic-chart-wrap">${renderTrafficSvgChart(mon.diskIoHistory)}</div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">${txt("Mạng (Mbps)", "Network (Mbps)")}</h3><span class="badge badge-accent">${state.metrics.netOutMbps} Mbps</span></div>
+            <div class="traffic-chart-wrap">${renderTrafficSvgChart(state.metrics.netHistory)}</div>
+          </div>
         </div>
       </div>
 
-      <div class="card">
+      <div class="vbc-panel-box">
         <div class="card-header">
           <h3 class="card-title">${txt("Trình quản lý Tiến trình (Process Manager)", "Process Manager")}</h3>
           <span class="badge badge-neutral">${mon.processes.length} ${txt("tiến trình", "processes")}</span>
@@ -2855,15 +3052,23 @@
   // =========================================================================
   function bindModuleEvents() {
     const V = window.VBCPanelViews;
-    const DELEGATED_MODS = ["security", "waf", "mail", "files", "audit", "domains", "ai", "cron", "appstore", "settings"];
-    if (V && DELEGATED_MODS.includes(state.activeModule)) {
+    if (V) {
       const ctx = getViewsCtx();
-      if (typeof V.bindEvents === "function") {
-        V.bindEvents(ctx, state.activeModule);
-        return;
-      }
-      if (typeof V.bindModuleEvents === "function") {
-        V.bindModuleEvents(ctx, state.activeModule);
+      const proBinders = {
+        security: V.bindSecurityPro || V.bindSecurity,
+        waf: V.bindWafPro || V.bindWaf,
+        mail: V.bindMailPro || V.bindMail,
+        files: V.bindFilesPro || V.bindFiles,
+        audit: V.bindLogsPro || V.bindAudit,
+        domains: V.bindDomainsPro || V.bindDomains,
+        ai: V.bindAiCenterPro || V.bindAi,
+        cron: V.bindCronPro || V.bindCron,
+        appstore: V.bindAppStorePro || V.bindAppStore,
+        settings: V.bindSettingsPro || V.bindSettings
+      };
+      const binder = proBinders[state.activeModule];
+      if (typeof binder === "function") {
+        binder(ctx);
         return;
       }
     }
@@ -2959,39 +3164,223 @@
     const btnSiteNext = document.getElementById("btn-site-next");
     if (btnSiteNext) btnSiteNext.onclick = () => { state.websitePage = (state.websitePage || 1) + 1; renderMain(); };
 
-    const btnSiteStats = document.getElementById("btn-site-stats");
-    if (btnSiteStats) btnSiteStats.onclick = () => { state.activeModule = "monitor"; renderAll(); };
-    const btnSitePm2 = document.getElementById("btn-site-pm2");
-    if (btnSitePm2) btnSitePm2.onclick = () => showToast(txt("Supervisor / PM2: 4 tiến trình đang chạy ổn định.", "Supervisor / PM2: 4 processes running."), "ok");
-    const btnSiteDefault = document.getElementById("btn-site-default");
-    if (btnSiteDefault) {
-      btnSiteDefault.onclick = () => {
-        openModal({
-          title: txt("Trang mặc định (Default Page)", "Default Server Page"),
-          bodyHtml: `<p style="font-size:13px;color:var(--text-muted)">${txt("Trang trả về khi truy cập trực tiếp IP máy chủ (198.51.100.10) không khớp tên miền.", "Served when accessing VPS IP (198.51.100.10) directly without a matching host header.")}</p><textarea class="form-control mono" rows="6">&lt;h1&gt;444 Connection Closed - Zero-Trust Origin&lt;/h1&gt;</textarea>`,
+    function openSiteTrafficModal(site) {
+      const targetDomain = site ? site.domain : txt("Tất cả Dự án (24h)", "All Projects (24h)");
+      const totalReqs = site ? Number(site.requests || 0) : state.websites.reduce((sum, w) => sum + Number(w.requests || 0), 0);
+      const bwGb = ((totalReqs * 24) / 1024 / 1024).toFixed(2);
+      const c2xx = Math.round(totalReqs * 0.942);
+      const c3xx = Math.round(totalReqs * 0.038);
+      const c4xx = Math.round(totalReqs * 0.017);
+      const c5xx = Math.max(0, totalReqs - c2xx - c3xx - c4xx);
+      openModalXl({
+        title: `${txt("Thống kê lưu lượng", "Traffic Analytics")} - ${targetDomain}`,
+        bodyHtml: `
+          <div class="waf-stats-4" style="margin-bottom:16px">
+            <div class="waf-stat-card"><div class="waf-stat-label">${txt("Tổng Requests (24h)", "Total Requests (24h)")}</div><div class="waf-stat-num">${totalReqs.toLocaleString()}</div></div>
+            <div class="waf-stat-card"><div class="waf-stat-label">${txt("Băng thông", "Bandwidth")}</div><div class="waf-stat-num">${bwGb} GB</div></div>
+            <div class="waf-stat-card"><div class="waf-stat-label">HTTP 2xx / 3xx</div><div class="waf-stat-num" style="color:var(--ok)">${c2xx.toLocaleString()} / ${c3xx.toLocaleString()}</div></div>
+            <div class="waf-stat-card"><div class="waf-stat-label">HTTP 4xx / 5xx</div><div class="waf-stat-num" style="color:var(--warn)">${c4xx.toLocaleString()} / ${c5xx.toLocaleString()}</div></div>
+          </div>
+          <div class="grid-2">
+            <div class="vbc-panel-box" style="margin-bottom:0">
+              <div class="card-title" style="margin-bottom:8px">${txt("Top URIs truy cập nhiều nhất", "Top Requested URIs")}</div>
+              <div class="table-wrap"><table><thead><tr><th>URI</th><th>Hits</th><th>Avg</th></tr></thead><tbody>
+                <tr><td class="mono">/</td><td class="mono">${Math.round(totalReqs * 0.34).toLocaleString()}</td><td class="mono">12ms</td></tr>
+                <tr><td class="mono">/api/v1/health</td><td class="mono">${Math.round(totalReqs * 0.18).toLocaleString()}</td><td class="mono">4ms</td></tr>
+                <tr><td class="mono">/assets/app.js</td><td class="mono">${Math.round(totalReqs * 0.14).toLocaleString()}</td><td class="mono">6ms</td></tr>
+                <tr><td class="mono">/wp-json/wp/v2/posts</td><td class="mono">${Math.round(totalReqs * 0.09).toLocaleString()}</td><td class="mono">22ms</td></tr>
+              </tbody></table></div>
+            </div>
+            <div class="vbc-panel-box" style="margin-bottom:0">
+              <div class="card-title" style="margin-bottom:8px">${txt("Top Client IPs", "Top Client IPs")}</div>
+              <div class="table-wrap"><table><thead><tr><th>IP Address</th><th>Requests</th><th>Status</th></tr></thead><tbody>
+                <tr><td class="mono">198.51.100.88</td><td class="mono">${Math.round(totalReqs * 0.12).toLocaleString()}</td><td><span class="badge badge-ok">200 OK</span></td></tr>
+                <tr><td class="mono">203.0.113.45</td><td class="mono">${Math.round(totalReqs * 0.08).toLocaleString()}</td><td><span class="badge badge-ok">200 OK</span></td></tr>
+                <tr><td class="mono">192.0.2.15</td><td class="mono">${Math.round(totalReqs * 0.05).toLocaleString()}</td><td><span class="badge badge-ok">200 OK</span></td></tr>
+                <tr><td class="mono">203.0.113.99</td><td class="mono">${Math.round(totalReqs * 0.02).toLocaleString()}</td><td><span class="badge badge-danger">403 WAF</span></td></tr>
+              </tbody></table></div>
+            </div>
+          </div>
+        `,
+        footerHtml: `<button type="button" class="btn btn-sm btn-primary" id="btn-modal-cancel">${t("common.close")}</button>`
+      });
+      document.getElementById("btn-modal-cancel").onclick = closeModal;
+    }
+
+    function openDaemonManagerModal() {
+      if (!state.daemons) {
+        state.daemons = [
+          { id: "dm-1", name: "example-node-ssr", cmd: "node /var/www/example.vn/server.js", user: "vbc_example", status: "running", pid: 1890, uptime: "14d 06h", log: "[2026-12-18 17:10:01] Server listening on 127.0.0.1:3001\n[2026-12-18 17:15:42] GET /health 200 2ms" },
+          { id: "dm-2", name: "go-worker-queue", cmd: "/var/www/go-worker.example.vn/bin/worker", user: "vbc_go", status: "running", pid: 2241, uptime: "9d 18h", log: "[2026-12-18 17:12:19] Processed 128 jobs in 410ms\n[2026-12-18 17:16:00] Queue idle, waiting for tasks" },
+          { id: "dm-3", name: "python-celery", cmd: "celery -A app worker --loglevel=info", user: "vbc_py", status: "stopped", pid: 0, uptime: "-", log: "[2026-12-18 15:02:10] Worker stopped gracefully by vbcadmin" }
+        ];
+      }
+      function renderDaemonModal() {
+        const rows = state.daemons.map((d) => `
+          <tr>
+            <td class="mono"><strong>${esc(d.name)}</strong><div style="font-size:11px;color:var(--text-dim)">${esc(d.cmd)}</div></td>
+            <td class="mono">${esc(d.user)}</td>
+            <td>${d.status === "running" ? `<span class="badge badge-ok">running (PID ${d.pid})</span>` : `<span class="badge badge-danger">stopped</span>`}</td>
+            <td class="mono">${esc(d.uptime)}</td>
+            <td>
+              <div style="display:flex;gap:5px;flex-wrap:wrap">
+                <button type="button" class="btn btn-xs btn-outline" data-dm-act="start" data-dm-id="${esc(d.id)}">${txt("Bật", "Start")}</button>
+                <button type="button" class="btn btn-xs btn-outline" data-dm-act="restart" data-dm-id="${esc(d.id)}">${txt("Khởi động lại", "Restart")}</button>
+                <button type="button" class="btn btn-xs btn-danger" data-dm-act="stop" data-dm-id="${esc(d.id)}">${txt("Dừng", "Stop")}</button>
+                <button type="button" class="btn btn-xs btn-ghost" data-dm-log="${esc(d.id)}">Stdout Log</button>
+              </div>
+            </td>
+          </tr>
+        `).join("");
+        openModalXl({
+          title: txt("Trình quản lý Tiến trình Supervisor / PM2", "Supervisor / PM2 Daemon Manager"),
+          bodyHtml: `
+            <div class="vbc-panel-box" style="margin-bottom:12px">
+              <div class="grid-3" style="align-items:end">
+                <div class="form-group" style="margin-bottom:0"><label class="form-label">${txt("Tên Daemon", "Daemon Name")}</label><input id="dm-new-name" class="form-control mono" placeholder="api-worker" /></div>
+                <div class="form-group" style="margin-bottom:0"><label class="form-label">${txt("Lệnh khởi chạy", "Start Command")}</label><input id="dm-new-cmd" class="form-control mono" placeholder="node /var/www/app.example.vn/index.js" /></div>
+                <div style="display:flex;gap:8px"><button type="button" id="btn-dm-add" class="btn btn-sm btn-primary">+ ${txt("Thêm Daemon", "Add Daemon")}</button></div>
+              </div>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>Daemon / Command</th><th>User</th><th>${t("common.status")}</th><th>Uptime</th><th>${t("common.actions")}</th></tr></thead><tbody>${rows}</tbody></table></div>
+            <div id="dm-log-box" class="hidden" style="margin-top:12px"><pre id="dm-log-pre" class="terminal-output" style="height:130px;background:#090d16;border-radius:6px"></pre></div>
+          `,
           footerHtml: `<button type="button" class="btn btn-sm btn-primary" id="btn-modal-cancel">${t("common.close")}</button>`
         });
         document.getElementById("btn-modal-cancel").onclick = closeModal;
+        document.getElementById("btn-dm-add").onclick = () => {
+          const name = (document.getElementById("dm-new-name").value || "").trim();
+          const cmd = (document.getElementById("dm-new-cmd").value || "").trim();
+          if (!name || !cmd) return;
+          state.daemons.push({ id: `dm-${Date.now()}`, name, cmd, user: "vbc_app", status: "running", pid: Math.floor(3000 + Math.random() * 5000), uptime: "0m", log: `[${new Date().toISOString().slice(0, 19).replace("T", " ")}] Started ${name}` });
+          renderDaemonModal();
+          showToast(`${txt("Đã thêm daemon:", "Added daemon:")} ${name}`, "ok");
+        };
+        document.querySelectorAll("[data-dm-act]").forEach((b) => {
+          b.onclick = () => {
+            const d = state.daemons.find((x) => x.id === b.dataset.dmId);
+            if (!d) return;
+            const act = b.dataset.dmAct;
+            if (act === "stop") { d.status = "stopped"; d.pid = 0; d.uptime = "-"; }
+            else { d.status = "running"; d.pid = d.pid || Math.floor(3000 + Math.random() * 4000); d.uptime = "0m"; }
+            renderDaemonModal();
+            showToast(`${d.name}: ${act}`, act === "stop" ? "warn" : "ok");
+          };
+        });
+        document.querySelectorAll("[data-dm-log]").forEach((b) => {
+          b.onclick = () => {
+            const d = state.daemons.find((x) => x.id === b.dataset.dmLog);
+            if (!d) return;
+            const box = document.getElementById("dm-log-box");
+            const pre = document.getElementById("dm-log-pre");
+            box.classList.remove("hidden");
+            pre.textContent = d.log;
+          };
+        });
+      }
+      renderDaemonModal();
+    }
+
+    const btnSiteStats = document.getElementById("btn-site-stats");
+    if (btnSiteStats) btnSiteStats.onclick = () => openSiteTrafficModal(null);
+    const btnSitePm2 = document.getElementById("btn-site-pm2");
+    if (btnSitePm2) btnSitePm2.onclick = openDaemonManagerModal;
+    const btnSiteDefault = document.getElementById("btn-site-default");
+    if (btnSiteDefault) {
+      btnSiteDefault.onclick = () => {
+        if (!state.defaultPages) {
+          state.defaultPages = {
+            default: "<!doctype html><html><head><title>VBC Zero-Trust Origin</title></head><body><h1>444 Connection Closed - Zero-Trust Origin</h1></body></html>",
+            notFound: "<!doctype html><html><head><title>404 Not Found</title></head><body><h1>404 - Page Not Found</h1><p>Protected by VBC Panel</p></body></html>",
+            stopped: "<!doctype html><html><head><title>Site Stopped</title></head><body><h1>503 - Website Temporarily Stopped</h1><p>Contact administrator.</p></body></html>"
+          };
+        }
+        let tplKey = "default";
+        function renderDefaultPagesModal() {
+          openModalXl({
+            title: txt("Mẫu Trang mặc định (Default / 404 / Stopped)", "Default Server Page Templates"),
+            bodyHtml: `
+              <div class="aa-subtabs" style="margin-bottom:12px">
+                <button type="button" class="aa-subtab ${tplKey === "default" ? "active" : ""}" data-def-tpl="default">${txt("Trang mặc định (IP)", "Default Site Page")}</button>
+                <button type="button" class="aa-subtab ${tplKey === "notFound" ? "active" : ""}" data-def-tpl="notFound">${txt("Trang lỗi 404", "404 Not Found Page")}</button>
+                <button type="button" class="aa-subtab ${tplKey === "stopped" ? "active" : ""}" data-def-tpl="stopped">${txt("Trang tạm dừng (503)", "Site Stopped Page")}</button>
+              </div>
+              <textarea id="def-tpl-editor" class="form-control mono" rows="10">${esc(state.defaultPages[tplKey])}</textarea>
+            `,
+            footerHtml: `
+              <button type="button" class="btn btn-sm btn-ghost" id="btn-modal-cancel">${t("common.close")}</button>
+              <button type="button" class="btn btn-sm btn-primary" id="btn-save-def-tpl">${t("common.save")}</button>
+            `
+          });
+          document.getElementById("btn-modal-cancel").onclick = closeModal;
+          document.querySelectorAll("[data-def-tpl]").forEach((b) => {
+            b.onclick = () => {
+              state.defaultPages[tplKey] = document.getElementById("def-tpl-editor").value;
+              tplKey = b.dataset.defTpl;
+              renderDefaultPagesModal();
+            };
+          });
+          document.getElementById("btn-save-def-tpl").onclick = () => {
+            state.defaultPages[tplKey] = document.getElementById("def-tpl-editor").value;
+            closeModal();
+            showToast(txt("Đã lưu mẫu HTML trang mặc định!", "Default page HTML template saved!"), "ok");
+          };
+        }
+        renderDefaultPagesModal();
       };
     }
+
+    document.querySelectorAll("[data-open-site-root]").forEach((btn) => {
+      btn.onclick = () => {
+        const site = state.websites.find((w) => w.id === btn.dataset.openSiteRoot);
+        if (!site || !site.root) return;
+        state.fileSystem.currentPath = site.root;
+        if (!state.fileSystem.entries[site.root]) {
+          state.fileSystem.entries[site.root] = [
+            { name: "index.html", type: "file", perms: "0640", owner: "vbc_site", size: "2.1 KB", content: `<h1>${site.domain}</h1>` },
+            { name: ".env", type: "file", perms: "0600", owner: "vbc_site", size: "128 B", content: "NODE_ENV=production\n" }
+          ];
+        }
+        state.pro = state.pro || {};
+        state.pro.fileTabs = state.pro.fileTabs || ["/var/www/example.vn", "/var/www"];
+        if (!state.pro.fileTabs.includes(site.root)) state.pro.fileTabs.push(site.root);
+        state.pro.fileActiveTab = site.root;
+        state.activeModule = "files";
+        renderAll();
+      };
+    });
+
+    document.querySelectorAll("[data-edit-site-note]").forEach((btn) => {
+      btn.onclick = () => {
+        const site = state.websites.find((w) => w.id === btn.dataset.editSiteNote);
+        if (!site) return;
+        openModal({
+          title: `${txt("Ghi chú dự án", "Project Note")} - ${site.domain}`,
+          bodyHtml: `<div class="form-group"><label class="form-label">${txt("Nội dung ghi chú", "Note")}</label><input type="text" id="site-note-inp" class="form-control" value="${esc(site.note || "")}" placeholder="${esc(txt("VD: Production API v2", "e.g. Production API v2"))}" /></div>`,
+          footerHtml: `<button type="button" class="btn btn-sm btn-ghost" id="btn-modal-cancel">${t("common.cancel")}</button><button type="button" class="btn btn-sm btn-primary" id="btn-save-site-note">${t("common.save")}</button>`
+        });
+        document.getElementById("btn-modal-cancel").onclick = closeModal;
+        document.getElementById("btn-save-site-note").onclick = () => {
+          site.note = (document.getElementById("site-note-inp").value || "").trim();
+          closeModal();
+          renderMain();
+          showToast(txt("Đã cập nhật ghi chú dự án!", "Project note updated!"), "ok");
+        };
+      };
+    });
 
     document.querySelectorAll("[data-site-stats]").forEach((btn) => {
       btn.onclick = () => {
         const site = state.websites.find((w) => w.id === btn.dataset.siteStats);
         if (!site) return;
-        openModal({
-          title: `${txt("Thống kê lưu lượng", "Traffic Statistics")} - ${site.domain}`,
-          bodyHtml: `<div class="waf-stats-4"><div class="waf-stat-card"><div class="waf-stat-label">Requests (24h)</div><div class="waf-stat-num">${Number(site.requests || 0).toLocaleString()}</div></div><div class="waf-stat-card"><div class="waf-stat-label">2xx OK</div><div class="waf-stat-num" style="color:var(--ok)">99.4%</div></div><div class="waf-stat-card"><div class="waf-stat-label">4xx / 5xx</div><div class="waf-stat-num">0.6%</div></div><div class="waf-stat-card"><div class="waf-stat-label">Avg Latency</div><div class="waf-stat-num">18ms</div></div></div>`,
-          footerHtml: `<button type="button" class="btn btn-sm btn-primary" id="btn-modal-cancel">${t("common.close")}</button>`
-        });
-        document.getElementById("btn-modal-cancel").onclick = closeModal;
+        openSiteTrafficModal(site);
       };
     });
 
     document.querySelectorAll("[data-site-conf]").forEach((btn) => {
       btn.onclick = () => {
         const siteId = btn.dataset.siteConf;
-        const initialTab = btn.dataset.siteTab || "domain";
+        const initialTab = btn.dataset.siteTab || "domains";
         if (window.VBCPanelViews && typeof window.VBCPanelViews.openSiteSettingsModal === "function") {
           window.VBCPanelViews.openSiteSettingsModal(getViewsCtx(), siteId, initialTab);
         } else {
@@ -3062,6 +3451,7 @@
         const site = state.websites.find((w) => w.id === btn.dataset.renewSsl);
         if (!site) return;
         site.ssl = true;
+        site.sslType = "Let's Encrypt";
         site.sslExpiry = "90d";
         await appendAuditEvent("vbcadmin", "SSL_RENEW", site.domain);
         renderMain();
@@ -3069,9 +3459,233 @@
       };
     });
 
+    function openCustomPemModal(site) {
+      const targetSite = site || state.websites[0];
+      if (!targetSite) return;
+      const sampleCert = targetSite.customCert || `-----BEGIN CERTIFICATE-----\nMIIFazCCA1OgAwIBAgIRAIIQz7DSQONZRGPgu2OCiwAwDQYJKoZIhvcNAQELBQAw\n# Subject: CN=${targetSite.domain}\n# Issuer: VBC Zero-Trust Origin CA\n-----END CERTIFICATE-----`;
+      const sampleKey = targetSite.customKey || `-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7...\n-----END PRIVATE KEY-----`;
+      openModalXl({
+        title: `${txt("Chứng chỉ SSL Tùy chỉnh (PEM)", "Custom SSL Certificate (PEM)")} - ${targetSite.domain}`,
+        bodyHtml: `
+          <div class="grid-2">
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label">Certificate (fullchain.pem)</label>
+              <textarea id="ssl-pem-cert" class="form-control mono" rows="8">${esc(sampleCert)}</textarea>
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label">Private Key (privkey.pem)</label>
+              <textarea id="ssl-pem-key" class="form-control mono" rows="8">${esc(sampleKey)}</textarea>
+            </div>
+          </div>
+        `,
+        footerHtml: `
+          <button type="button" class="btn btn-sm btn-ghost" id="btn-modal-cancel">${t("common.cancel")}</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btn-save-ssl-pem">${txt("Lưu & Áp dụng PEM", "Save & Apply PEM")}</button>
+        `
+      });
+      document.getElementById("btn-modal-cancel").onclick = closeModal;
+      document.getElementById("btn-save-ssl-pem").onclick = async () => {
+        targetSite.customCert = document.getElementById("ssl-pem-cert").value;
+        targetSite.customKey = document.getElementById("ssl-pem-key").value;
+        targetSite.ssl = true;
+        targetSite.sslType = "Custom PEM";
+        targetSite.sslExpiry = "365d";
+        await appendAuditEvent("vbcadmin", "SSL_CUSTOM_PEM", targetSite.domain);
+        closeModal();
+        renderMain();
+        showToast(`${targetSite.domain}: ${txt("Đã áp dụng chứng chỉ PEM!", "Custom PEM certificate applied!")}`, "ok");
+      };
+    }
+
+    const btnSslCustom = document.getElementById("btn-ssl-custom");
+    if (btnSslCustom) btnSslCustom.onclick = () => openCustomPemModal(state.websites[0]);
+    document.querySelectorAll("[data-ssl-pem]").forEach((btn) => {
+      btn.onclick = () => {
+        const site = state.websites.find((w) => w.id === btn.dataset.sslPem);
+        if (site) openCustomPemModal(site);
+      };
+    });
+
     // Databases
+    document.querySelectorAll("[data-db-tab]").forEach((btn) => {
+      btn.onclick = () => {
+        state.dbTab = btn.dataset.dbTab;
+        renderMain();
+      };
+    });
     const btnNewDb = document.getElementById("btn-new-db");
     if (btnNewDb) btnNewDb.onclick = openCreateDbModal;
+
+    const btnDbRootPass = document.getElementById("btn-db-root-pass");
+    if (btnDbRootPass) {
+      btnDbRootPass.onclick = () => {
+        openModal({
+          title: txt("Đổi mật khẩu Root Database", "Change Database Root Password"),
+          bodyHtml: `
+            <div class="form-group">
+              <label class="form-label">Engine</label>
+              <select id="db-root-eng" class="form-control"><option>MariaDB 11 (root)</option><option>PostgreSQL 16 (postgres)</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">${txt("Mật khẩu mới (CSPRNG 28 ký tự)", "New Password (28-char CSPRNG)")}</label>
+              <div style="display:flex;gap:8px">
+                <input type="text" id="db-root-pass-inp" class="form-control mono" value="${esc(generateCsprngPassword(28))}" />
+                <button type="button" class="btn btn-xs btn-outline" id="btn-copy-root-pass">${t("common.copy")}</button>
+              </div>
+            </div>
+          `,
+          footerHtml: `
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-modal-cancel">${t("common.cancel")}</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btn-save-root-pass">${t("common.save")}</button>
+          `
+        });
+        document.getElementById("btn-modal-cancel").onclick = closeModal;
+        document.getElementById("btn-copy-root-pass").onclick = () => copyText(document.getElementById("db-root-pass-inp").value);
+        document.getElementById("btn-save-root-pass").onclick = async () => {
+          const eng = document.getElementById("db-root-eng").value;
+          await appendAuditEvent("vbcadmin", "DB_ROOT_PASS_ROTATE", eng);
+          closeModal();
+          showToast(`${eng}: ${txt("Đã cập nhật mật khẩu Root!", "Root password rotated!")}`, "ok");
+        };
+      };
+    }
+
+    const btnDbImport = document.getElementById("btn-db-import");
+    if (btnDbImport) {
+      btnDbImport.onclick = () => {
+        const opts = state.databases.map((d) => `<option value="${esc(d.id)}">${esc(d.name)} (${esc(d.engine)})</option>`).join("");
+        openModal({
+          title: txt("Nhập dữ liệu .sql vào Database", "Import .sql Dump into Database"),
+          bodyHtml: `
+            <div class="form-group"><label class="form-label">${txt("Chọn Database đích", "Target Database")}</label><select id="db-imp-target" class="form-control">${opts}</select></div>
+            <div class="form-group"><label class="form-label">${txt("Đường dẫn tệp .sql trên VPS", "SQL File Path on VPS")}</label><input type="text" id="db-imp-path" class="form-control mono" value="/var/www/backup/dump_2026.sql" /></div>
+          `,
+          footerHtml: `
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-modal-cancel">${t("common.cancel")}</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btn-do-db-imp">${txt("Bắt đầu Nhập", "Import Now")}</button>
+          `
+        });
+        document.getElementById("btn-modal-cancel").onclick = closeModal;
+        document.getElementById("btn-do-db-imp").onclick = async () => {
+          const dbId = document.getElementById("db-imp-target").value;
+          const db = state.databases.find((d) => d.id === dbId);
+          const path = document.getElementById("db-imp-path").value.trim();
+          if (!db || !path) return;
+          await appendAuditEvent("vbcadmin", "DB_IMPORT_SQL", `${db.name} <- ${path}`);
+          closeModal();
+          showToast(`${txt("Đã nhập thành công vào", "Successfully imported into")} ${db.name}`, "ok");
+        };
+      };
+    }
+
+    document.querySelectorAll("[data-db-console]").forEach((btn) => {
+      btn.onclick = () => {
+        const db = state.databases.find((d) => d.id === btn.dataset.dbConsole);
+        if (!db) return;
+        function runSqlPreview(query) {
+          const q = (query || "").trim().toUpperCase();
+          if (q.startsWith("SHOW DATABASES")) {
+            return `<table><thead><tr><th>Database</th><th>Engine</th></tr></thead><tbody>${state.databases.map((d) => `<tr><td class="mono">${esc(d.name)}</td><td class="mono">${esc(d.engine)}</td></tr>`).join("")}</tbody></table>`;
+          }
+          if (q.startsWith("SHOW TABLES")) {
+            return `<table><thead><tr><th>Tables_in_${esc(db.name)}</th><th>Rows</th><th>Engine</th></tr></thead><tbody><tr><td class="mono">users</td><td class="mono">1,420</td><td class="mono">InnoDB</td></tr><tr><td class="mono">sessions</td><td class="mono">3,812</td><td class="mono">InnoDB</td></tr><tr><td class="mono">audit_logs</td><td class="mono">24,105</td><td class="mono">InnoDB</td></tr><tr><td class="mono">settings</td><td class="mono">48</td><td class="mono">InnoDB</td></tr></tbody></table>`;
+          }
+          if (q.startsWith("SELECT")) {
+            return `<table><thead><tr><th>id</th><th>username</th><th>role</th><th>created_at</th></tr></thead><tbody><tr><td class="mono">1</td><td class="mono">vbcadmin</td><td class="mono">superadmin</td><td class="mono">2026-12-01 08:00:00</td></tr><tr><td class="mono">2</td><td class="mono">deploy_ci</td><td class="mono">operator</td><td class="mono">2026-12-10 14:22:10</td></tr><tr><td class="mono">3</td><td class="mono">viewer_01</td><td class="mono">auditor</td><td class="mono">2026-12-15 09:45:00</td></tr></tbody></table>`;
+          }
+          return `<div style="padding:10px;color:var(--ok)" class="mono">Query OK, 0 rows affected (0.004 sec) - Executed on ${esc(db.name)}</div>`;
+        }
+        openModalXl({
+          title: `SQL Console - ${db.name} (${db.engine})`,
+          bodyHtml: `
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+              <button type="button" class="btn btn-xs btn-outline" data-sql-chip="SHOW TABLES;">SHOW TABLES;</button>
+              <button type="button" class="btn btn-xs btn-outline" data-sql-chip="SELECT id, username, role, created_at FROM users LIMIT 10;">SELECT * FROM users</button>
+              <button type="button" class="btn btn-xs btn-outline" data-sql-chip="SHOW DATABASES;">SHOW DATABASES;</button>
+            </div>
+            <textarea id="sql-console-inp" class="form-control mono" rows="4">SHOW TABLES;</textarea>
+            <div style="margin-top:8px;display:flex;justify-content:flex-end">
+              <button type="button" id="btn-run-sql" class="btn btn-sm btn-primary">${txt("Thực thi SQL", "Run Query")}</button>
+            </div>
+            <div id="sql-console-out" class="vbc-sql-result">${runSqlPreview("SHOW TABLES;")}</div>
+          `,
+          footerHtml: `<button type="button" class="btn btn-sm btn-primary" id="btn-modal-cancel">${t("common.close")}</button>`
+        });
+        document.getElementById("btn-modal-cancel").onclick = closeModal;
+        document.querySelectorAll("[data-sql-chip]").forEach((c) => {
+          c.onclick = () => {
+            document.getElementById("sql-console-inp").value = c.dataset.sqlChip;
+            document.getElementById("sql-console-out").innerHTML = runSqlPreview(c.dataset.sqlChip);
+          };
+        });
+        document.getElementById("btn-run-sql").onclick = () => {
+          const sql = document.getElementById("sql-console-inp").value;
+          document.getElementById("sql-console-out").innerHTML = runSqlPreview(sql);
+        };
+      };
+    });
+
+    document.querySelectorAll("[data-db-pass]").forEach((btn) => {
+      btn.onclick = () => {
+        const db = state.databases.find((d) => d.id === btn.dataset.dbPass);
+        if (!db) return;
+        openModal({
+          title: `${txt("Đổi mật khẩu Database", "Change DB Password")} - ${db.name}`,
+          bodyHtml: `
+            <div class="form-group"><label class="form-label">User</label><input class="form-control mono" readonly value="${esc(db.user)}" /></div>
+            <div class="form-group">
+              <label class="form-label">${txt("Mật khẩu mới (CSPRNG)", "New Password (CSPRNG)")}</label>
+              <div style="display:flex;gap:8px">
+                <input type="text" id="db-user-pass-inp" class="form-control mono" value="${esc(generateCsprngPassword(28))}" />
+                <button type="button" class="btn btn-xs btn-outline" id="btn-copy-db-pass">${t("common.copy")}</button>
+              </div>
+            </div>
+          `,
+          footerHtml: `<button type="button" class="btn btn-sm btn-ghost" id="btn-modal-cancel">${t("common.cancel")}</button><button type="button" class="btn btn-sm btn-primary" id="btn-save-db-pass">${t("common.save")}</button>`
+        });
+        document.getElementById("btn-modal-cancel").onclick = closeModal;
+        document.getElementById("btn-copy-db-pass").onclick = () => copyText(document.getElementById("db-user-pass-inp").value);
+        document.getElementById("btn-save-db-pass").onclick = async () => {
+          await appendAuditEvent("vbcadmin", "DB_PASS_CHANGE", db.name);
+          closeModal();
+          showToast(`${db.user}: ${txt("Đã đổi mật khẩu!", "Password updated!")}`, "ok");
+        };
+      };
+    });
+
+    document.querySelectorAll("[data-db-privs]").forEach((btn) => {
+      btn.onclick = () => {
+        const db = state.databases.find((d) => d.id === btn.dataset.dbPrivs);
+        if (!db) return;
+        openModal({
+          title: `${txt("Phân quyền truy cập", "Database Privileges")} - ${db.name}`,
+          bodyHtml: `
+            <div class="form-group"><label class="form-label">${txt("Cho phép Host", "Allowed Host")}</label><select id="db-priv-host" class="form-control mono"><option value="127.0.0.1">127.0.0.1 (Localhost Only - Recommended)</option><option value="198.51.100.0/24">198.51.100.0/24 (Private Subnet)</option><option value="%">% (Any Host - Not Recommended)</option></select></div>
+            <div class="form-group"><label class="form-label">${txt("Quyền hạn", "Privileges")}</label><select id="db-priv-grant" class="form-control mono"><option value="ALL PRIVILEGES">ALL PRIVILEGES</option><option value="SELECT, INSERT, UPDATE, DELETE">SELECT, INSERT, UPDATE, DELETE</option><option value="SELECT">SELECT (Read-Only)</option></select></div>
+          `,
+          footerHtml: `<button type="button" class="btn btn-sm btn-ghost" id="btn-modal-cancel">${t("common.cancel")}</button><button type="button" class="btn btn-sm btn-primary" id="btn-save-db-privs">${t("common.save")}</button>`
+        });
+        document.getElementById("btn-modal-cancel").onclick = closeModal;
+        document.getElementById("btn-save-db-privs").onclick = async () => {
+          const host = document.getElementById("db-priv-host").value;
+          const grant = document.getElementById("db-priv-grant").value;
+          await appendAuditEvent("vbcadmin", "DB_PRIVS_UPDATE", `${db.name} (${grant} @ ${host})`);
+          closeModal();
+          showToast(`${db.name}: ${grant} @ ${host}`, "ok");
+        };
+      };
+    });
+
+    document.querySelectorAll("[data-del-db]").forEach((btn) => {
+      btn.onclick = async () => {
+        const db = state.databases.find((d) => d.id === btn.dataset.delDb);
+        if (!db) return;
+        state.databases = state.databases.filter((d) => d.id !== db.id);
+        await appendAuditEvent("vbcadmin", "DB_DELETE", db.name);
+        renderMain();
+        showToast(`${txt("Đã xóa database:", "Deleted database:")} ${db.name}`, "warn");
+      };
+    });
 
     document.querySelectorAll("[data-export-db]").forEach((btn) => {
       btn.onclick = () => {
@@ -3290,13 +3904,104 @@
     }
 
     // Docker & App Store
-    document.querySelectorAll("[data-c-act]").forEach((btn) => {
+    document.querySelectorAll("[data-docker-tab]").forEach((btn) => {
       btn.onclick = () => {
+        state.dockerTab = btn.dataset.dockerTab;
+        renderMain();
+      };
+    });
+    const btnDockerNew = document.getElementById("btn-docker-new");
+    if (btnDockerNew) {
+      btnDockerNew.onclick = () => {
+        openModal({
+          title: txt("Tạo Docker Container mới", "Create New Container"),
+          bodyHtml: `
+            <div class="form-group"><label class="form-label">${txt("Tên Container", "Container Name")}</label><input type="text" id="dk-new-name" class="form-control mono" value="vbc-worker-01" /></div>
+            <div class="form-group"><label class="form-label">Image</label><input type="text" id="dk-new-img" class="form-control mono" value="alpine:3.20" /></div>
+            <div class="grid-2">
+              <div class="form-group"><label class="form-label">Ports</label><input type="text" id="dk-new-ports" class="form-control mono" value="127.0.0.1:8085:80" /></div>
+              <div class="form-group"><label class="form-label">RAM Limit</label><input type="text" id="dk-new-ram" class="form-control mono" value="256M" /></div>
+            </div>
+          `,
+          footerHtml: `<button type="button" class="btn btn-sm btn-ghost" id="btn-modal-cancel">${t("common.cancel")}</button><button type="button" class="btn btn-sm btn-primary" id="btn-do-dk-new">${t("common.create")}</button>`
+        });
+        document.getElementById("btn-modal-cancel").onclick = closeModal;
+        document.getElementById("btn-do-dk-new").onclick = async () => {
+          const name = (document.getElementById("dk-new-name").value || "").trim();
+          const image = (document.getElementById("dk-new-img").value || "").trim();
+          const ports = (document.getElementById("dk-new-ports").value || "127.0.0.1:8085").trim();
+          const ram = (document.getElementById("dk-new-ram").value || "256M").trim();
+          if (!name || !image) return;
+          state.containers.push({ id: `c-${Date.now()}`, name, image, status: "running", cpu: "0.2%", ram: `32M / ${ram}`, ports });
+          await appendAuditEvent("vbcadmin", "DOCKER_CREATE", `${name} (${image})`);
+          closeModal();
+          state.dockerTab = "containers";
+          renderMain();
+          showToast(`${txt("Đã tạo container:", "Created container:")} ${name}`, "ok");
+        };
+      };
+    }
+    const btnDockerCompose = document.getElementById("btn-docker-compose");
+    if (btnDockerCompose) {
+      btnDockerCompose.onclick = () => {
+        const sampleYaml = `services:\n  app:\n    image: node:22-alpine\n    restart: unless-stopped\n    ports:\n      - "127.0.0.1:3010:3000"\n    deploy:\n      resources:\n        limits:\n          memory: 512M`;
+        openModalXl({
+          title: txt("Triển khai Docker Compose v2 (YAML)", "Deploy Docker Compose v2 (YAML)"),
+          bodyHtml: `
+            <div class="form-group"><label class="form-label">${txt("Tên Stack", "Stack Name")}</label><input type="text" id="dk-comp-name" class="form-control mono" value="vbc-custom-stack" /></div>
+            <div class="form-group"><label class="form-label">docker-compose.yml</label><textarea id="dk-comp-yaml" class="form-control mono" rows="10">${esc(sampleYaml)}</textarea></div>
+          `,
+          footerHtml: `<button type="button" class="btn btn-sm btn-ghost" id="btn-modal-cancel">${t("common.cancel")}</button><button type="button" class="btn btn-sm btn-primary" id="btn-do-dk-compose">${txt("Triển khai Stack", "Deploy Stack")}</button>`
+        });
+        document.getElementById("btn-modal-cancel").onclick = closeModal;
+        document.getElementById("btn-do-dk-compose").onclick = async () => {
+          const stack = (document.getElementById("dk-comp-name").value || "vbc-stack").trim();
+          state.containers.push({ id: `c-${Date.now()}`, name: `${stack}-app-1`, image: "node:22-alpine", status: "running", cpu: "0.5%", ram: "64M / 512M", ports: "127.0.0.1:3010" });
+          await appendAuditEvent("vbcadmin", "DOCKER_COMPOSE_UP", stack);
+          closeModal();
+          state.dockerTab = "containers";
+          renderMain();
+          showToast(`${txt("Đã triển khai Compose stack:", "Deployed Compose stack:")} ${stack}`, "ok");
+        };
+      };
+    }
+    document.querySelectorAll("[data-deploy-tpl]").forEach((btn) => {
+      btn.onclick = async () => {
+        const id = btn.dataset.deployTpl;
+        const map = {
+          "tpl-n8n": { name: "vbc-n8n-stack", image: "n8nio/n8n:latest", ports: "127.0.0.1:5678", ram: "120M / 1024M" },
+          "tpl-kuma": { name: "vbc-kuma-1click", image: "louislam/uptime-kuma:1", ports: "127.0.0.1:3005", ram: "96M / 512M" },
+          "tpl-redis": { name: "vbc-redis-stack", image: "redis:7.4-alpine", ports: "127.0.0.1:6379", ram: "48M / 256M" },
+          "tpl-portainer": { name: "vbc-portainer-ce", image: "portainer/portainer-ce:latest", ports: "127.0.0.1:9443", ram: "88M / 512M" }
+        };
+        const item = map[id];
+        if (!item) return;
+        state.containers.push({ id: `c-${Date.now()}`, ...item, status: "running", cpu: "0.4%" });
+        await appendAuditEvent("vbcadmin", "DOCKER_TEMPLATE_DEPLOY", item.name);
+        state.dockerTab = "containers";
+        renderMain();
+        showToast(`${txt("Đã triển khai", "Deployed")}: ${item.name}`, "ok");
+      };
+    });
+    document.querySelectorAll("[data-docker-pull]").forEach((btn) => {
+      btn.onclick = () => showToast(`${txt("Đã kéo image mới nhất:", "Pulled latest image:")} ${btn.dataset.dockerPull}`, "ok");
+    });
+
+    document.querySelectorAll("[data-c-act]").forEach((btn) => {
+      btn.onclick = async () => {
         const c = state.containers.find((x) => x.id === btn.dataset.cid);
         if (!c) return;
-        c.status = btn.dataset.cAct === "stop" ? "stopped" : "running";
+        const act = btn.dataset.cAct;
+        if (act === "delete") {
+          state.containers = state.containers.filter((x) => x.id !== c.id);
+          await appendAuditEvent("vbcadmin", "DOCKER_DELETE", c.name);
+          renderMain();
+          showToast(`${txt("Đã xóa container:", "Deleted container:")} ${c.name}`, "warn");
+          return;
+        }
+        c.status = act === "stop" ? "stopped" : "running";
         renderMain();
-        showToast(`${c.name}: ${btn.dataset.cAct}`, "ok");
+        showToast(`${c.name}: ${act}`, act === "stop" ? "warn" : "ok");
       };
     });
     document.querySelectorAll("[data-c-logs]").forEach((btn) => {
@@ -3309,6 +4014,50 @@
           footerHtml: `<button type="button" class="btn btn-sm btn-primary" id="btn-modal-cancel">${t("common.close")}</button>`
         });
         document.getElementById("btn-modal-cancel").onclick = closeModal;
+      };
+    });
+    document.querySelectorAll("[data-c-exec]").forEach((btn) => {
+      btn.onclick = () => {
+        const c = state.containers.find((x) => x.id === btn.dataset.cExec);
+        if (!c) return;
+        const history = [`docker exec -it ${c.name} /bin/sh`, `root@${c.name}:/# id`, `uid=0(root) gid=0(root) groups=0(root)`];
+        openModalXl({
+          title: `Terminal (Exec) - ${c.name}`,
+          bodyHtml: `
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+              <button type="button" class="btn btn-xs btn-outline" data-exec-chip="ps aux">ps aux</button>
+              <button type="button" class="btn btn-xs btn-outline" data-exec-chip="ls -la /app">ls -la /app</button>
+              <button type="button" class="btn btn-xs btn-outline" data-exec-chip="env | sort">env | sort</button>
+            </div>
+            <pre id="dk-exec-out" class="terminal-output" style="height:200px;background:#090d16;border-radius:6px;margin-bottom:8px">${esc(history.join("\n"))}</pre>
+            <div style="display:flex;gap:8px">
+              <input type="text" id="dk-exec-inp" class="form-control mono" placeholder="${esc(txt("Nhập lệnh trong container...", "Enter container command..."))}" />
+              <button type="button" id="btn-dk-exec-run" class="btn btn-sm btn-primary">${txt("Chạy", "Run")}</button>
+            </div>
+          `,
+          footerHtml: `<button type="button" class="btn btn-sm btn-primary" id="btn-modal-cancel">${t("common.close")}</button>`
+        });
+        document.getElementById("btn-modal-cancel").onclick = closeModal;
+        function runExec(cmd) {
+          const clean = (cmd || "").trim();
+          if (!clean) return;
+          history.push(`root@${c.name}:/# ${clean}`);
+          if (clean === "ps aux") history.push("PID   USER     COMMAND\n    1 root     /sbin/docker-init\n   14 app      node server.js");
+          else if (clean === "ls -la /app") history.push("drwxr-xr-x 1 root root 4096 Dec 18 17:00 .\n-rw-r--r-- 1 root root  420 Dec 18 17:00 package.json");
+          else if (clean.startsWith("env")) history.push(`HOSTNAME=${c.name}\nNODE_ENV=production\nTZ=Asia/Ho_Chi_Minh`);
+          else history.push(`[exec] ${clean}: OK (exit 0)`);
+          const out = document.getElementById("dk-exec-out");
+          out.textContent = history.join("\n");
+          out.scrollTop = out.scrollHeight;
+        }
+        document.querySelectorAll("[data-exec-chip]").forEach((ch) => {
+          ch.onclick = () => runExec(ch.dataset.execChip);
+        });
+        document.getElementById("btn-dk-exec-run").onclick = () => {
+          const inp = document.getElementById("dk-exec-inp");
+          runExec(inp.value);
+          inp.value = "";
+        };
       };
     });
     document.querySelectorAll("[data-install-app]").forEach((btn) => {
@@ -3370,20 +4119,24 @@
     if (btnBkConfig) {
       btnBkConfig.onclick = () => {
         openModal({
-          title: txt("Cấu hình Cloud Target 3-2-1", "Configure 3-2-1 Cloud Target"),
+          title: txt("Cấu hình Cloud Storage 3-2-1", "Configure 3-2-1 Cloud Storage"),
           bodyHtml: `
             <div class="form-group">
               <label class="form-label">Provider</label>
               <select id="bk-prov" class="form-control">
-                <option value="Cloudflare R2">Cloudflare R2</option>
-                <option value="Google Drive">Google Drive</option>
-                <option value="AWS S3">AWS S3</option>
-                <option value="SFTP">Remote SFTP</option>
+                <option value="Cloudflare R2" ${state.backupTarget.provider === "Cloudflare R2" ? "selected" : ""}>Cloudflare R2</option>
+                <option value="Google Drive" ${state.backupTarget.provider === "Google Drive" ? "selected" : ""}>Google Drive</option>
+                <option value="AWS S3" ${state.backupTarget.provider === "AWS S3" ? "selected" : ""}>AWS S3</option>
+                <option value="SFTP" ${state.backupTarget.provider === "SFTP" ? "selected" : ""}>Remote SFTP</option>
               </select>
             </div>
             <div class="form-group">
               <label class="form-label">Bucket / Path</label>
               <input type="text" id="bk-bucket" class="form-control mono" value="${esc(state.backupTarget.bucket)}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">${txt("Thời gian lưu giữ (ngày)", "Retention Days")}</label>
+              <input type="number" id="bk-ret" class="form-control mono" value="${state.backupTarget.retentionDays}" />
             </div>
           `,
           footerHtml: `
@@ -3395,18 +4148,42 @@
         document.getElementById("btn-save-bk").onclick = () => {
           state.backupTarget.provider = document.getElementById("bk-prov").value;
           state.backupTarget.bucket = document.getElementById("bk-bucket").value.trim() || "vbc-vault-321";
+          state.backupTarget.retentionDays = Number(document.getElementById("bk-ret").value) || 30;
           closeModal();
           renderMain();
-          showToast(txt("Đã lưu cấu hình Cloud Backup!", "Saved Cloud Backup target!"), "ok");
+          showToast(txt("Đã lưu cấu hình Cloud Storage!", "Saved Cloud Storage config!"), "ok");
         };
       };
     }
     document.querySelectorAll("[data-restore-bk]").forEach((btn) => {
-      btn.onclick = async () => {
+      btn.onclick = () => {
         const bk = state.backups.find((b) => b.id === btn.dataset.restoreBk);
         if (!bk) return;
-        await appendAuditEvent("vbcadmin", "BACKUP_RESTORE", bk.label);
-        showToast(`${txt("Đã khôi phục", "Restored")}: ${bk.label}`, "ok");
+        openModal({
+          title: `${txt("Khôi phục chọn lọc", "Selective Restore")} - ${bk.label}`,
+          bodyHtml: `
+            <p style="font-size:13px;color:var(--text-muted);margin-bottom:10px">${txt("Chọn thành phần cần giải mã AES-256-GCM và khôi phục:", "Select components to decrypt (AES-256-GCM) and restore:")}</p>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="rs-web" checked /> <span>${txt("Mã nguồn Web (/var/www)", "Web Root Files (/var/www)")}</span></label>
+              <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="rs-db" checked /> <span>${txt("Cơ sở dữ liệu (.sql dump)", "Database Dump (.sql)")}</span></label>
+              <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="rs-cfg" /> <span>${txt("Cấu hình Nginx & SSL", "Nginx & SSL Configs")}</span></label>
+            </div>
+          `,
+          footerHtml: `
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-modal-cancel">${t("common.cancel")}</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btn-do-restore">${txt("Khôi phục ngay", "Restore Selected")}</button>
+          `
+        });
+        document.getElementById("btn-modal-cancel").onclick = closeModal;
+        document.getElementById("btn-do-restore").onclick = async () => {
+          const parts = [];
+          if (document.getElementById("rs-web").checked) parts.push("Web");
+          if (document.getElementById("rs-db").checked) parts.push("DB");
+          if (document.getElementById("rs-cfg").checked) parts.push("Nginx");
+          await appendAuditEvent("vbcadmin", "BACKUP_RESTORE", `${bk.label} [${parts.join("+") || "Web"}]`);
+          closeModal();
+          showToast(`${txt("Đã khôi phục", "Restored")}: ${bk.label} (${parts.join(" + ") || "Web"})`, "ok");
+        };
       };
     });
 
@@ -3668,6 +4445,127 @@
       };
     });
 
+    document.querySelectorAll("[data-wp-plugins]").forEach((btn) => {
+      btn.onclick = () => {
+        const site = state.wpSites.find((s) => s.id === btn.dataset.wpPlugins);
+        if (!site) return;
+        if (!site.themes) site.themes = [{ name: "GeneratePress", ver: "3.5.1", active: true }, { name: "Twenty Twenty-Five", ver: "1.0", active: false }];
+        function renderWpPkgModal() {
+          const pRows = site.plugins.map((p, i) => `
+            <tr>
+              <td><strong>${esc(p.name)}</strong></td>
+              <td class="mono">${esc(p.ver)}</td>
+              <td>${p.active ? `<span class="badge badge-ok">Active</span>` : `<span class="badge badge-neutral">Inactive</span>`}</td>
+              <td><div style="display:flex;gap:6px">
+                ${p.updateAvail ? `<button type="button" class="btn btn-xs btn-primary" data-wpm-upd="${i}">${txt("Cập nhật", "Update")}</button>` : ""}
+                <button type="button" class="btn btn-xs btn-outline" data-wpm-tog="${i}">${p.active ? txt("Tắt", "Disable") : txt("Bật", "Enable")}</button>
+              </div></td>
+            </tr>
+          `).join("");
+          const tRows = site.themes.map((th, i) => `
+            <tr>
+              <td><strong>${esc(th.name)}</strong></td>
+              <td class="mono">${esc(th.ver)}</td>
+              <td>${th.active ? `<span class="badge badge-ok">Active</span>` : `<span class="badge badge-neutral">Inactive</span>`}</td>
+              <td><button type="button" class="btn btn-xs btn-outline" data-wpt-act="${i}">${th.active ? txt("Đang dùng", "Active") : txt("Kích hoạt", "Activate")}</button></td>
+            </tr>
+          `).join("");
+          openModalXl({
+            title: `${txt("Quản lý Plugin & Giao diện", "Plugins & Themes Manager")} - ${site.domain}`,
+            bodyHtml: `
+              <div style="display:flex;gap:8px;margin-bottom:12px">
+                <input type="text" id="wpm-new-slug" class="form-control" placeholder="${esc(txt("Tên plugin cần cài (VD: litespeed-cache)", "Plugin slug to install (e.g. litespeed-cache)"))}" />
+                <button type="button" id="btn-wpm-install" class="btn btn-sm btn-primary">${txt("Cài Plugin", "Install Plugin")}</button>
+              </div>
+              <div class="grid-2">
+                <div class="table-wrap"><table><thead><tr><th>Plugin</th><th>Ver</th><th>${t("common.status")}</th><th>${t("common.actions")}</th></tr></thead><tbody>${pRows}</tbody></table></div>
+                <div class="table-wrap"><table><thead><tr><th>Theme</th><th>Ver</th><th>${t("common.status")}</th><th>${t("common.actions")}</th></tr></thead><tbody>${tRows}</tbody></table></div>
+              </div>
+            `,
+            footerHtml: `<button type="button" class="btn btn-sm btn-primary" id="btn-modal-cancel">${t("common.close")}</button>`
+          });
+          document.getElementById("btn-modal-cancel").onclick = () => { closeModal(); renderMain(); };
+          document.getElementById("btn-wpm-install").onclick = () => {
+            const slug = (document.getElementById("wpm-new-slug").value || "").trim();
+            if (!slug) return;
+            site.plugins.push({ name: slug, ver: "1.0.0", active: true, updateAvail: false });
+            renderWpPkgModal();
+            showToast(`${txt("Đã cài plugin:", "Installed plugin:")} ${slug}`, "ok");
+          };
+          document.querySelectorAll("[data-wpm-tog]").forEach((b) => {
+            b.onclick = () => { const p = site.plugins[b.dataset.wpmTog]; if (p) { p.active = !p.active; renderWpPkgModal(); } };
+          });
+          document.querySelectorAll("[data-wpm-upd]").forEach((b) => {
+            b.onclick = () => { const p = site.plugins[b.dataset.wpmUpd]; if (p) { p.updateAvail = false; p.ver = "24.0"; renderWpPkgModal(); } };
+          });
+          document.querySelectorAll("[data-wpt-act]").forEach((b) => {
+            b.onclick = () => {
+              const idx = Number(b.dataset.wptAct);
+              site.themes.forEach((th, i) => { th.active = i === idx; });
+              renderWpPkgModal();
+            };
+          });
+        }
+        renderWpPkgModal();
+      };
+    });
+
+    document.querySelectorAll("[data-wp-pass]").forEach((btn) => {
+      btn.onclick = () => {
+        const site = state.wpSites.find((s) => s.id === btn.dataset.wpPass);
+        if (!site) return;
+        openModal({
+          title: `${txt("Đổi mật khẩu WP-Admin", "Reset WP-Admin Password")} - ${site.domain}`,
+          bodyHtml: `
+            <div class="form-group"><label class="form-label">Admin Username</label><input class="form-control mono" readonly value="${esc(site.adminUser)}" /></div>
+            <div class="form-group"><label class="form-label">${txt("Mật khẩu mới (CSPRNG)", "New Password (CSPRNG)")}</label><div style="display:flex;gap:8px"><input type="text" id="wp-pass-inp" class="form-control mono" value="${esc(generateCsprngPassword(24))}" /><button type="button" class="btn btn-xs btn-outline" id="btn-copy-wp-pass">${t("common.copy")}</button></div></div>
+          `,
+          footerHtml: `<button type="button" class="btn btn-sm btn-ghost" id="btn-modal-cancel">${t("common.cancel")}</button><button type="button" class="btn btn-sm btn-primary" id="btn-save-wp-pass">${t("common.save")}</button>`
+        });
+        document.getElementById("btn-modal-cancel").onclick = closeModal;
+        document.getElementById("btn-copy-wp-pass").onclick = () => copyText(document.getElementById("wp-pass-inp").value);
+        document.getElementById("btn-save-wp-pass").onclick = async () => {
+          await appendAuditEvent("vbcadmin", "WP_ADMIN_PASS_RESET", site.domain);
+          closeModal();
+          showToast(`${site.domain}: ${txt("Đã cập nhật mật khẩu WP-Admin!", "WP-Admin password updated!")}`, "ok");
+        };
+      };
+    });
+
+    document.querySelectorAll("[data-wp-backup]").forEach((btn) => {
+      btn.onclick = () => {
+        const site = state.wpSites.find((s) => s.id === btn.dataset.wpBackup);
+        if (!site) return;
+        openModal({
+          title: `${txt("Sao lưu / Nhân bản WordPress", "Backup / Clone WordPress")} - ${site.domain}`,
+          bodyHtml: `
+            <div class="form-group"><label class="form-label">${txt("Tên miền Staging khi nhân bản", "Staging Domain for Clone")}</label><input type="text" id="wp-clone-dom" class="form-control mono" value="staging.${esc(site.domain)}" /></div>
+          `,
+          footerHtml: `
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-modal-cancel">${t("common.cancel")}</button>
+            <button type="button" class="btn btn-sm btn-outline" id="btn-do-wp-bk">${txt("Tạo Backup WP", "Create WP Backup")}</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btn-do-wp-clone">${txt("Nhân bản Staging", "Clone to Staging")}</button>
+          `
+        });
+        document.getElementById("btn-modal-cancel").onclick = closeModal;
+        document.getElementById("btn-do-wp-bk").onclick = async () => {
+          state.backups.unshift({ id: `bk-${Date.now()}`, label: `${site.domain} (WP Full)`, target: state.backupTarget.provider, encryption: "AES-256-GCM", size: "285 MB", createdAt: new Date().toISOString().replace("T", " ").slice(0, 16) + " UTC" });
+          await appendAuditEvent("vbcadmin", "WP_BACKUP", site.domain);
+          closeModal();
+          showToast(`${txt("Đã sao lưu WordPress:", "WordPress backed up:")} ${site.domain}`, "ok");
+        };
+        document.getElementById("btn-do-wp-clone").onclick = async () => {
+          const dom = (document.getElementById("wp-clone-dom").value || "").trim();
+          if (!dom) return;
+          state.wpSites.push({ ...site, id: `wp-${Date.now()}`, domain: dom, plugins: site.plugins.map((p) => ({ ...p })) });
+          await appendAuditEvent("vbcadmin", "WP_CLONE_STAGING", dom);
+          closeModal();
+          renderMain();
+          showToast(`${txt("Đã nhân bản sang:", "Cloned to:")} ${dom}`, "ok");
+        };
+      };
+    });
+
     // FTP
     const btnFtpSavePort = document.getElementById("btn-ftp-save-port");
     if (btnFtpSavePort) {
@@ -3715,16 +4613,39 @@
         };
       };
     }
+    document.querySelectorAll("[data-ftp-tog]").forEach((chk) => {
+      chk.onchange = () => {
+        const acc = state.ftp.accounts.find((a) => a.id === chk.dataset.ftpTog);
+        if (!acc) return;
+        acc.status = chk.checked ? "active" : "disabled";
+        renderMain();
+        showToast(`${acc.user}: ${acc.status}`, acc.status === "active" ? "ok" : "warn");
+      };
+    });
+    document.querySelectorAll("[data-ftp-pass]").forEach((btn) => {
+      btn.onclick = () => {
+        const acc = state.ftp.accounts.find((a) => a.id === btn.dataset.ftpPass);
+        if (!acc) return;
+        openModal({
+          title: `${txt("Đổi mật khẩu FTP", "Change FTP Password")}: ${acc.user}`,
+          bodyHtml: `<div class="form-group"><label class="form-label">${txt("Mật khẩu mới (CSPRNG)", "New Password (CSPRNG)")}</label><div style="display:flex;gap:8px"><input type="text" id="ftp-pass-inp" class="form-control mono" value="${esc(generateCsprngPassword(20))}" /><button type="button" class="btn btn-xs btn-outline" id="btn-copy-ftp-pass">${t("common.copy")}</button></div></div>`,
+          footerHtml: `<button type="button" class="btn btn-sm btn-ghost" id="btn-modal-cancel">${t("common.cancel")}</button><button type="button" class="btn btn-sm btn-primary" id="btn-save-ftp-pass">${t("common.save")}</button>`
+        });
+        document.getElementById("btn-modal-cancel").onclick = closeModal;
+        document.getElementById("btn-copy-ftp-pass").onclick = () => copyText(document.getElementById("ftp-pass-inp").value);
+        document.getElementById("btn-save-ftp-pass").onclick = () => { closeModal(); showToast(`${acc.user}: ${txt("Đã đổi mật khẩu FTP!", "FTP password updated!")}`, "ok"); };
+      };
+    });
     document.querySelectorAll("[data-ftp-edit]").forEach((btn) => {
       btn.onclick = () => {
         const acc = state.ftp.accounts.find((a) => a.id === btn.dataset.ftpEdit);
         if (!acc) return;
         openModal({
-          title: `${txt("Cập nhật FTP", "Update FTP")}: ${acc.user}`,
+          title: `${txt("Sửa Quota & Thư mục", "Edit Quota & Path")}: ${acc.user}`,
           bodyHtml: `
             <div class="form-group">
-              <label class="form-label">${txt("Mật khẩu mới (CSPRNG)", "New Password (CSPRNG)")}</label>
-              <input type="text" id="ftp-edit-pass" class="form-control mono" value="${esc(generateCsprngPassword(20))}" />
+              <label class="form-label">Chroot Path</label>
+              <input type="text" id="ftp-edit-root" class="form-control mono" value="${esc(acc.root)}" />
             </div>
             <div class="form-group">
               <label class="form-label">Quota (MB)</label>
@@ -3738,11 +4659,35 @@
         });
         document.getElementById("btn-modal-cancel").onclick = closeModal;
         document.getElementById("btn-do-ftp-edit").onclick = () => {
+          acc.root = (document.getElementById("ftp-edit-root").value || "").trim() || acc.root;
           acc.quotaMb = Number(document.getElementById("ftp-edit-quota").value) || acc.quotaMb;
           closeModal();
           renderMain();
-          showToast(`${acc.user}: ${txt("Đã cập nhật mật khẩu & quota!", "Password & quota updated!")}`, "ok");
+          showToast(`${acc.user}: ${txt("Đã cập nhật thư mục & quota!", "Path & quota updated!")}`, "ok");
         };
+      };
+    });
+    document.querySelectorAll("[data-ftp-client]").forEach((btn) => {
+      btn.onclick = () => {
+        const acc = state.ftp.accounts.find((a) => a.id === btn.dataset.ftpClient);
+        if (!acc) return;
+        openModal({
+          title: `${txt("Thông tin kết nối FileZilla", "FileZilla Connection Info")} - ${acc.user}`,
+          bodyHtml: `
+            <div class="vbc-panel-box" style="margin-bottom:0">
+              <div style="display:grid;gap:8px;font-size:13px">
+                <div><strong>Host:</strong> <span class="mono">198.51.100.10</span></div>
+                <div><strong>Port:</strong> <span class="mono">${state.ftp.port}</span></div>
+                <div><strong>Protocol:</strong> <span class="mono">FTP - Explicit TLS (FTPES)</span></div>
+                <div><strong>Username:</strong> <span class="mono">${esc(acc.user)}</span></div>
+                <div><strong>Chroot Path:</strong> <span class="mono">${esc(acc.root)}</span></div>
+              </div>
+            </div>
+          `,
+          footerHtml: `<button type="button" class="btn btn-sm btn-outline" id="btn-copy-fz">${t("common.copy")}</button><button type="button" class="btn btn-sm btn-primary" id="btn-modal-cancel">${t("common.close")}</button>`
+        });
+        document.getElementById("btn-modal-cancel").onclick = closeModal;
+        document.getElementById("btn-copy-fz").onclick = () => copyText(`ftpes://${acc.user}@198.51.100.10:${state.ftp.port}${acc.root}`);
       };
     });
     document.querySelectorAll("[data-ftp-del]").forEach((btn) => {
