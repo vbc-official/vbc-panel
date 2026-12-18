@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * VBC Panel CLI (Node v26 Native TypeScript ESM - Zero External Dependencies)
- * Supports interactive menu (1..12) and non-interactive --cmd flags with --json.
+ * Supports interactive menu (1..14), positional commands (e.g. `vbc default`), and --cmd flags with --json.
  */
 
 import crypto from "node:crypto";
@@ -17,6 +17,7 @@ const repoRoot = path.resolve(currentDir, "..");
 const runtimeDir = process.env.VBC_RUNTIME_DIR || path.join(repoRoot, "data", "runtime");
 const statePath = path.join(runtimeDir, "panel-state.json");
 const auditPath = path.join(runtimeDir, "audit-chain.json");
+const installInfoPath = path.join(runtimeDir, "install-info.json");
 
 type CliResult = {
   ok: boolean;
@@ -30,7 +31,7 @@ function ensureRuntimeState(): Record<string, any> {
   }
   return {
     panel: {
-      version: "1.0.0",
+      version: "1.2.0",
       secret_entrance: "vbc-gate-demo",
       stealth_strict: true,
       port: Number(process.env.VBC_PORT || 28443),
@@ -47,6 +48,27 @@ function ensureRuntimeState(): Record<string, any> {
       fim_status: "clean",
     },
   };
+}
+
+function loadInstallInfo(): Record<string, any> | null {
+  if (!fs.existsSync(installInfoPath)) return null;
+  try {
+    return JSON.parse(fs.readFileSync(installInfoPath, "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+function getLocalIp(): string {
+  const nets = os.networkInterfaces();
+  for (const ifaces of Object.values(nets)) {
+    for (const iface of ifaces || []) {
+      if (iface.family === "IPv4" && !iface.internal) {
+        return iface.address;
+      }
+    }
+  }
+  return "10.0.0.10";
 }
 
 function saveState(state: Record<string, any>): void {
@@ -113,7 +135,7 @@ function runCommand(cmd: string): CliResult {
         command: "info",
         data: {
           panel: "vbc-panel",
-          version: state.panel?.version || "1.0.0",
+          version: state.panel?.version || "1.2.0",
           hostname: os.hostname(),
           entrance_path: `/${state.panel?.secret_entrance || "vbc-gate-demo"}/`,
           stealth_strict: Boolean(state.panel?.stealth_strict),
@@ -185,6 +207,25 @@ function runCommand(cmd: string): CliResult {
         data: { status: "deadman_rollback_cancelled", ssh_port: state.security?.ssh_port || 22 },
       };
 
+    case "default": {
+      const info = loadInstallInfo();
+      const port = info?.port || state.settings?.port || state.panel?.port || Number(process.env.VBC_PORT || 28443);
+      const entrance = info?.secret_entrance || state.panel?.secret_entrance || "vbc-gate-demo";
+      const proto = info?.tls === false ? "http" : "https";
+      const publicIp = info?.public_ipv4 || "198.51.100.10";
+      const internalIp = info?.internal_ip || getLocalIp();
+      const username = info?.username || state.auth?.username || "admin";
+      return {
+        ok: true,
+        command: "default",
+        data: {
+          "VBC Panel Internet IPv4 Address": `${proto}://${publicIp}:${port}/${entrance}`,
+          "VBC Panel Internal Address": `${proto}://${internalIp}:${port}/${entrance}`,
+          username,
+        },
+      };
+    }
+
     default:
       return {
         ok: false,
@@ -220,9 +261,11 @@ async function runInteractiveMenu(): Promise<void> {
     ["10", "security-score"],
     ["11", "audit-verify"],
     ["12", "exit"],
+    ["13", "info"],
+    ["14", "default"],
   ];
 
-  console.log("=== VBC Panel Zero-Trust CLI (1..12) ===");
+  console.log("=== VBC Panel Zero-Trust CLI (1..14) ===");
   console.log("  1. Panel Info & Entrance URL");
   console.log("  2. Security Score (8-Layer Audit)");
   console.log("  3. Verify Audit Hash-Chain");
@@ -235,9 +278,11 @@ async function runInteractiveMenu(): Promise<void> {
   console.log(" 10. Check UFW & FIM Status");
   console.log(" 11. Export Audit Summary");
   console.log(" 12. Exit");
+  console.log(" 13. Panel Runtime Overview");
+  console.log(" 14. Show Default Panel Addresses & Username");
 
   try {
-    const choice = (await rl.question("\nSelect option [1-12]: ")).trim();
+    const choice = (await rl.question("\nSelect option [1-14]: ")).trim();
     if (choice === "12" || choice === "") return;
     const match = menuItems.find(([num]) => num === choice);
     if (!match) {
@@ -258,6 +303,14 @@ async function main(): Promise<void> {
   if (cmdIdx !== -1) {
     const cmd = args[cmdIdx + 1] || "";
     const result = runCommand(cmd);
+    printOutput(result, asJson);
+    if (!result.ok) process.exit(1);
+    return;
+  }
+
+  const positionalCmd = args.find((a) => !a.startsWith("-"));
+  if (positionalCmd) {
+    const result = runCommand(positionalCmd);
     printOutput(result, asJson);
     if (!result.ok) process.exit(1);
     return;

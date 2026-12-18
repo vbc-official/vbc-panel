@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="VBC Panel - Zero-Trust Bilingual VPS Control Panel with WAF, Dead-Man's Switch, Hash-Chained Audit Trail, and AI SysAdmin Copilot." />
   <title>VBC Panel - Zero-Trust VPS Control Panel</title>
-  <link rel="stylesheet" href="assets/styles.css?v=1.1.0" />
+  <link rel="stylesheet" href="assets/styles.css?v=1.2.0" />
 </head>
 <body>
   <!-- Top Installer Banner (Visible in Demo Mode) -->
@@ -20,7 +20,7 @@
         <code id="installer-cmd" class="installer-cmd">curl -fsSL https://raw.githubusercontent.com/vbc-official/vbc-panel/main/install.sh | sudo bash</code>
         <button type="button" id="btn-copy-installer" class="btn btn-xs btn-primary" data-i18n="common.copy">Sao chép</button>
       </div>
-      <button type="button" id="btn-open-connect-top" class="btn btn-xs btn-ghost" data-i18n="nav.connectNode">+ Kết nối VPS từ xa</button>
+      <button type="button" id="btn-preview-install-output" class="btn btn-xs btn-ghost" data-i18n="demo.previewOutput">Xem mẫu kết quả cài đặt</button>
     </div>
   </div>
 
@@ -29,17 +29,9 @@
     <!-- Sidebar -->
     <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
       <div class="sidebar-header">
-        <div class="brand">
-          <div class="brand-logo" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2L3 6v6c0 5.25 3.83 10.15 9 11 5.17-.85 9-5.75 9-11V6l-9-4z" />
-              <path d="M9 12l2 2 4-4" />
-            </svg>
-          </div>
-          <div class="brand-text">
-            <span class="brand-name">VBC Panel</span>
-            <span class="brand-sub">Zero-Trust v2.6</span>
-          </div>
+        <div class="sidebar-ip-head" title="VPS IPv4">
+          <span class="status-dot status-ok"></span>
+          <span id="sidebar-server-ip" class="sidebar-ip-text">198.51.100.10</span>
         </div>
         <button type="button" id="btn-collapse-sidebar" class="icon-btn desktop-only" title="Thu gọn thanh bên" aria-label="Toggle Sidebar">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
@@ -47,11 +39,6 @@
         <button type="button" id="btn-close-sidebar" class="icon-btn mobile-only" aria-label="Close Menu">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>
-      </div>
-
-      <div class="sidebar-node-pill">
-        <span class="status-dot status-ok"></span>
-        <span id="sidebar-active-node">VPS-HN-01 (198.51.100.10)</span>
       </div>
 
       <div class="sidebar-search-wrap">
@@ -88,11 +75,7 @@
         </div>
 
         <div class="topbar-actions">
-          <div class="node-switcher-wrap">
-            <label for="topbar-node-select" class="sr-only">Active VPS Node</label>
-            <select id="topbar-node-select" class="select-compact" aria-label="Select VPS Node"></select>
-            <button type="button" id="btn-connect-node" class="btn btn-sm btn-outline" data-i18n="topbar.addNode">+ Máy chủ</button>
-          </div>
+          <span class="os-badge" title="Operating System">Ubuntu 24.04 LTS</span>
 
           <button type="button" id="btn-lang-toggle" class="btn btn-sm btn-ghost" title="Switch Language">VI / EN</button>
 
@@ -187,6 +170,6 @@
   <!-- Floating Rail Tooltip -->
   <div id="rail-tooltip" class="rail-tooltip hidden" role="tooltip"></div>
 
-  <script src="assets/app.js?v=1.1.0"></script>
+  <script src="assets/app.js?v=1.2.0"></script>
 </body>
 </html>

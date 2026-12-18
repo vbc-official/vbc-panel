@@ -24,6 +24,19 @@ Dry-run preview without modifying the host:
 bash install.sh --dry-run
 ```
 
+Post-install terminal output (`v1.2.0`):
+
+```text
+==================================================================
+Congratulations! Installed successfully!
+==================================================================
+VBC Panel Internet IPv4 Address: https://198.51.100.10:28443/7dd4079a
+VBC Panel Internal Address: https://10.0.0.10:28443/7dd4079a
+username: 8a4f2c19
+password: <generated-12-char-password>
+==================================================================
+```
+
 ---
 
 ## Why VBC Panel? (Comparison vs Freemium Panels)
@@ -41,9 +54,9 @@ bash install.sh --dry-run
 
 ---
 
-## 20 Management Modules (Collapsible Icon-Rail Sidebar)
+## 19 Management Modules (Single-VPS Architecture)
 
-Navigate all 20 modules seamlessly via the **Collapsible Icon-Rail Sidebar** (`v1.1.0`) with instant bilingual EN/VI switching:
+Navigate all 19 single-VPS modules seamlessly via the **Collapsible Icon-Rail Sidebar** (`v1.2.0`) with instant bilingual EN/VI switching:
 
 1. **System Overview & Live Telemetry / Giám sát hệ thống:** Real-time CPU, RAM, disk, load average, uptime, and security score.
 2. **Websites & Staging Clone / Quản lý Website & Staging:** Isolated per-site Linux users, Nginx vhosts, 1-click staging clone (`staging.example.vn`), tamper-proof lock, and Git webhook tokens.
@@ -61,10 +74,9 @@ Navigate all 20 modules seamlessly via the **Collapsible Icon-Rail Sidebar** (`v
 14. **Web Terminal + Command Safety Guard / Terminal an toàn:** Interactive shell execution with built-in guard blocking destructive commands (`rm -rf /`, `mkfs`, fork bombs, `dd`, SSH lockout, vault reads).
 15. **3-2-1 Encrypted Backups / Sao lưu 3-2-1:** AES-256-GCM encrypted archives with local + offsite S3/remote targets and retention policies.
 16. **Cron & Task Scheduler / Lập lịch Cron:** Managed background jobs with execution history.
-17. **Multi-Node Fleet & Alerts / Quản lý Multi-Node & Cảnh báo:** Multi-VPS inventory (`198.51.100.10`, `203.0.113.20`) with Telegram / Zalo OA / Webhook alert testing.
-18. **App Store / Kho ứng dụng:** 1-click install, configure, and uninstall for Nginx WAF, Redis, Node.js LTS, and PostgreSQL packages.
-19. **Tamper-Evident Audit Log / Nhật ký Hash-Chain:** Immutable SHA-256 chained audit trail with `/api/v1/audit/verify`.
-20. **Panel Settings & AI SysAdmin Copilot / Cài đặt & Trợ lý AI:** Panel alias, port, stealth entrance rotation, IP whitelist, session timeout, 2FA/Open API toggles, plus bilingual EN/VI AI Copilot.
+17. **App Store / Kho ứng dụng:** 1-click install, configure, and uninstall for Nginx WAF, Redis, Node.js LTS, and PostgreSQL packages.
+18. **Tamper-Evident Audit Log / Nhật ký Hash-Chain:** Immutable SHA-256 chained audit trail with `/api/v1/audit/verify`.
+19. **Panel Settings & AI SysAdmin Copilot / Cài đặt & Trợ lý AI:** Panel alias, port, stealth entrance rotation, IP whitelist, session timeout, 2FA/Open API toggles, plus bilingual EN/VI AI Copilot.
 
 ---
 
@@ -86,6 +98,8 @@ See full specification in [references/eight-layer-zero-trust-architecture.md](re
 ## `vbc` CLI Commands
 
 ```bash
+vbc default
+vbc --cmd default
 vbc --cmd info --json
 vbc --cmd security-score --json
 vbc --cmd audit-verify --json
@@ -96,7 +110,7 @@ vbc --cmd unlock-ip
 vbc --cmd cancel-rollback
 ```
 
-Interactive menu mode (options `1..12`):
+Interactive menu mode (options `1..14`):
 
 ```bash
 vbc

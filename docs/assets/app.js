@@ -22,9 +22,8 @@
       "common.confirm": "Xác nhận",
       "common.status": "Trạng thái",
       "common.actions": "Thao tác",
-      "nav.connectNode": "+ Kết nối VPS từ xa",
+      "demo.previewOutput": "Xem mẫu kết quả cài đặt",
       "nav.collapse": "Thu gọn",
-      "topbar.addNode": "+ Máy chủ",
       "topbar.aiCopilot": "Trợ lý AI",
       "topbar.login2fa": "Đăng nhập 2FA",
       "ai.title": "Trợ lý Quản trị VBC AI",
@@ -43,7 +42,6 @@
       "mod.mail": "Mail Server",
       "mod.files": "Tệp tin",
       "mod.audit": "Nhật ký",
-      "mod.nodes": "Đa máy chủ",
       "mod.domains": "Tên miền",
       "mod.ssl": "SSL",
       "mod.terminal": "Terminal",
@@ -68,9 +66,8 @@
       "common.confirm": "Confirm",
       "common.status": "Status",
       "common.actions": "Actions",
-      "nav.connectNode": "+ Connect Remote VPS",
+      "demo.previewOutput": "Preview Install Output",
       "nav.collapse": "Collapse",
-      "topbar.addNode": "+ Node",
       "topbar.aiCopilot": "AI Copilot",
       "topbar.login2fa": "2FA Login",
       "ai.title": "VBC AI SysAdmin Copilot",
@@ -89,7 +86,6 @@
       "mod.mail": "Mail Server",
       "mod.files": "Files",
       "mod.audit": "Logs",
-      "mod.nodes": "Nodes",
       "mod.domains": "Domains",
       "mod.ssl": "SSL",
       "mod.terminal": "Terminal",
@@ -122,7 +118,7 @@
     memoText: (typeof localStorage !== "undefined" && localStorage.getItem("vbc_panel_memo")) || "Ghi chú nhanh: Kiểm tra gia hạn SSL api.example.vn trước ngày 05/01.",
     authenticated: false,
     csrfToken: "",
-    activeNodeId: "node-1",
+    serverIp: "198.51.100.10",
     aiOpen: false,
     aiProvider: "builtin",
     aiMessages: [],
@@ -294,10 +290,6 @@
       { id: "cr-2", name: "Let's Encrypt SSL Auto-Renew", schedule: "30 3 * * *", cmd: "certbot renew --quiet --deploy-hook 'systemctl reload nginx'", enabled: true, lastRun: "OK (03:30 UTC)" },
       { id: "cr-3", name: "FIM Webshell SHA-256 Scan", schedule: "*/30 * * * *", cmd: "/usr/local/bin/vbc-fim-scan /var/www", enabled: true, lastRun: "Clean (16:30 UTC)" },
       { id: "cr-4", name: "Nginx & Systemd Log Rotation", schedule: "0 4 * * 0", cmd: "/usr/sbin/logrotate /etc/logrotate.conf", enabled: false, lastRun: "Skipped" }
-    ],
-    nodes: [
-      { id: "node-1", name: "VPS-HN-01", ip: "198.51.100.10", region: "Hanoi, VN", endpoint: "https://198.51.100.10:8443", status: "online", cpu: 24, ram: 41 },
-      { id: "node-2", name: "VPS-SG-02", ip: "203.0.113.45", region: "Singapore", endpoint: "https://203.0.113.45:8443", status: "online", cpu: 18, ram: 34 }
     ],
     alerts: {
       telegramEnabled: true,
@@ -587,6 +579,18 @@
         state.mode = "live";
         if (data.csrfToken) state.csrfToken = data.csrfToken;
         if (data.authenticated) state.authenticated = true;
+        state.serverIp = (typeof location !== "undefined" && location.hostname) ? location.hostname : "198.51.100.10";
+        try {
+          const sysRes = await fetch("/api/v1/system", { credentials: "same-origin" });
+          if (sysRes.ok) {
+            const sysData = await sysRes.json().catch(() => ({}));
+            if (sysData && sysData.server_ip) {
+              state.serverIp = sysData.server_ip;
+            }
+          }
+        } catch (_) {
+          // Fallback to location.hostname
+        }
         document.body.classList.add("live-mode");
         const bar = document.getElementById("demo-installer-bar");
         if (bar) bar.classList.add("hidden");
@@ -698,7 +702,6 @@
     { id: "mail", key: "mod.mail", icon: '<rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/>' },
     { id: "files", key: "mod.files", icon: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>' },
     { id: "audit", key: "mod.audit", icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/>' },
-    { id: "nodes", key: "mod.nodes", icon: '<rect x="2" y="3" width="20" height="7" rx="1"/><rect x="2" y="14" width="20" height="7" rx="1"/><circle cx="6" cy="6.5" r="1"/><circle cx="6" cy="17.5" r="1"/>' },
     { id: "domains", key: "mod.domains", icon: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M3 12h18"/><circle cx="12" cy="12" r="4"/>' },
     { id: "ssl", key: "mod.ssl", icon: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>' },
     { id: "terminal", key: "mod.terminal", icon: '<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>' },
@@ -728,7 +731,6 @@
           const active = state.activeModule === m.id ? "active" : "";
           let badge = "";
           if (m.id === "websites") badge = `<span class="nav-badge">${state.websites.length}</span>`;
-          if (m.id === "nodes") badge = `<span class="nav-badge">${state.nodes.length}</span>`;
           return `
             <button type="button" class="nav-item ${active}" data-module="${m.id}" data-label="${esc(t(m.key))}">
               <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${m.icon}</svg>
@@ -777,14 +779,16 @@
       document.getElementById("page-title").textContent = t(activeMod.key);
     }
 
-    const activeNode = state.nodes.find((n) => n.id === state.activeNodeId) || state.nodes[0];
-    if (activeNode) {
-      document.getElementById("sidebar-active-node").textContent = `${activeNode.name} (${activeNode.ip})`;
+    const serverIpEl = document.getElementById("sidebar-server-ip");
+    if (serverIpEl) {
+      serverIpEl.textContent = state.mode === "live"
+        ? (state.serverIp || (typeof location !== "undefined" && location.hostname) || "198.51.100.10")
+        : "198.51.100.10";
     }
-    const select = document.getElementById("topbar-node-select");
-    select.innerHTML = state.nodes
-      .map((n) => `<option value="${esc(n.id)}" ${n.id === state.activeNodeId ? "selected" : ""}>${esc(n.name)} (${esc(n.ip)})</option>`)
-      .join("");
+    const legacyActiveNode = document.getElementById("sidebar-active-node");
+    if (legacyActiveNode) legacyActiveNode.textContent = "198.51.100.10";
+    const legacySelect = document.getElementById("topbar-node-select");
+    if (legacySelect) legacySelect.innerHTML = "";
 
     const shieldEl = document.getElementById("sidebar-shield-score");
     if (shieldEl) shieldEl.textContent = `${state.metrics.shieldScore}/100`;
@@ -870,7 +874,7 @@
   }
 
   // =========================================================================
-  // 8. MODULE RENDERERS (20 MODULES)
+  // 8. MODULE RENDERERS (19 SINGLE-VPS MODULES)
   // =========================================================================
   function renderMain() {
     const main = document.getElementById("main-content");
@@ -887,7 +891,6 @@
       case "mail": main.innerHTML = viewMail(); break;
       case "files": main.innerHTML = viewFiles(); break;
       case "audit": main.innerHTML = viewAudit(); break;
-      case "nodes": main.innerHTML = viewNodes(); break;
       case "domains": main.innerHTML = viewDomains(); break;
       case "ssl": main.innerHTML = viewSsl(); break;
       case "terminal": main.innerHTML = viewTerminal(); break;
@@ -1551,62 +1554,6 @@
     `;
   }
 
-  function viewNodes() {
-    const nodeCards = state.nodes.map((n) => `
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <strong>${esc(n.name)}</strong>
-            <div class="mono" style="font-size:12px;color:var(--text-muted)">${esc(n.ip)} - ${esc(n.region)}</div>
-          </div>
-          <span class="badge badge-ok">${esc(n.status)}</span>
-        </div>
-        <div style="font-size:12px;margin-bottom:10px">CPU: <strong class="mono">${n.cpu}%</strong> | RAM: <strong class="mono">${n.ram}%</strong></div>
-        <button type="button" class="btn btn-xs ${n.id === state.activeNodeId ? "btn-ok" : "btn-outline"}" data-switch-node="${esc(n.id)}">
-          ${n.id === state.activeNodeId ? txt("Đang chọn", "Active Node") : txt("Chuyển sang Node này", "Switch to Node")}
-        </button>
-      </div>
-    `).join("");
-
-    const a = state.alerts;
-    return `
-      <div class="section-header">
-        <div>
-          <h2 class="section-title">${txt("Multi-VPS Hub & Cảnh báo Tức thì", "Multi-VPS Hub & Instant Alerts")}</h2>
-          <p class="section-sub">${txt("Quản lý tập trung nhiều VPS và gửi cảnh báo qua Telegram, Zalo ZNS, Discord, Email.", "Centralized multi-VPS node switching and instant Telegram, Zalo ZNS, Discord, and Email alerts.")}</p>
-        </div>
-        <button type="button" class="btn btn-sm btn-primary" id="btn-hub-add-node">+ ${txt("Kết nối Remote VPS", "Connect Remote VPS")}</button>
-      </div>
-
-      <div class="grid-3">${nodeCards}</div>
-
-      <div class="card">
-        <div class="card-header">
-          <h3 class="card-title">${txt("Kênh Cảnh báo Tức thì", "Instant Alert Channels")}</h3>
-          <button type="button" class="btn btn-sm btn-ok" id="btn-send-test-alert">${txt("Gửi Cảnh báo Thử nghiệm", "Send Test Alert")}</button>
-        </div>
-        <div class="grid-4" style="margin-bottom:0">
-          <div class="card" style="display:flex;justify-content:space-between;align-items:center">
-            <strong>Telegram Bot</strong>
-            <label class="switch"><input type="checkbox" data-alert-ch="telegramEnabled" ${a.telegramEnabled ? "checked" : ""} /><span class="slider"></span></label>
-          </div>
-          <div class="card" style="display:flex;justify-content:space-between;align-items:center">
-            <strong>Zalo ZNS</strong>
-            <label class="switch"><input type="checkbox" data-alert-ch="zaloZnsEnabled" ${a.zaloZnsEnabled ? "checked" : ""} /><span class="slider"></span></label>
-          </div>
-          <div class="card" style="display:flex;justify-content:space-between;align-items:center">
-            <strong>Discord</strong>
-            <label class="switch"><input type="checkbox" data-alert-ch="discordEnabled" ${a.discordEnabled ? "checked" : ""} /><span class="slider"></span></label>
-          </div>
-          <div class="card" style="display:flex;justify-content:space-between;align-items:center">
-            <strong>Email SMTP</strong>
-            <label class="switch"><input type="checkbox" data-alert-ch="emailEnabled" ${a.emailEnabled ? "checked" : ""} /><span class="slider"></span></label>
-          </div>
-        </div>
-      </div>
-    `;
-  }
-
   function viewAudit() {
     const logLines = (state.logs[state.logsTab] || []).map((l) => `<div>${esc(l)}</div>`).join("");
     const v = state.auditVerification;
@@ -2158,6 +2105,7 @@
 
   function viewSettings() {
     const s = state.panelSettings;
+    const a = state.alerts;
     return `
       <div class="section-header">
         <div>
@@ -2239,6 +2187,34 @@
                 <button type="button" class="btn btn-xs btn-outline" id="btn-copy-apikey">${t("common.copy")}</button>
               </div>
             ` : ""}
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">${txt("Cảnh báo Tức thì (Instant Alerts)", "Instant Alert Channels")}</h3>
+            <div style="font-size:12px;color:var(--text-muted)">${txt("Nhận thông báo sự cố bảo mật, WAF, SSH và Dead-Man's Switch qua Telegram, Zalo ZNS, Discord, Email.", "Receive instant security, WAF, SSH, and Dead-Man's Switch alerts via Telegram, Zalo ZNS, Discord, and Email.")}</div>
+          </div>
+          <button type="button" class="btn btn-sm btn-ok" id="btn-send-test-alert">${txt("Gửi tin nhắn thử", "Send Test Message")}</button>
+        </div>
+        <div class="grid-4" style="margin-bottom:0">
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center">
+            <strong>Telegram Bot</strong>
+            <label class="switch"><input type="checkbox" data-alert-ch="telegramEnabled" ${a.telegramEnabled ? "checked" : ""} /><span class="slider"></span></label>
+          </div>
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center">
+            <strong>Zalo ZNS</strong>
+            <label class="switch"><input type="checkbox" data-alert-ch="zaloZnsEnabled" ${a.zaloZnsEnabled ? "checked" : ""} /><span class="slider"></span></label>
+          </div>
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center">
+            <strong>Discord</strong>
+            <label class="switch"><input type="checkbox" data-alert-ch="discordEnabled" ${a.discordEnabled ? "checked" : ""} /><span class="slider"></span></label>
+          </div>
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center">
+            <strong>Email</strong>
+            <label class="switch"><input type="checkbox" data-alert-ch="emailEnabled" ${a.emailEnabled ? "checked" : ""} /><span class="slider"></span></label>
           </div>
         </div>
       </div>
@@ -2416,46 +2392,36 @@
     };
   }
 
-  function openConnectNodeModal() {
+  function openInstallOutputModal() {
+    const outText = [
+      "==================================================================",
+      "Congratulations! Installed successfully!",
+      "==================================================================",
+      "VBC Panel Internet IPv4 Address: https://198.51.100.10:10627/7dd4079a",
+      "VBC Panel Internal Address: https://10.0.0.10:10627/7dd4079a",
+      "username: vbcadmin",
+      "password: Vbc#941f2907DemoPass",
+      "If you cannot access the panel, please release port 10627 in your firewall/security group.",
+      "Run `vbc default` in SSH to view or reset your panel login URL and credentials."
+    ].join("\n");
+
     openModal({
-      title: txt("Kết nối Remote VPS Node", "Connect Remote VPS Node"),
+      title: txt("Mẫu kết quả sau khi cài đặt VBC Panel", "VBC Panel Post-Install Output Preview"),
       bodyHtml: `
-        <div class="form-group">
-          <label class="form-label">${txt("Tên Node", "Node Label")}</label>
-          <input type="text" id="node-name" class="form-control" placeholder="VPS-US-03" />
-        </div>
-        <div class="form-group">
-          <label class="form-label">${txt("Địa chỉ IP (RFC 5737 hoặc IP thật)", "IP Address")}</label>
-          <input type="text" id="node-ip" class="form-control mono" placeholder="192.0.2.88" />
-        </div>
-        <div class="form-group">
-          <label class="form-label">${txt("Khu vực", "Region")}</label>
-          <input type="text" id="node-region" class="form-control" placeholder="Tokyo / Singapore" />
-        </div>
-        <div class="form-group">
-          <label class="form-label">API Endpoint</label>
-          <input type="text" id="node-endpoint" class="form-control mono" placeholder="https://192.0.2.88:8443" />
-        </div>
+        <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 10px">
+          ${txt("Sau khi chạy lệnh cài đặt trên Ubuntu/Debian VPS, terminal sẽ hiển thị URL truy cập bảo mật (Stealth Entrance) cùng thông tin đăng nhập mặc định:", "After running the installer on Ubuntu/Debian VPS, the terminal prints your Stealth Entrance URL and default credentials:")}
+        </p>
+        <pre class="mono" style="background:#0b1120;color:#e2e8f0;padding:14px;border-radius:8px;border:1px solid #1e293b;font-size:12px;line-height:1.55;overflow-x:auto;white-space:pre-wrap;margin:0">${esc(outText)}</pre>
       `,
       footerHtml: `
-        <button type="button" class="btn btn-sm btn-ghost" id="btn-modal-cancel">${t("common.cancel")}</button>
-        <button type="button" class="btn btn-sm btn-primary" id="btn-save-node">${txt("Kết nối Node", "Connect Node")}</button>
+        <button type="button" class="btn btn-sm btn-outline" id="btn-copy-install-preview">${t("common.copy")}</button>
+        <button type="button" class="btn btn-sm btn-primary" id="btn-modal-close-preview">${t("common.close")}</button>
       `
     });
-    document.getElementById("btn-modal-cancel").onclick = closeModal;
-    document.getElementById("btn-save-node").onclick = async () => {
-      const name = document.getElementById("node-name").value.trim() || "VPS-NEW-03";
-      const ip = document.getElementById("node-ip").value.trim() || "192.0.2.88";
-      const region = document.getElementById("node-region").value.trim() || "Edge";
-      const endpoint = document.getElementById("node-endpoint").value.trim() || `https://${ip}:8443`;
-      const id = `node-${Date.now()}`;
-      state.nodes.push({ id, name, ip, region, endpoint, status: "online", cpu: 12, ram: 29 });
-      state.activeNodeId = id;
-      await appendAuditEvent("vbcadmin", "NODE_CONNECTED", `${name} (${ip})`);
-      closeModal();
-      renderAll();
-      showToast(`${txt("Đã kết nối", "Connected")}: ${name}`, "ok");
-    };
+    const copyBtn = document.getElementById("btn-copy-install-preview");
+    if (copyBtn) copyBtn.onclick = () => copyText(outText);
+    const closeBtn = document.getElementById("btn-modal-close-preview");
+    if (closeBtn) closeBtn.onclick = closeModal;
   }
 
   function openCreateSiteModal() {
@@ -2996,16 +2962,7 @@
       };
     }
 
-    // Multi-VPS Hub & Alerts
-    const btnHubAdd = document.getElementById("btn-hub-add-node");
-    if (btnHubAdd) btnHubAdd.onclick = openConnectNodeModal;
-    document.querySelectorAll("[data-switch-node]").forEach((btn) => {
-      btn.onclick = () => {
-        state.activeNodeId = btn.dataset.switchNode;
-        renderAll();
-        showToast(txt("Đã chuyển Node VPS!", "Switched active VPS node!"), "ok");
-      };
-    });
+    // Instant Alerts (in Settings)
     document.querySelectorAll("[data-alert-ch]").forEach((chk) => {
       chk.onchange = () => {
         state.alerts[chk.dataset.alertCh] = chk.checked;
@@ -3770,16 +3727,20 @@
   }
 
   function wireGlobalEvents() {
-    document.getElementById("btn-copy-installer").onclick = () => {
-      copyText(document.getElementById("installer-cmd").textContent);
-    };
-    document.getElementById("btn-open-connect-top").onclick = openConnectNodeModal;
-    document.getElementById("btn-connect-node").onclick = openConnectNodeModal;
-
-    document.getElementById("topbar-node-select").onchange = (e) => {
-      state.activeNodeId = e.target.value;
-      renderAll();
-    };
+    const btnCopyInst = document.getElementById("btn-copy-installer");
+    if (btnCopyInst) {
+      btnCopyInst.onclick = () => {
+        copyText(document.getElementById("installer-cmd").textContent);
+      };
+    }
+    const btnPreviewInstall = document.getElementById("btn-preview-install-output");
+    if (btnPreviewInstall) btnPreviewInstall.onclick = openInstallOutputModal;
+    const legacyConnectTop = document.getElementById("btn-open-connect-top");
+    if (legacyConnectTop) legacyConnectTop.onclick = openInstallOutputModal;
+    const legacyConnectNode = document.getElementById("btn-connect-node");
+    if (legacyConnectNode) legacyConnectNode.onclick = openInstallOutputModal;
+    const legacyNodeSelect = document.getElementById("topbar-node-select");
+    if (legacyNodeSelect) legacyNodeSelect.onchange = () => {};
 
     document.getElementById("btn-lang-toggle").onclick = () => {
       state.lang = state.lang === "vi" ? "en" : "vi";

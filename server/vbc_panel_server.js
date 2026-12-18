@@ -8,6 +8,7 @@
  */
 
 import http from "node:http";
+import https from "node:https";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -197,8 +198,23 @@ export function createVbcServer(options = {}) {
   const vaultPath = path.join(dataDir, "vault.enc");
   const auditPath = path.join(runtimeDir, "audit-chain.json");
 
+  const defaultAdminUser = options.adminUser || process.env.VBC_ADMIN_USER || "admin";
   const defaultAdminPassword = options.adminPassword || process.env.VBC_ADMIN_PASSWORD || crypto.randomBytes(12).toString("hex");
   const defaultTotpSecret = options.totpSecret || process.env.VBC_TOTP_SECRET || base32Encode(crypto.randomBytes(20));
+  const defaultTotpRequired = options.totpRequired ?? (process.env.VBC_TOTP_REQUIRED === "false" ? false : true);
+
+  function getServerIp() {
+    if (process.env.VBC_SERVER_IP) return process.env.VBC_SERVER_IP;
+    const nets = os.networkInterfaces();
+    for (const ifaces of Object.values(nets)) {
+      for (const iface of ifaces || []) {
+        if (iface.family === "IPv4" && !iface.internal) {
+          return iface.address;
+        }
+      }
+    }
+    return "127.0.0.1";
+  }
 
   let state;
   if (fs.existsSync(statePath)) {
@@ -206,15 +222,16 @@ export function createVbcServer(options = {}) {
   } else {
     state = {
       panel: {
-        version: "1.1.0",
+        version: "1.2.0",
         secret_entrance: secretEntrance,
         stealth_strict: stealthStrict,
         allow_remote_console: allowRemoteConsole,
       },
       auth: {
-        username: "admin",
+        username: defaultAdminUser,
         password_hash: hashPassword(defaultAdminPassword),
         totp_secret: defaultTotpSecret,
+        totp_required: defaultTotpRequired,
         max_attempts: 5,
       },
       sites: [
@@ -262,8 +279,13 @@ export function createVbcServer(options = {}) {
   function ensureDefaultCollections() {
     let changed = false;
     if (!state.panel) state.panel = {};
-    if (state.panel.version !== "1.1.0") {
-      state.panel.version = "1.1.0";
+    if (state.panel.version !== "1.2.0") {
+      state.panel.version = "1.2.0";
+      changed = true;
+    }
+    if (!state.auth) state.auth = {};
+    if (typeof state.auth.totp_required !== "boolean") {
+      state.auth.totp_required = defaultTotpRequired;
       changed = true;
     }
     if (!Array.isArray(state.wp)) {
@@ -388,7 +410,7 @@ export function createVbcServer(options = {}) {
         port: 28443,
         ip_whitelist: ["127.0.0.1", "198.51.100.10"],
         session_timeout_minutes: 480,
-        two_fa_enabled: true,
+        two_fa_enabled: state.auth.totp_required !== false,
         open_api_enabled: false,
       };
       changed = true;
@@ -582,8 +604,13 @@ export function createVbcServer(options = {}) {
     return session;
   }
 
-  const server = http.createServer(async (req, res) => {
-    const url = new URL(req.url || "/", `http://${req.headers.host || "127.0.0.1"}`);
+  const useTls = options.tls ?? (process.env.VBC_TLS === "true");
+  const certPath = options.tlsCertPath || path.join(dataDir, "tls", "panel.crt");
+  const keyPath = options.tlsKeyPath || path.join(dataDir, "tls", "panel.key");
+  const hasTlsCerts = useTls && fs.existsSync(certPath) && fs.existsSync(keyPath);
+
+  const requestHandler = async (req, res) => {
+    const url = new URL(req.url || "/", `${hasTlsCerts ? "https" : "http"}://${req.headers.host || "127.0.0.1"}`);
     const pathname = url.pathname;
     const method = (req.method || "GET").toUpperCase();
     const clientIp = getClientIp(req);
@@ -602,7 +629,12 @@ export function createVbcServer(options = {}) {
 
     // Layer 2: Stealth Entrance static serving under /<secret_entrance>/
     const entrancePrefix = `/${state.panel.secret_entrance}`;
-    if (pathname === entrancePrefix || pathname.startsWith(`${entrancePrefix}/`)) {
+    if (pathname === entrancePrefix) {
+      res.writeHead(302, { Location: `${entrancePrefix}/` });
+      res.end();
+      return;
+    }
+    if (pathname.startsWith(`${entrancePrefix}/`)) {
       let rel = pathname.slice(entrancePrefix.length) || "/index.html";
       if (rel === "/") rel = "/index.html";
       const safeTarget = path.resolve(docsDir, "." + rel);
@@ -640,6 +672,7 @@ export function createVbcServer(options = {}) {
         panel: "vbc-panel",
         version: state.panel.version,
         stealth_strict: state.panel.stealth_strict,
+        server_ip: getServerIp(),
         timestamp: new Date().toISOString(),
       });
     }
@@ -657,7 +690,8 @@ export function createVbcServer(options = {}) {
 
         const validUser = username === state.auth.username;
         const validPass = validUser && verifyPassword(password, state.auth.password_hash);
-        const validTotp = validPass && verifyTotp(state.auth.totp_secret, totp, 1);
+        const totpRequired = state.auth.totp_required !== false;
+        const validTotp = !totpRequired || (validPass && verifyTotp(state.auth.totp_secret, totp, 1));
 
         if (!validUser || !validPass || !validTotp) {
           const fails = (failedLogins.get(clientIp) || 0) + 1;
@@ -679,7 +713,7 @@ export function createVbcServer(options = {}) {
           csrf_token: csrfToken,
           expires_at: Date.now() + 8 * 3600 * 1000,
         });
-        appendAudit(username, "login_success", clientIp, { method: "scrypt+totp" });
+        appendAudit(username, "login_success", clientIp, { method: totpRequired ? "scrypt+totp" : "scrypt" });
 
         return sendJson(
           res,
@@ -705,6 +739,7 @@ export function createVbcServer(options = {}) {
         const freeMem = os.freemem();
         return sendJson(res, 200, {
           hostname: os.hostname(),
+          server_ip: getServerIp(),
           platform: os.platform(),
           arch: os.arch(),
           cpus: os.cpus().length,
@@ -1358,6 +1393,7 @@ export function createVbcServer(options = {}) {
           }
           if (typeof body.two_fa_enabled === "boolean") {
             state.settings.two_fa_enabled = body.two_fa_enabled;
+            state.auth.totp_required = body.two_fa_enabled;
           }
           if (typeof body.open_api_enabled === "boolean") {
             state.settings.open_api_enabled = body.open_api_enabled;
@@ -1386,7 +1422,17 @@ export function createVbcServer(options = {}) {
     } catch (err) {
       return sendJson(res, 500, { error: err.message });
     }
-  });
+  };
+
+  const server = hasTlsCerts
+    ? https.createServer(
+        {
+          key: fs.readFileSync(keyPath),
+          cert: fs.readFileSync(certPath),
+        },
+        requestHandler
+      )
+    : http.createServer(requestHandler);
 
   server.vbcHelpers = {
     masterKey,
@@ -1396,6 +1442,7 @@ export function createVbcServer(options = {}) {
     getEntrance: () => state.panel.secret_entrance,
     getTotpSecret: () => state.auth.totp_secret,
     getAdminPassword: () => defaultAdminPassword,
+    isHttps: () => hasTlsCerts,
   };
 
   return server;
@@ -1622,7 +1669,15 @@ async function runSelfTest() {
     }
     passed++;
 
-    console.log(`SELF_TEST_PASSED=${passed}/12`);
+    // 13. Stealth entrance 302 trailing-slash redirect
+    const redirectRes = await fetch(`${baseUrl}/${server.vbcHelpers.getEntrance()}`, { redirect: "manual" });
+    const redirectLoc = redirectRes.headers.get("location");
+    if (redirectRes.status !== 302 || redirectLoc !== `/${server.vbcHelpers.getEntrance()}/`) {
+      throw new Error(`Step 13 Entrance redirect failed: status=${redirectRes.status} location=${redirectLoc}`);
+    }
+    passed++;
+
+    console.log(`SELF_TEST_PASSED=${passed}/13`);
   } finally {
     await new Promise((resolve) => server.close(resolve));
     fs.rmSync(tmpDir, { recursive: true, force: true });
@@ -1641,7 +1696,8 @@ if (isMain) {
     const host = process.env.VBC_HOST || "127.0.0.1";
     const server = createVbcServer();
     server.listen(port, host, () => {
-      console.log(`VBC Panel listening on http://${host}:${port}/${server.vbcHelpers.getEntrance()}/`);
+      const proto = server.vbcHelpers.isHttps() ? "https" : "http";
+      console.log(`VBC Panel listening on ${proto}://${host}:${port}/${server.vbcHelpers.getEntrance()}/`);
     });
   }
 }
