@@ -23,25 +23,25 @@
       "common.status": "Trạng thái",
       "common.actions": "Thao tác",
       "nav.connectNode": "+ Kết nối VPS từ xa",
-      "topbar.addNode": "+ Node",
-      "topbar.aiCopilot": "AI Copilot",
+      "topbar.addNode": "+ Máy chủ",
+      "topbar.aiCopilot": "Trợ lý AI",
       "topbar.login2fa": "Đăng nhập 2FA",
-      "ai.title": "VBC AI SysAdmin Copilot",
+      "ai.title": "Trợ lý Quản trị VBC AI",
       "ai.provider": "Động cơ AI",
       "ai.clear": "Xóa lịch sử",
       "ai.send": "Gửi",
       "mod.dashboard": "Tổng quan",
-      "mod.websites": "Websites & Git Deploy",
+      "mod.websites": "Quản lý Website & Git",
       "mod.ssl": "SSL & Tên miền",
       "mod.databases": "Cơ sở dữ liệu",
       "mod.files": "Quản lý Tệp tin",
-      "mod.terminal": "Web Terminal + AI",
-      "mod.docker": "Docker & App Store",
+      "mod.terminal": "Dòng lệnh Terminal + AI",
+      "mod.docker": "Docker & Kho ứng dụng",
       "mod.security": "Bảo mật & Tường lửa WAF",
       "mod.backups": "Sao lưu 3-2-1 (AES-256)",
-      "mod.cron": "Lịch trình Cron Jobs",
-      "mod.nodes": "Multi-VPS Hub & Cảnh báo",
-      "mod.audit": "Nhật ký & Hash Audit"
+      "mod.cron": "Tác vụ định kỳ (Cron)",
+      "mod.nodes": "Đa máy chủ & Cảnh báo",
+      "mod.audit": "Nhật ký & Kiểm toán"
     },
     en: {
       "demo.bannerLabel": "Interactive Live Demo Mode",
@@ -577,6 +577,43 @@
     authBtn.textContent = state.authenticated
       ? txt("Đã xác thực 2FA", "2FA Verified")
       : t("topbar.login2fa", "2FA Login");
+
+    const modePill = document.getElementById("mode-pill");
+    if (modePill) {
+      modePill.textContent = state.mode === "live"
+        ? txt("VPS THỰC TẾ", "LIVE VPS")
+        : txt("CHẾ ĐỘ DEMO", "DEMO MODE");
+    }
+    const aiInput = document.getElementById("ai-input");
+    if (aiInput) {
+      aiInput.placeholder = txt(
+        "Hỏi về cấu hình Nginx, WAF, SSL, Docker hoặc dịch câu lệnh Linux...",
+        "Ask about Nginx, WAF, SSL, Docker, or Linux commands..."
+      );
+    }
+    const aiKey = document.getElementById("ai-api-key");
+    if (aiKey) {
+      aiKey.placeholder = txt(
+        "API Key (chỉ lưu trong phiên làm việc)",
+        "API Key (stored in session only)"
+      );
+    }
+    const aiSel = document.getElementById("ai-provider-select");
+    if (aiSel && aiSel.options.length >= 3) {
+      aiSel.options[0].textContent = txt("AI Nội bộ miễn phí (Offline)", "Built-in 0-API (Offline)");
+      aiSel.options[1].textContent = txt("Google Gemini (Miễn phí AI Studio)", "Google Gemini (Free AI Studio)");
+      aiSel.options[2].textContent = txt("Cổng OpenAI / Ollama tương thích", "OpenAI-Compatible Endpoint");
+    }
+    const aiBadge = document.getElementById("ai-provider-badge");
+    if (aiBadge) {
+      if (state.aiProvider === "builtin") {
+        aiBadge.textContent = txt("Động cơ AI Nội bộ (0-API)", "0-API Built-in Engine");
+      } else if (state.aiProvider === "gemini") {
+        aiBadge.textContent = "Google Gemini API";
+      } else {
+        aiBadge.textContent = txt("Cổng OpenAI Tương thích", "OpenAI-Compatible API");
+      }
+    }
   }
 
   // =========================================================================
@@ -714,7 +751,7 @@
         </td>
         <td>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button type="button" class="btn btn-xs btn-outline" data-clone-site="${esc(w.id)}">${txt("Clone Staging", "1-Click Staging")}</button>
+            <button type="button" class="btn btn-xs btn-outline" data-clone-site="${esc(w.id)}">${txt("Nhân bản Staging", "1-Click Staging")}</button>
             <button type="button" class="btn btn-xs btn-outline" data-deploy-site="${esc(w.id)}">Git & .env</button>
           </div>
         </td>
@@ -724,7 +761,7 @@
     return `
       <div class="section-header">
         <div>
-          <h2 class="section-title">${txt("Websites & GitHub Auto-Deploy", "Websites & GitHub Auto-Deploy")}</h2>
+          <h2 class="section-title">${txt("Quản lý Website & Tự động Triển khai GitHub", "Websites & GitHub Auto-Deploy")}</h2>
           <p class="section-sub">${txt("Cô lập user Linux riêng biệt, 1-Click Staging và Tamper-Proof Code Freeze.", "Isolated Linux user per site, 1-Click Staging Clone, and Tamper-Proof Code Freeze.")}</p>
         </div>
         <button type="button" class="btn btn-sm btn-primary" id="btn-new-site">+ ${txt("Tạo Website", "Create Website")}</button>
@@ -1031,7 +1068,7 @@
           <div style="display:flex;align-items:center;gap:12px">
             <span id="deadman-countdown" class="deadman-timer">${dm.secondsLeft}s</span>
             <button type="button" class="btn btn-sm btn-ok" id="btn-deadman-confirm">${txt("Xác nhận Kết nối An toàn", "Confirm Safe Connection")}</button>
-            <button type="button" class="btn btn-sm btn-danger" id="btn-deadman-rollback">${txt("Rollback Ngay", "Rollback Now")}</button>
+            <button type="button" class="btn btn-sm btn-danger" id="btn-deadman-rollback">${txt("Hoàn tác ngay", "Rollback Now")}</button>
           </div>
         </div>
       `
@@ -2260,7 +2297,7 @@
       const badge = document.getElementById("ai-provider-badge");
       if (state.aiProvider === "builtin") {
         ext.classList.add("hidden");
-        badge.textContent = "0-API Built-in Engine";
+        badge.textContent = txt("Động cơ AI Nội bộ (0-API)", "0-API Built-in Engine");
       } else {
         ext.classList.remove("hidden");
         if (state.aiProvider === "gemini") {
@@ -2270,7 +2307,7 @@
         } else {
           ep.classList.remove("hidden");
           mdl.value = "gpt-4o-mini";
-          badge.textContent = "OpenAI-Compatible API";
+          badge.textContent = txt("Cổng OpenAI Tương thích", "OpenAI-Compatible API");
         }
       }
     };

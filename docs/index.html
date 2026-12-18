@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="VBC Panel - Zero-Trust Bilingual VPS Control Panel with WAF, Dead-Man's Switch, Hash-Chained Audit Trail, and AI SysAdmin Copilot." />
   <title>VBC Panel - Zero-Trust VPS Control Panel</title>
-  <link rel="stylesheet" href="assets/styles.css" />
+  <link rel="stylesheet" href="assets/styles.css?v=1.0.2" />
 </head>
 <body>
   <!-- Top Installer Banner (Visible in Demo Mode) -->
@@ -13,14 +13,14 @@
     <div class="installer-inner">
       <div class="installer-badge">
         <span class="pulse-dot" aria-hidden="true"></span>
-        <span data-i18n="demo.bannerLabel">Interactive Live Demo Mode</span>
+        <span data-i18n="demo.bannerLabel">Chế độ Demo Tương tác Trực tiếp</span>
       </div>
       <div class="installer-cmd-wrap">
-        <span class="installer-prefix" data-i18n="demo.installPrompt">Install on Ubuntu/Debian VPS:</span>
+        <span class="installer-prefix" data-i18n="demo.installPrompt">Cài đặt trên VPS Ubuntu/Debian:</span>
         <code id="installer-cmd" class="installer-cmd">curl -fsSL https://raw.githubusercontent.com/vbc-official/vbc-panel/main/install.sh | sudo bash</code>
-        <button type="button" id="btn-copy-installer" class="btn btn-xs btn-primary" data-i18n="common.copy">Copy</button>
+        <button type="button" id="btn-copy-installer" class="btn btn-xs btn-primary" data-i18n="common.copy">Sao chép</button>
       </div>
-      <button type="button" id="btn-open-connect-top" class="btn btn-xs btn-ghost" data-i18n="nav.connectNode">+ Connect Remote VPS</button>
+      <button type="button" id="btn-open-connect-top" class="btn btn-xs btn-ghost" data-i18n="nav.connectNode">+ Kết nối VPS từ xa</button>
     </div>
   </div>
 
@@ -66,7 +66,7 @@
           </button>
           <div class="topbar-title-group">
             <h1 id="page-title" class="page-title">Tổng quan</h1>
-            <span id="mode-pill" class="mode-pill mode-demo">DEMO MODE</span>
+            <span id="mode-pill" class="mode-pill mode-demo">CHẾ ĐỘ DEMO</span>
           </div>
         </div>
 
@@ -74,7 +74,7 @@
           <div class="node-switcher-wrap">
             <label for="topbar-node-select" class="sr-only">Active VPS Node</label>
             <select id="topbar-node-select" class="select-compact" aria-label="Select VPS Node"></select>
-            <button type="button" id="btn-connect-node" class="btn btn-sm btn-outline" data-i18n="topbar.addNode">+ Node</button>
+            <button type="button" id="btn-connect-node" class="btn btn-sm btn-outline" data-i18n="topbar.addNode">+ Máy chủ</button>
           </div>
 
           <button type="button" id="btn-lang-toggle" class="btn btn-sm btn-ghost" title="Switch Language">VI / EN</button>
@@ -86,10 +86,10 @@
 
           <button type="button" id="btn-ai-toggle" class="btn btn-sm btn-ai">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8L20 10.7l-6.1 1.9L12 18.4l-1.9-5.8L4 10.7l6.1-1.9L12 3z"/></svg>
-            <span data-i18n="topbar.aiCopilot">AI Copilot</span>
+            <span data-i18n="topbar.aiCopilot">Trợ lý AI</span>
           </button>
 
-          <button type="button" id="btn-auth-action" class="btn btn-sm btn-primary" data-i18n="topbar.login2fa">2FA Login</button>
+          <button type="button" id="btn-auth-action" class="btn btn-sm btn-primary" data-i18n="topbar.login2fa">Đăng nhập 2FA</button>
         </div>
       </header>
 
@@ -105,8 +105,8 @@
             <div class="ai-title-wrap">
               <span class="ai-sparkle" aria-hidden="true">*</span>
               <div>
-                <h2 class="ai-title" data-i18n="ai.title">VBC AI SysAdmin Copilot</h2>
-                <span class="ai-subtitle" id="ai-provider-badge">0-API Built-in Engine</span>
+                <h2 class="ai-title" data-i18n="ai.title">Trợ lý Quản trị VBC AI</h2>
+                <span class="ai-subtitle" id="ai-provider-badge">Động cơ AI Nội bộ (0-API)</span>
               </div>
             </div>
             <button type="button" id="btn-ai-close" class="icon-btn" aria-label="Close AI Copilot">
@@ -116,15 +116,15 @@
 
           <div class="ai-config-bar">
             <div class="ai-config-row">
-              <label for="ai-provider-select" data-i18n="ai.provider">Engine</label>
+              <label for="ai-provider-select" data-i18n="ai.provider">Động cơ AI</label>
               <select id="ai-provider-select" class="select-compact">
-                <option value="builtin">Built-in 0-API (Offline)</option>
-                <option value="gemini">Google Gemini (Free AI Studio)</option>
-                <option value="openai">OpenAI-Compatible Endpoint</option>
+                <option value="builtin">AI Nội bộ miễn phí (Offline)</option>
+                <option value="gemini">Google Gemini (Miễn phí AI Studio)</option>
+                <option value="openai">Cổng OpenAI / Ollama tương thích</option>
               </select>
             </div>
             <div id="ai-external-fields" class="ai-external-fields hidden">
-              <input type="password" id="ai-api-key" class="input-compact" placeholder="API Key (stored in session only)" autocomplete="off" />
+              <input type="password" id="ai-api-key" class="input-compact" placeholder="API Key (chỉ lưu trong phiên làm việc)" autocomplete="off" />
               <input type="text" id="ai-endpoint-url" class="input-compact hidden" placeholder="https://api.openai.com/v1/chat/completions" />
               <input type="text" id="ai-model-name" class="input-compact" placeholder="gemini-2.0-flash" />
             </div>
@@ -139,10 +139,10 @@
           </div>
 
           <form id="ai-form" class="ai-form">
-            <textarea id="ai-input" rows="2" class="ai-input" placeholder="Ask about Nginx, WAF, SSL, Docker, or Linux commands..."></textarea>
+            <textarea id="ai-input" rows="2" class="ai-input" placeholder="Hỏi về cấu hình Nginx, WAF, SSL, Docker hoặc dịch câu lệnh Linux..."></textarea>
             <div class="ai-form-actions">
-              <button type="button" id="btn-ai-clear" class="btn btn-xs btn-ghost" data-i18n="ai.clear">Clear</button>
-              <button type="submit" class="btn btn-sm btn-primary" data-i18n="ai.send">Send</button>
+              <button type="button" id="btn-ai-clear" class="btn btn-xs btn-ghost" data-i18n="ai.clear">Xóa lịch sử</button>
+              <button type="submit" class="btn btn-sm btn-primary" data-i18n="ai.send">Gửi</button>
             </div>
           </form>
         </aside>
@@ -167,6 +167,6 @@
   <!-- Toast Root -->
   <div id="toast-root" class="toast-root" aria-live="polite"></div>
 
-  <script src="assets/app.js"></script>
+  <script src="assets/app.js?v=1.0.2"></script>
 </body>
 </html>
