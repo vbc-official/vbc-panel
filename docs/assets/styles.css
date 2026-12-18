@@ -1866,3 +1866,107 @@ tr:hover td { background: var(--bg-hover); }
   font-weight: 600;
   color: var(--text-main);
 }
+
+/* v3.0.0 Enterprise Styles */
+.rbac-banner {
+  background: linear-gradient(90deg, #1d4ed8, #0284c7);
+  color: #ffffff;
+  padding: 8px 18px;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+}
+.rbac-banner.hidden {
+  display: none;
+}
+.rbac-banner .btn {
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+}
+.rbac-banner .btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.uptime-bars-90 {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 26px;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+}
+.uptime-bar-day {
+  flex: 1 1 0;
+  min-width: 2px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--ok);
+  transition: transform var(--transition), opacity var(--transition);
+}
+.uptime-bar-day:hover {
+  transform: scaleY(1.15);
+  opacity: 0.85;
+}
+.uptime-bar-day.warn,
+.uptime-bar-day.degraded {
+  background: var(--warn);
+}
+.uptime-bar-day.down,
+.uptime-bar-day.danger {
+  background: var(--danger);
+}
+
+.doctor-pillars-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 960px) {
+  .doctor-pillars-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 540px) {
+  .doctor-pillars-4 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.db-cell-input {
+  width: 100%;
+  min-width: 90px;
+  padding: 4px 7px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+.db-cell-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.lb-node-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-main);
+}

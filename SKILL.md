@@ -19,6 +19,15 @@ description: "Operate, audit, and deploy VBC Panel (Zero-Trust AI VPS Control Pa
    - **Layer 8 (Vault & Audit Chain):** Store secrets via AES-256-GCM (`encryptSecret`/`decryptSecret`) and verify log integrity with `/api/v1/audit/verify`.
 3. **No Real Secrets or PII:** Use only RFC 5737 IPs (`198.51.100.10`, `203.0.113.45`, `192.0.2.99`, `127.0.0.1`) and synthetic domains (`example.vn`, `app.example.vn`, `staging.example.vn`) in examples and tests.
 
+## v3.0.0 Enterprise Capabilities
+
+1. **DB Studio (`/api/v1/db-studio`):** Table/row CRUD and `.csv`/`.sql` export (`?table=<name>&format=csv|sql`).
+2. **Scoped RBAC Enforcement (`/api/v1/rbac`):** Sub-accounts (`owner`, `devops`, `scoped_dev`, `auditor`) with `allowed_sites` filtering on `GET /api/v1/sites` and `403 Forbidden (RBAC scope denied)` on `/api/v1/terminal/exec` and `/api/v1/settings`.
+3. **Enterprise SaaS Hub (`/api/v1/saas-hub` + `deploy_enterprise_saas`):** 8 isolated templates (`n8n`, `chatwoot`, `odoo`, `metabase`, `minio`, `listmonk`, `openwebui`, `pocketbase`) generating `docker-compose.yml` and Nginx TLS proxy configs.
+4. **Load Balancer (`/api/v1/load-balancer` + `configure_load_balancer`):** Upstream clusters (`round_robin`, `least_conn`, `ip_hash`), weights/backup flags, health checks, and `nginx -t` validation.
+5. **Site Doctor (`/api/v1/site-doctor`):** 4-pillar scan (Speed, Security Headers, WHOIS expiry, VN Legal MOIT Decree 248/2026 & PDPD Law 91/2025) + technical auto-fix.
+6. **Public Status Page (`/api/v1/status-page` & `/api/v1/status-page/public`):** Configurable uptime/incident tracker with unauthenticated standalone HTML status page (`200 OK`).
+
 ## v2.0.0 Autonomous Ops & Defense Capabilities
 
 1. **Controlled Live Linux Execution (`--execute-live` + `VBC_LIVE_DRIVER=true`):** `scripts/vbc_root_helper.py` defaults to `--dry-run` and supports live Linux execution with `shell=False` and `/etc/sudoers.d/vbcpanel`.

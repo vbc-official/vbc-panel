@@ -31,6 +31,29 @@ PHP_VER_RE = re.compile(r"^(none|8\.[0-4])$")
 SAFE_REL_PATH_RE = re.compile(r"^[a-zA-Z0-9_./-]{1,200}$")
 RELEASE_ID_RE = re.compile(r"^[a-zA-Z0-9._-]{1,64}$")
 SNAPSHOT_ID_RE = re.compile(r"^[a-zA-Z0-9._-]{1,80}$")
+LB_ALGO_RE = re.compile(r"^(round_robin|least_conn|ip_hash)$")
+LB_TARGET_HOST_RE = re.compile(r"^[a-zA-Z0-9.-]{1,253}$")
+MEMORY_LIMIT_RE = re.compile(r"^[1-9][0-9]{1,4}[mMgG]$")
+SAAS_TEMPLATES = frozenset({
+    "n8n",
+    "chatwoot",
+    "odoo",
+    "metabase",
+    "minio",
+    "listmonk",
+    "openwebui",
+    "pocketbase",
+})
+SAAS_DEFAULT_PORTS = {
+    "n8n": 5678,
+    "chatwoot": 3000,
+    "odoo": 8069,
+    "metabase": 3001,
+    "minio": 9000,
+    "listmonk": 9001,
+    "openwebui": 8080,
+    "pocketbase": 8090,
+}
 
 ALLOWED_SERVICES = frozenset({
     "nginx",
@@ -722,6 +745,161 @@ def action_config_timemachine(params: dict[str, Any], _dry_run: bool, sandbox_ro
     }
 
 
+def action_configure_load_balancer(params: dict[str, Any], dry_run: bool, sandbox_root: Path) -> dict[str, Any]:
+    domain = validate_domain(params.get("domain", "example.vn"))
+    algorithm = params.get("algorithm", "round_robin")
+    if not isinstance(algorithm, str) or not LB_ALGO_RE.match(algorithm):
+        raise ValidationError("REJECTED: invalid load balancer algorithm")
+
+    raw_upstreams = params.get("upstreams")
+    if not isinstance(raw_upstreams, list) or not (1 <= len(raw_upstreams) <= 32):
+        raise ValidationError("REJECTED: upstreams must be a non-empty list (max 32)")
+
+    normalized: list[dict[str, Any]] = []
+    upstream_lines: list[str] = []
+    if algorithm == "least_conn":
+        upstream_lines.append("    least_conn;")
+    elif algorithm == "ip_hash":
+        upstream_lines.append("    ip_hash;")
+
+    for item in raw_upstreams:
+        if isinstance(item, str):
+            target_str = item.strip()
+            weight = 1
+            backup = False
+        elif isinstance(item, dict):
+            target_str = str(item.get("target", "")).strip()
+            weight = item.get("weight", 1)
+            backup = bool(item.get("backup", False))
+        else:
+            raise ValidationError("REJECTED: invalid upstream entry")
+
+        if ":" not in target_str:
+            raise ValidationError("REJECTED: upstream target must be host:port")
+        host_part, port_part = target_str.rsplit(":", 1)
+        if not LB_TARGET_HOST_RE.match(host_part):
+            raise ValidationError("REJECTED: invalid upstream host")
+        try:
+            port_num = validate_port(int(port_part), "upstream_port")
+        except ValueError as exc:
+            raise ValidationError("REJECTED: invalid upstream port") from exc
+
+        if isinstance(weight, bool) or not isinstance(weight, int) or not (1 <= weight <= 100):
+            raise ValidationError("REJECTED: invalid upstream weight")
+
+        flags = [f"weight={weight}"]
+        if backup:
+            flags.append("backup")
+        upstream_lines.append(f"    server {host_part}:{port_num} {' '.join(flags)};")
+        normalized.append({
+            "target": f"{host_part}:{port_num}",
+            "host": host_part,
+            "port": port_num,
+            "weight": weight,
+            "backup": backup,
+        })
+
+    safe_pool = re.sub(r"[^a-zA-Z0-9_]", "_", domain)
+    conf_dir = (sandbox_root / "nginx" / "conf.d").resolve()
+    conf_dir.relative_to(sandbox_root.resolve())
+    conf_dir.mkdir(parents=True, exist_ok=True)
+    conf_path = conf_dir / f"vbc-lb-{domain}.conf"
+
+    config_text = (
+        f"# VBC Panel Load Balancer ({algorithm})\n"
+        f"upstream vbc_lb_{safe_pool} {{\n"
+        + "\n".join(upstream_lines)
+        + "\n}\n\n"
+        f"server {{\n"
+        f"    listen 80;\n"
+        f"    server_name {domain};\n"
+        f"    location / {{\n"
+        f"        proxy_pass http://vbc_lb_{safe_pool};\n"
+        f"        proxy_set_header Host $host;\n"
+        f"        proxy_set_header X-Real-IP $remote_addr;\n"
+        f"    }}\n"
+        f"}}\n"
+    )
+    conf_path.write_text(config_text, encoding="utf-8")
+
+    cmds = [
+        run_cmd(["nginx", "-t"], dry_run=dry_run),
+        run_cmd(["systemctl", "reload", "nginx"], dry_run=dry_run),
+    ]
+    return {
+        "status": "ok",
+        "action": "configure_load_balancer",
+        "domain": domain,
+        "algorithm": algorithm,
+        "upstreams": normalized,
+        "config_path": str(conf_path),
+        "config": config_text,
+        "commands": cmds,
+    }
+
+
+def action_deploy_enterprise_saas(params: dict[str, Any], dry_run: bool, sandbox_root: Path) -> dict[str, Any]:
+    template = params.get("template", "")
+    if not isinstance(template, str) or template not in SAAS_TEMPLATES:
+        raise ValidationError("REJECTED: unsupported SaaS template")
+    domain = validate_domain(params.get("domain", f"{template}.example.vn"))
+    memory_limit = params.get("memory_limit", "512m")
+    if not isinstance(memory_limit, str) or not MEMORY_LIMIT_RE.match(memory_limit):
+        raise ValidationError("REJECTED: invalid memory_limit")
+    port = validate_port(params.get("port", SAAS_DEFAULT_PORTS[template]), "port")
+
+    saas_dir = (sandbox_root / "saas" / f"{template}-{domain}").resolve()
+    saas_dir.relative_to(sandbox_root.resolve())
+    saas_dir.mkdir(parents=True, exist_ok=True)
+    compose_path = saas_dir / "docker-compose.yml"
+
+    compose_text = (
+        f"services:\n"
+        f"  {template}:\n"
+        f"    image: vbc-official/{template}:latest\n"
+        f"    container_name: vbc-saas-{template}\n"
+        f"    restart: unless-stopped\n"
+        f"    mem_limit: {memory_limit}\n"
+        f"    ports:\n"
+        f"      - \"127.0.0.1:{port}:{port}\"\n"
+    )
+    compose_path.write_text(compose_text, encoding="utf-8")
+
+    conf_dir = (sandbox_root / "nginx" / "conf.d").resolve()
+    conf_dir.relative_to(sandbox_root.resolve())
+    conf_dir.mkdir(parents=True, exist_ok=True)
+    nginx_path = conf_dir / f"vbc-saas-{template}-{domain}.conf"
+    nginx_text = (
+        f"# VBC Panel Enterprise SaaS TLS Proxy ({template})\n"
+        f"server {{\n"
+        f"    listen 443 ssl http2;\n"
+        f"    server_name {domain};\n"
+        f"    location / {{\n"
+        f"        proxy_pass http://127.0.0.1:{port};\n"
+        f"        proxy_set_header Host $host;\n"
+        f"        proxy_set_header X-Forwarded-Proto https;\n"
+        f"    }}\n"
+        f"}}\n"
+    )
+    nginx_path.write_text(nginx_text, encoding="utf-8")
+
+    cmds = [
+        run_cmd(["docker", "compose", "-f", str(compose_path), "up", "-d"], dry_run=dry_run),
+        run_cmd(["nginx", "-t"], dry_run=dry_run),
+    ]
+    return {
+        "status": "ok",
+        "action": "deploy_enterprise_saas",
+        "template": template,
+        "domain": domain,
+        "memory_limit": memory_limit,
+        "port": port,
+        "compose_path": str(compose_path),
+        "nginx_path": str(nginx_path),
+        "commands": cmds,
+    }
+
+
 ACTION_MAP = {
     "create_isolated_site": action_create_isolated_site,
     "clone_staging_site": action_clone_staging_site,
@@ -739,6 +917,8 @@ ACTION_MAP = {
     "panic_under_attack": action_panic_under_attack,
     "honeypot_ban_ip": action_honeypot_ban_ip,
     "config_timemachine": action_config_timemachine,
+    "configure_load_balancer": action_configure_load_balancer,
+    "deploy_enterprise_saas": action_deploy_enterprise_saas,
 }
 
 
@@ -930,7 +1110,76 @@ def run_self_test() -> int:
             print("FAIL: config_timemachine failed")
             return 1
 
-    print("HELPER_SELF_TEST_PASSED=9/9 (injection=REJECTED, sandbox=OK, fim_sha256=OK, backup_321=OK, fw_docker=OK, svc=OK, deploy_ports=OK, defense=OK, timemachine=OK)")
+        # 10. v3.0 Load Balancer configuration + nginx -t + rejection
+        res_lb = dispatch_rpc(
+            {
+                "action": "configure_load_balancer",
+                "params": {
+                    "domain": "example.vn",
+                    "algorithm": "least_conn",
+                    "upstreams": [
+                        {"target": "198.51.100.10:3001", "weight": 3, "backup": False},
+                        {"target": "203.0.113.45:3001", "weight": 1, "backup": True},
+                    ],
+                },
+            },
+            True,
+            sandbox,
+        )
+        lb_rejected = False
+        try:
+            dispatch_rpc(
+                {
+                    "action": "configure_load_balancer",
+                    "params": {"domain": "example.vn", "algorithm": "bad_algo", "upstreams": ["198.51.100.10:3001"]},
+                },
+                True,
+                sandbox,
+            )
+        except ValidationError:
+            lb_rejected = True
+        if (
+            res_lb["status"] != "ok"
+            or not Path(res_lb["config_path"]).exists()
+            or "least_conn;" not in res_lb["config"]
+            or res_lb["commands"][0]["argv"] != ["nginx", "-t"]
+            or not lb_rejected
+        ):
+            print("FAIL: configure_load_balancer failed")
+            return 1
+
+        # 11. v3.0 Enterprise SaaS Hub deployment + rejection
+        res_saas = dispatch_rpc(
+            {
+                "action": "deploy_enterprise_saas",
+                "params": {"template": "n8n", "domain": "n8n.example.vn", "memory_limit": "512m"},
+            },
+            True,
+            sandbox,
+        )
+        saas_rejected = False
+        try:
+            dispatch_rpc(
+                {
+                    "action": "deploy_enterprise_saas",
+                    "params": {"template": "evil_app", "domain": "bad.example.vn", "memory_limit": "512m"},
+                },
+                True,
+                sandbox,
+            )
+        except ValidationError:
+            saas_rejected = True
+        if (
+            res_saas["status"] != "ok"
+            or not Path(res_saas["compose_path"]).exists()
+            or not Path(res_saas["nginx_path"]).exists()
+            or res_saas["commands"][1]["argv"] != ["nginx", "-t"]
+            or not saas_rejected
+        ):
+            print("FAIL: deploy_enterprise_saas failed")
+            return 1
+
+    print("HELPER_SELF_TEST_PASSED=11/11 (injection=REJECTED, sandbox=OK, fim_sha256=OK, backup_321=OK, fw_docker=OK, svc=OK, deploy_ports=OK, defense=OK, timemachine=OK, lb=OK, saas=OK)")
     return 0
 
 

@@ -33,6 +33,7 @@
       "mod.dashboard": "Tổng quan",
       "mod.websites": "Website",
       "mod.turbo": "Tăng tốc",
+      "mod.enterprise": "Doanh nghiệp",
       "mod.wp": "WP Toolkit",
       "mod.ftp": "FTP",
       "mod.databases": "Cơ sở dữ liệu",
@@ -79,6 +80,7 @@
       "mod.dashboard": "Home",
       "mod.websites": "Website",
       "mod.turbo": "Turbo Ops",
+      "mod.enterprise": "Enterprise",
       "mod.wp": "WP Toolkit",
       "mod.ftp": "FTP",
       "mod.databases": "Databases",
@@ -799,6 +801,7 @@
     { id: "dashboard", key: "mod.dashboard", icon: '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>' },
     { id: "websites", key: "mod.websites", icon: '<circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>' },
     { id: "turbo", key: "mod.turbo", icon: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>' },
+    { id: "enterprise", key: "mod.enterprise", icon: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="12.01"/><path d="M3 12h18"/>' },
     { id: "wp", key: "mod.wp", icon: '<circle cx="12" cy="12" r="9"/><path d="M7.5 9l2.5 7 2-5 2 5 2.5-7"/>' },
     { id: "ftp", key: "mod.ftp", icon: '<path d="M4 17l6-6-6-6"/><path d="M20 7l-6 6 6 6"/><line x1="10" y1="11" x2="14" y2="13"/>' },
     { id: "databases", key: "mod.databases", icon: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/>' },
@@ -828,7 +831,11 @@
     const nav = document.getElementById("sidebar-nav");
     const sidebar = document.getElementById("sidebar");
     const q = (state.sidebarFilter || "").trim().toLowerCase();
+    const allowedMods = state.rbacPreview && Array.isArray(state.rbacPreview.allowedModules)
+      ? state.rbacPreview.allowedModules
+      : null;
     const filtered = MODULES.filter((m) => {
+      if (allowedMods && !allowedMods.includes(m.id)) return false;
       if (!q) return true;
       const label = (t(m.key) || "").toLowerCase();
       return label.includes(q) || m.id.toLowerCase().includes(q);
@@ -957,6 +964,7 @@
       }
     }
     window.VBCPanelV2?.syncPanicChrome(getViewsCtx());
+    window.VBCPanelV3?.syncRbacChrome(getViewsCtx());
   }
 
   // =========================================================================
@@ -1054,6 +1062,7 @@
       case "dashboard": main.innerHTML = viewDashboard(); break;
       case "websites": main.innerHTML = viewWebsites(); break;
       case "turbo": main.innerHTML = window.VBCPanelV2?.viewTurboOps(ctx) || viewDashboard(); break;
+      case "enterprise": main.innerHTML = window.VBCPanelV3?.viewEnterprise(ctx) || viewDashboard(); break;
       case "wp": main.innerHTML = viewWpToolkit(); break;
       case "ftp": main.innerHTML = viewFtp(); break;
       case "databases": main.innerHTML = viewDatabases(); break;
@@ -1302,7 +1311,11 @@
     ];
     const activeTab = state.websiteTab || "all";
     const q = (state.websiteSearch || "").trim().toLowerCase();
+    const allowedSites = state.rbacPreview && Array.isArray(state.rbacPreview.allowedSites)
+      ? state.rbacPreview.allowedSites
+      : null;
     const filtered = state.websites.filter((w) => {
+      if (allowedSites && !allowedSites.includes(w.id) && !allowedSites.includes(w.domain)) return false;
       const typeMatch = activeTab === "all" || (w.type || "").toLowerCase() === activeTab;
       if (!typeMatch) return false;
       if (!q) return true;
@@ -1376,6 +1389,8 @@
                   <button type="button" class="aa-link-btn" data-site-deploy="${esc(w.id)}">Deploy 0s</button>
                   <span>|</span>
                   <button type="button" class="aa-link-btn" data-site-diff="${esc(w.domain)}.conf">Diff</button>
+                  <span>|</span>
+                  <button type="button" class="aa-link-btn" data-site-doctor="${esc(w.id)}">${txt("Khám Web", "Site Doctor")}</button>
                   <span>|</span>
                   <button type="button" class="aa-link-btn danger" data-del-site="${esc(w.id)}">${t("common.delete")}</button>
                 </div>
@@ -1518,6 +1533,7 @@
         <td>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             <button type="button" class="btn btn-xs btn-primary" data-db-console="${esc(db.id)}">SQL Console</button>
+            <button type="button" class="btn btn-xs btn-outline" data-db-studio="${esc(db.name)}">DB Studio</button>
             <button type="button" class="btn btn-xs btn-outline" data-db-pass="${esc(db.id)}">${txt("Đổi mật khẩu", "Password")}</button>
             <button type="button" class="btn btn-xs btn-outline" data-db-privs="${esc(db.id)}">${txt("Phân quyền", "Privileges")}</button>
             <button type="button" class="btn btn-xs btn-outline" data-export-db="${esc(db.id)}">${txt("Sao lưu .sql", "Backup .sql")}</button>
@@ -3065,6 +3081,10 @@
       window.VBCPanelV2?.bindTurboOps(getViewsCtx());
       return;
     }
+    if (state.activeModule === "enterprise") {
+      window.VBCPanelV3?.bindEnterprise(getViewsCtx());
+      return;
+    }
     const V = window.VBCPanelViews;
     if (V) {
       const ctx = getViewsCtx();
@@ -3415,6 +3435,12 @@
       };
     });
 
+    document.querySelectorAll("[data-site-doctor]").forEach((btn) => {
+      btn.onclick = () => {
+        window.VBCPanelV3?.openSiteDoctorModal(getViewsCtx(), btn.dataset.siteDoctor);
+      };
+    });
+
     document.querySelectorAll("[data-del-site]").forEach((btn) => {
       btn.onclick = async () => {
         const site = state.websites.find((w) => w.id === btn.dataset.delSite);
@@ -3603,6 +3629,12 @@
         };
       };
     }
+
+    document.querySelectorAll("[data-db-studio]").forEach((btn) => {
+      btn.onclick = () => {
+        window.VBCPanelV3?.openDbStudioModal(getViewsCtx(), btn.dataset.dbStudio);
+      };
+    });
 
     document.querySelectorAll("[data-db-console]").forEach((btn) => {
       btn.onclick = () => {

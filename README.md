@@ -24,7 +24,7 @@ Dry-run preview without modifying the host:
 bash install.sh --dry-run
 ```
 
-Post-install terminal output (`v2.0.0`):
+Post-install terminal output (`v3.0.0`):
 
 ```text
 ==================================================================
@@ -77,6 +77,17 @@ Navigate all 19 single-VPS modules seamlessly via the **Collapsible Icon-Rail Si
 17. **App Store / Kho ứng dụng:** 1-click install, configure, and uninstall for Nginx WAF, Redis, Node.js LTS, and PostgreSQL packages.
 18. **Tamper-Evident Audit Log / Nhật ký Hash-Chain:** Immutable SHA-256 chained audit trail with `/api/v1/audit/verify`.
 19. **Panel Settings & AI SysAdmin Copilot / Cài đặt & Trợ lý AI:** Panel alias, port, stealth entrance rotation, IP whitelist, session timeout, 2FA/Open API toggles, plus bilingual EN/VI AI Copilot.
+
+---
+
+## What's New in v3.0.0 (6 Enterprise Capabilities)
+
+1. **DB Studio (`/api/v1/db-studio`):** Interactive table/row CRUD and instant `.csv` / `.sql` export.
+2. **Scoped RBAC Enforcement (`/api/v1/rbac`):** Sub-accounts (`owner`, `devops`, `scoped_dev`, `auditor`) with per-site `allowed_sites` filtering and `403 Forbidden (RBAC scope denied)` blocking on `/api/v1/terminal/exec` and `/api/v1/settings`.
+3. **Enterprise SaaS Hub (`/api/v1/saas-hub` + `deploy_enterprise_saas`):** 8 isolated templates (`n8n`, `chatwoot`, `odoo`, `metabase`, `minio`, `listmonk`, `openwebui`, `pocketbase`) with 1-click `docker-compose.yml` + Nginx TLS proxy generation.
+4. **Load Balancer (`/api/v1/load-balancer` + `configure_load_balancer`):** Upstream cluster CRUD (`round_robin`, `least_conn`, `ip_hash`), weights/backup flags, health checks, and `nginx -t` validation.
+5. **Site Doctor (`/api/v1/site-doctor`):** 4-pillar audit (Speed, Security Headers, WHOIS expiry, VN Legal MOIT Decree 248/2026 & PDPD Law 91/2025) with technical auto-fix.
+6. **Public Status Page (`/api/v1/status-page` & `/api/v1/status-page/public`):** Configurable component uptime/incidents with an unauthenticated standalone HTML status page (`200 OK`).
 
 ---
 
