@@ -260,20 +260,6 @@ body.live-mode .app-shell {
   color: var(--text-muted);
 }
 
-.sidebar-footer {
-  padding: 12px 14px;
-  border-top: 1px solid var(--border);
-  font-size: 11.5px;
-}
-.shield-mini {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 4px;
-}
-.shield-mini strong { color: var(--ok); font-family: var(--font-mono); }
-.sidebar-meta { color: var(--text-dim); font-size: 10.5px; font-family: var(--font-mono); }
-
 /* Main Column */
 .main-column {
   flex: 1;
@@ -285,22 +271,26 @@ body.live-mode .app-shell {
 
 /* Topbar */
 .topbar {
-  height: 56px;
+  min-height: 56px;
+  height: auto;
   flex-shrink: 0;
   background: var(--bg-surface);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
-  padding: 0 18px;
+  padding: 8px 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
+  row-gap: 8px;
 }
 .topbar-left {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-width: 0;
+  flex: 1 1 auto;
+  min-width: 150px;
 }
 .topbar-title-group {
   display: flex;

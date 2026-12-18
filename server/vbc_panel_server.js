@@ -848,8 +848,8 @@ export function createVbcServer(options = {}) {
         const prompt = String(body.prompt || "");
         const isVi = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(prompt);
         const reply = isVi
-          ? `VBC AI Copilot: Hệ thống đang hoạt động an toàn (Zero-Trust 8 lớp, ${state.sites.length} website, Dead-Man's Switch: ${deadmanState.status}). Khuyến nghị: luôn xác nhận UFW trong 60s và kiểm tra /api/v1/audit/verify định kỳ.`
-          : `VBC AI Copilot: System healthy (8-Layer Zero-Trust active, ${state.sites.length} sites, Dead-Man's Switch: ${deadmanState.status}). Recommendation: confirm UFW changes within 60s and verify /api/v1/audit/verify regularly.`;
+          ? `VBC AI Copilot: Hệ thống đang hoạt động an toàn (Zero-Trust đa lớp, ${state.sites.length} website, Dead-Man's Switch: ${deadmanState.status}). Khuyến nghị: luôn xác nhận UFW trong 60s và kiểm tra /api/v1/audit/verify định kỳ.`
+          : `VBC AI Copilot: System healthy (Multi-Layer Zero-Trust active, ${state.sites.length} sites, Dead-Man's Switch: ${deadmanState.status}). Recommendation: confirm UFW changes within 60s and verify /api/v1/audit/verify regularly.`;
         return sendJson(res, 200, { provider: "vbc-builtin-bilingual", reply, csrf_token: session.csrf_token });
       }
 

@@ -7,42 +7,41 @@
   // =========================================================================
   const I18N = {
     vi: {
-      "demo.bannerLabel": "Che do Demo Tuong tac Truc tiep",
-      "demo.installPrompt": "Cai dat tren VPS Ubuntu/Debian:",
-      "common.copy": "Sao chep",
-      "common.copied": "Da sao chep",
-      "common.save": "Luu thay doi",
-      "common.cancel": "Huy",
-      "common.close": "Dong",
-      "common.create": "Tao moi",
-      "common.delete": "Xoa",
-      "common.edit": "Sua",
-      "common.run": "Chay ngay",
-      "common.restore": "Khoi phuc",
-      "common.confirm": "Xac nhan",
-      "common.status": "Trang thai",
-      "common.actions": "Thao tac",
-      "nav.connectNode": "+ Ket noi VPS tu xa",
+      "demo.bannerLabel": "Chế độ Demo Tương tác Trực tiếp",
+      "demo.installPrompt": "Cài đặt trên VPS Ubuntu/Debian:",
+      "common.copy": "Sao chép",
+      "common.copied": "Đã sao chép",
+      "common.save": "Lưu thay đổi",
+      "common.cancel": "Hủy",
+      "common.close": "Đóng",
+      "common.create": "Tạo mới",
+      "common.delete": "Xóa",
+      "common.edit": "Sửa",
+      "common.run": "Chạy ngay",
+      "common.restore": "Khôi phục",
+      "common.confirm": "Xác nhận",
+      "common.status": "Trạng thái",
+      "common.actions": "Thao tác",
+      "nav.connectNode": "+ Kết nối VPS từ xa",
       "topbar.addNode": "+ Node",
       "topbar.aiCopilot": "AI Copilot",
-      "topbar.login2fa": "Dang nhap 2FA",
-      "sidebar.shield": "La chan 8 Lop",
+      "topbar.login2fa": "Đăng nhập 2FA",
       "ai.title": "VBC AI SysAdmin Copilot",
-      "ai.provider": "Dong co AI",
-      "ai.clear": "Xoa lich su",
-      "ai.send": "Gui",
-      "mod.dashboard": "Tong quan",
+      "ai.provider": "Động cơ AI",
+      "ai.clear": "Xóa lịch sử",
+      "ai.send": "Gửi",
+      "mod.dashboard": "Tổng quan",
       "mod.websites": "Websites & Git Deploy",
-      "mod.ssl": "SSL & Ten mien",
-      "mod.databases": "Co so du lieu",
-      "mod.files": "Quan ly Tep tin",
+      "mod.ssl": "SSL & Tên miền",
+      "mod.databases": "Cơ sở dữ liệu",
+      "mod.files": "Quản lý Tệp tin",
       "mod.terminal": "Web Terminal + AI",
       "mod.docker": "Docker & App Store",
-      "mod.security": "Bao mat 8 Lop & WAF",
-      "mod.backups": "Sao luu 3-2-1 (AES-256)",
-      "mod.cron": "Lich trinh Cron Jobs",
-      "mod.nodes": "Multi-VPS Hub & Canh bao",
-      "mod.audit": "Nhat ky & Hash Audit"
+      "mod.security": "Bảo mật & Tường lửa WAF",
+      "mod.backups": "Sao lưu 3-2-1 (AES-256)",
+      "mod.cron": "Lịch trình Cron Jobs",
+      "mod.nodes": "Multi-VPS Hub & Cảnh báo",
+      "mod.audit": "Nhật ký & Hash Audit"
     },
     en: {
       "demo.bannerLabel": "Interactive Live Demo Mode",
@@ -64,7 +63,6 @@
       "topbar.addNode": "+ Node",
       "topbar.aiCopilot": "AI Copilot",
       "topbar.login2fa": "2FA Login",
-      "sidebar.shield": "8-Layer Shield",
       "ai.title": "VBC AI SysAdmin Copilot",
       "ai.provider": "AI Engine",
       "ai.clear": "Clear",
@@ -76,7 +74,7 @@
       "mod.files": "File Manager",
       "mod.terminal": "Web Terminal + AI",
       "mod.docker": "Docker & App Store",
-      "mod.security": "8-Layer Security & WAF",
+      "mod.security": "Security & WAF",
       "mod.backups": "Backup 3-2-1 (AES-256)",
       "mod.cron": "Cron Jobs",
       "mod.nodes": "Multi-VPS Hub & Alerts",
@@ -234,14 +232,14 @@
     ],
     security: {
       layers: [
-        { id: 1, nameVi: "Lop 1: Tuong lua UFW + Dead-Man Switch", nameEn: "Layer 1: UFW Firewall + Dead-Man Switch", active: true },
-        { id: 2, nameVi: "Lop 2: Khoa IP Goc Cloudflare (mTLS)", nameEn: "Layer 2: Cloudflare Origin IP Lock (mTLS)", active: true },
-        { id: 3, nameVi: "Lop 3: Nginx L7 Anti-CC / SQLi / XSS WAF", nameEn: "Layer 3: Nginx L7 Anti-CC / SQLi / XSS WAF", active: true },
-        { id: 4, nameVi: "Lop 4: Co lap User Linux & Quyen 750/640", nameEn: "Layer 4: Linux User Isolation & 750/640 Perms", active: true },
-        { id: 5, nameVi: "Lop 5: Tamper-Proof Code Freeze (chattr +i)", nameEn: "Layer 5: Tamper-Proof Code Freeze (chattr +i)", active: true },
-        { id: 6, nameVi: "Lop 6: Giam sat Webshell SHA-256 FIM", nameEn: "Layer 6: Webshell SHA-256 FIM Monitor", active: true },
-        { id: 7, nameVi: "Lop 7: Fail2Ban + SSH Key-Only + TOTP 2FA", nameEn: "Layer 7: Fail2Ban + SSH Key-Only + TOTP 2FA", active: true },
-        { id: 8, nameVi: "Lop 8: Nhat ky Audit Chuoi Bam SHA-256", nameEn: "Layer 8: SHA-256 Hash-Chained Audit Trail", active: true }
+        { id: 1, nameVi: "Lớp 1: Tường lửa UFW + Dead-Man Switch", nameEn: "Layer 1: UFW Firewall + Dead-Man Switch", active: true },
+        { id: 2, nameVi: "Lớp 2: Khóa IP Gốc Cloudflare (mTLS)", nameEn: "Layer 2: Cloudflare Origin IP Lock (mTLS)", active: true },
+        { id: 3, nameVi: "Lớp 3: Nginx L7 Anti-CC / SQLi / XSS WAF", nameEn: "Layer 3: Nginx L7 Anti-CC / SQLi / XSS WAF", active: true },
+        { id: 4, nameVi: "Lớp 4: Cô lập User Linux & Quyền 750/640", nameEn: "Layer 4: Linux User Isolation & 750/640 Perms", active: true },
+        { id: 5, nameVi: "Lớp 5: Tamper-Proof Code Freeze (chattr +i)", nameEn: "Layer 5: Tamper-Proof Code Freeze (chattr +i)", active: true },
+        { id: 6, nameVi: "Lớp 6: Giám sát Webshell SHA-256 FIM", nameEn: "Layer 6: Webshell SHA-256 FIM Monitor", active: true },
+        { id: 7, nameVi: "Lớp 7: Fail2Ban + SSH Key-Only + TOTP 2FA", nameEn: "Layer 7: Fail2Ban + SSH Key-Only + TOTP 2FA", active: true },
+        { id: 8, nameVi: "Lớp 8: Nhật ký Audit Chuỗi Băm SHA-256", nameEn: "Layer 8: SHA-256 Hash-Chained Audit Trail", active: true }
       ],
       wafAntiCC: true,
       wafSqliXss: true,
@@ -287,7 +285,7 @@
       ],
       panel: [
         "2026-12-18 17:00:00 [AUDIT] Tamper-Proof Code Freeze verified on example.vn",
-        "2026-12-18 17:10:05 [SHIELD] 8-Layer Zero-Trust score evaluated: 98/100"
+        "2026-12-18 17:10:05 [SHIELD] Zero-Trust security score evaluated: 98/100"
       ]
     },
     auditChain: [],
@@ -385,7 +383,7 @@
     }
     state.auditVerification = { valid: true, count: state.auditChain.length, headHash: prevHash };
     renderMain();
-    showToast(txt("Chuoi bam SHA-256 hop le 100%!", "SHA-256 Hash Chain verified 100% valid!"), "ok");
+    showToast(txt("Chuỗi băm SHA-256 hợp lệ 100%!", "SHA-256 Hash Chain verified 100% valid!"), "ok");
   }
 
   // =========================================================================
@@ -521,7 +519,6 @@
       const active = state.activeModule === m.id ? "active" : "";
       let badge = "";
       if (m.id === "websites") badge = `<span class="nav-badge">${state.websites.length}</span>`;
-      if (m.id === "security") badge = `<span class="nav-badge">8L</span>`;
       if (m.id === "nodes") badge = `<span class="nav-badge">${state.nodes.length}</span>`;
       return `
         <button type="button" class="nav-item ${active}" data-module="${m.id}">
@@ -563,7 +560,8 @@
       .map((n) => `<option value="${esc(n.id)}" ${n.id === state.activeNodeId ? "selected" : ""}>${esc(n.name)} (${esc(n.ip)})</option>`)
       .join("");
 
-    document.getElementById("sidebar-shield-score").textContent = `${state.metrics.shieldScore}/100`;
+    const shieldEl = document.getElementById("sidebar-shield-score");
+    if (shieldEl) shieldEl.textContent = `${state.metrics.shieldScore}/100`;
 
     const sun = document.getElementById("icon-theme-sun");
     const moon = document.getElementById("icon-theme-moon");
@@ -577,7 +575,7 @@
 
     const authBtn = document.getElementById("btn-auth-action");
     authBtn.textContent = state.authenticated
-      ? txt("Da xac thuc 2FA", "2FA Verified")
+      ? txt("Đã xác thực 2FA", "2FA Verified")
       : t("topbar.login2fa", "2FA Login");
   }
 
@@ -653,10 +651,10 @@
     return `
       <div class="section-header">
         <div>
-          <h2 class="section-title">${txt("Tong quan May chu & Dich vu", "Server & Service Overview")}</h2>
+          <h2 class="section-title">${txt("Tổng quan Máy chủ & Dịch vụ", "Server & Service Overview")}</h2>
           <p class="section-sub">Uptime: <span class="mono">${esc(m.uptime)}</span> | Kernel: <span class="mono">6.8.0-zero-trust</span></p>
         </div>
-        <button type="button" class="btn btn-sm btn-primary" id="btn-go-security">${txt("Kiem tra 8 Lop Bao mat", "Inspect 8-Layer Shield")}</button>
+        <button type="button" class="btn btn-sm btn-primary" id="btn-go-security">${txt("Kiểm tra Bảo mật", "Security Check")}</button>
       </div>
 
       <div class="grid-4">
@@ -668,7 +666,7 @@
             ${m.shieldScore}
           </div>
           <div class="gauge-info">
-            <div class="gauge-label">${txt("Diem Zero-Trust 8 Lop", "8-Layer Shield Score")}</div>
+            <div class="gauge-label">${txt("Điểm An toàn Bảo mật", "Security Score")}</div>
             <div class="gauge-value">${m.shieldScore}/100</div>
             <div class="gauge-sub">IN ${m.netInMbps} Mbps / OUT ${m.netOutMbps} Mbps</div>
           </div>
@@ -677,7 +675,7 @@
 
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">${txt("Dieu khien Dich vu He thong", "System Service Controls")}</h3>
+          <h3 class="card-title">${txt("Điều khiển Dịch vụ Hệ thống", "System Service Controls")}</h3>
           <span class="badge badge-ok">systemd + cgroups v2</span>
         </div>
         <div class="table-wrap">
@@ -685,7 +683,7 @@
             <thead>
               <tr>
                 <th>Service</th>
-                <th>${txt("Mo ta", "Description")}</th>
+                <th>${txt("Mô tả", "Description")}</th>
                 <th>${t("common.status")}</th>
                 <th>RAM</th>
                 <th>${t("common.actions")}</th>
@@ -727,9 +725,9 @@
       <div class="section-header">
         <div>
           <h2 class="section-title">${txt("Websites & GitHub Auto-Deploy", "Websites & GitHub Auto-Deploy")}</h2>
-          <p class="section-sub">${txt("Co lap user Linux rieng biet, 1-Click Staging va Tamper-Proof Code Freeze.", "Isolated Linux user per site, 1-Click Staging Clone, and Tamper-Proof Code Freeze.")}</p>
+          <p class="section-sub">${txt("Cô lập user Linux riêng biệt, 1-Click Staging và Tamper-Proof Code Freeze.", "Isolated Linux user per site, 1-Click Staging Clone, and Tamper-Proof Code Freeze.")}</p>
         </div>
-        <button type="button" class="btn btn-sm btn-primary" id="btn-new-site">+ ${txt("Tao Website", "Create Website")}</button>
+        <button type="button" class="btn btn-sm btn-primary" id="btn-new-site">+ ${txt("Tạo Website", "Create Website")}</button>
       </div>
       <div class="table-wrap">
         <table>
@@ -739,7 +737,7 @@
               <th>Runtime</th>
               <th>Linux User</th>
               <th>SSL</th>
-              <th>${txt("Dong bang Code", "Code Freeze")}</th>
+              <th>${txt("Đóng băng Code", "Code Freeze")}</th>
               <th>${t("common.actions")}</th>
             </tr>
           </thead>
@@ -773,7 +771,7 @@
           </label>
         </td>
         <td>
-          <button type="button" class="btn btn-xs btn-primary" data-renew-ssl="${esc(w.id)}">${txt("Cap / Gia han SSL", "Issue / Renew")}</button>
+          <button type="button" class="btn btn-xs btn-primary" data-renew-ssl="${esc(w.id)}">${txt("Cấp / Gia hạn SSL", "Issue / Renew")}</button>
         </td>
       </tr>
     `).join("");
@@ -781,8 +779,8 @@
     return `
       <div class="section-header">
         <div>
-          <h2 class="section-title">${txt("Quan ly SSL & Ten mien", "SSL & Domain Security")}</h2>
-          <p class="section-sub">${txt("Let's Encrypt 1-Click, Force HTTPS, HSTS va Cloudflare Authenticated Origin Pulls (mTLS).", "Let's Encrypt 1-Click, Force HTTPS, HSTS, and Cloudflare Authenticated Origin Pulls (mTLS).")}</p>
+          <h2 class="section-title">${txt("Quản lý SSL & Tên miền", "SSL & Domain Security")}</h2>
+          <p class="section-sub">${txt("Let's Encrypt 1-Click, Force HTTPS, HSTS và Cloudflare Authenticated Origin Pulls (mTLS).", "Let's Encrypt 1-Click, Force HTTPS, HSTS, and Cloudflare Authenticated Origin Pulls (mTLS).")}</p>
         </div>
       </div>
       <div class="table-wrap">
@@ -790,7 +788,7 @@
           <thead>
             <tr>
               <th>Domain</th>
-              <th>${txt("Chung chi", "Certificate")}</th>
+              <th>${txt("Chứng chỉ", "Certificate")}</th>
               <th>Force HTTPS</th>
               <th>HSTS</th>
               <th>Cloudflare mTLS</th>
@@ -812,7 +810,7 @@
         <td class="mono">${esc(db.bind)}</td>
         <td class="mono">${esc(db.size)}</td>
         <td>
-          <button type="button" class="btn btn-xs btn-outline" data-export-db="${esc(db.id)}">${txt("Xuat Backup .sql", "1-Click Export")}</button>
+          <button type="button" class="btn btn-xs btn-outline" data-export-db="${esc(db.id)}">${txt("Xuất Backup .sql", "1-Click Export")}</button>
         </td>
       </tr>
     `).join("");
@@ -820,10 +818,10 @@
     return `
       <div class="section-header">
         <div>
-          <h2 class="section-title">${txt("Co so du lieu (127.0.0.1 Bind)", "Databases (Localhost-Bound)")}</h2>
-          <p class="section-sub">${txt("Mac dinh chi lang nghe 127.0.0.1 va tao mat khau CSPRNG 28 ky tu.", "Bound strictly to 127.0.0.1 with 28-char CSPRNG password generation.")}</p>
+          <h2 class="section-title">${txt("Cơ sở dữ liệu (127.0.0.1 Bind)", "Databases (Localhost-Bound)")}</h2>
+          <p class="section-sub">${txt("Mặc định chỉ lắng nghe 127.0.0.1 và tạo mật khẩu CSPRNG 28 ký tự.", "Bound strictly to 127.0.0.1 with 28-char CSPRNG password generation.")}</p>
         </div>
-        <button type="button" class="btn btn-sm btn-primary" id="btn-new-db">+ ${txt("Tao Database", "Create Database")}</button>
+        <button type="button" class="btn btn-sm btn-primary" id="btn-new-db">+ ${txt("Tạo Database", "Create Database")}</button>
       </div>
       <div class="table-wrap">
         <table>
@@ -861,7 +859,7 @@
         <td class="mono">${esc(item.size)}</td>
         <td>
           ${item.type === "file"
-            ? `<button type="button" class="btn btn-xs btn-outline" data-edit-file="${esc(item.name)}">${isFrozen ? txt("Xem (Chi doc)", "View (Read-Only)") : t("common.edit")}</button>`
+            ? `<button type="button" class="btn btn-xs btn-outline" data-edit-file="${esc(item.name)}">${isFrozen ? txt("Xem (Chỉ đọc)", "View (Read-Only)") : t("common.edit")}</button>`
             : ""}
         </td>
       </tr>
@@ -870,12 +868,12 @@
     return `
       <div class="section-header">
         <div>
-          <h2 class="section-title">${txt("Quan ly Tep tin", "File Manager")}</h2>
+          <h2 class="section-title">${txt("Quản lý Tệp tin", "File Manager")}</h2>
           <p class="section-sub">Path: <span class="mono">${esc(path)}</span></p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          ${path !== "/var/www/example.vn" ? `<button type="button" class="btn btn-sm btn-outline" id="btn-cd-up">${txt("Len 1 cap", "Up")}</button>` : ""}
-          <button type="button" class="btn btn-sm btn-outline" id="btn-fix-perms">${txt("Sua quyen 750/640", "Fix 750/640 Perms")}</button>
+          ${path !== "/var/www/example.vn" ? `<button type="button" class="btn btn-sm btn-outline" id="btn-cd-up">${txt("Lên 1 cấp", "Up")}</button>` : ""}
+          <button type="button" class="btn btn-sm btn-outline" id="btn-fix-perms">${txt("Sửa quyền 750/640", "Fix 750/640 Perms")}</button>
           <button type="button" class="btn btn-sm btn-outline" id="btn-new-folder">+ Folder</button>
           <button type="button" class="btn btn-sm btn-primary" id="btn-new-file">+ File</button>
         </div>
@@ -883,7 +881,7 @@
 
       ${isFrozen ? `
         <div class="card" style="margin-bottom:14px;border-color:rgba(245,158,11,0.45);background:var(--warn-soft)">
-          <strong>Tamper-Proof Code Freeze: ACTIVE</strong> - ${txt("Thu muc dang khoa chi doc (chattr +i). Tat dong bang o muc Websites neu muon ghi tep.", "Directory is locked read-only (chattr +i). Disable Code Freeze in Websites to allow writes.")}
+          <strong>Tamper-Proof Code Freeze: ACTIVE</strong> - ${txt("Thư mục đang khóa chỉ đọc (chattr +i). Tắt đóng băng ở mục Websites nếu muốn ghi tệp.", "Directory is locked read-only (chattr +i). Disable Code Freeze in Websites to allow writes.")}
         </div>
       ` : ""}
 
@@ -914,15 +912,15 @@
     return `
       <div class="section-header">
         <div>
-          <h2 class="section-title">${txt("Web Terminal + Dich lenh AI & La chan An toan", "Web Terminal + AI Translator & Safety Guard")}</h2>
-          <p class="section-sub">${txt("Ho tro lich su ArrowUp/ArrowDown, dich ngon ngu tu nhien VI/EN va chan lenh pha hoai.", "Supports ArrowUp/ArrowDown history, VI/EN natural language translation, and destructive command blocking.")}</p>
+          <h2 class="section-title">${txt("Web Terminal + Dịch lệnh AI & Bảo vệ An toàn", "Web Terminal + AI Translator & Safety Guard")}</h2>
+          <p class="section-sub">${txt("Hỗ trợ lịch sử ArrowUp/ArrowDown, dịch ngôn ngữ tự nhiên VI/EN và chặn lệnh phá hoại.", "Supports ArrowUp/ArrowDown history, VI/EN natural language translation, and destructive command blocking.")}</p>
         </div>
       </div>
 
       <div class="card" style="margin-bottom:12px">
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-          <input type="text" id="term-ai-query" class="form-control" style="flex:1;min-width:220px" placeholder="${txt("Nhap yeu cau (vd: kiem tra cong dang mo, test nginx config)...", "Describe task (e.g. check open ports, test nginx config)...")}" />
-          <button type="button" class="btn btn-sm btn-ai" id="btn-term-ai-translate">${txt("Dich sang lenh Linux", "Translate to Linux")}</button>
+          <input type="text" id="term-ai-query" class="form-control" style="flex:1;min-width:220px" placeholder="${txt("Nhập yêu cầu (vd: kiểm tra cổng đang mở, test nginx config)...", "Describe task (e.g. check open ports, test nginx config)...")}" />
+          <button type="button" class="btn btn-sm btn-ai" id="btn-term-ai-translate">${txt("Dịch sang lệnh Linux", "Translate to Linux")}</button>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
           <span style="font-size:11.5px;color:var(--text-muted)">Quick:</span>
@@ -976,7 +974,7 @@
           <div style="font-size:12px;color:var(--text-muted);margin-top:4px">${esc(a.cat)} - v${esc(a.ver)}</div>
         </div>
         <button type="button" class="btn btn-xs ${a.installed ? "btn-outline" : "btn-primary"}" data-install-app="${esc(a.id)}">
-          ${a.installed ? txt("Cap nhat / Cau hinh", "Reconfigure") : txt("Cai dat 1-Click", "1-Click Install")}
+          ${a.installed ? txt("Cập nhật / Cấu hình", "Reconfigure") : txt("Cài đặt 1-Click", "1-Click Install")}
         </button>
       </div>
     `).join("");
@@ -984,8 +982,8 @@
     return `
       <div class="section-header">
         <div>
-          <h2 class="section-title">${txt("Docker Containers & Kho Ung dung 1-Click", "Docker Containers & 1-Click App Store")}</h2>
-          <p class="section-sub">${txt("Gioi han CPU/RAM tung container va cai dat nhanh stack pho bien.", "Per-container CPU/RAM limits and 1-Click deployment stack.")}</p>
+          <h2 class="section-title">${txt("Docker Containers & Kho Ứng dụng 1-Click", "Docker Containers & 1-Click App Store")}</h2>
+          <p class="section-sub">${txt("Giới hạn CPU/RAM từng container và cài đặt nhanh stack phổ biến.", "Per-container CPU/RAM limits and 1-Click deployment stack.")}</p>
         </div>
       </div>
 
@@ -1006,7 +1004,7 @@
         </table>
       </div>
 
-      <h3 style="margin:0 0 12px;font-size:15px">${txt("Kho Ung dung 1-Click", "1-Click App Store")}</h3>
+      <h3 style="margin:0 0 12px;font-size:15px">${txt("Kho Ứng dụng 1-Click", "1-Click App Store")}</h3>
       <div class="grid-4">${storeCards}</div>
     `;
   }
@@ -1027,12 +1025,12 @@
       ? `
         <div class="deadman-box" style="margin-bottom:16px">
           <div>
-            <strong>${txt("DEAD-MAN'S SWITCH DANG DEM NGUOC!", "DEAD-MAN'S SWITCH COUNTDOWN ACTIVE!")}</strong>
-            <div style="font-size:12.5px;margin-top:2px">${txt("Luat tuong lua dang ap dung:", "Pending rule:")} <span class="mono">${esc(dm.pendingRule)}</span></div>
+            <strong>${txt("DEAD-MAN'S SWITCH ĐANG ĐẾM NGƯỢC!", "DEAD-MAN'S SWITCH COUNTDOWN ACTIVE!")}</strong>
+            <div style="font-size:12.5px;margin-top:2px">${txt("Luật tường lửa đang áp dụng:", "Pending rule:")} <span class="mono">${esc(dm.pendingRule)}</span></div>
           </div>
           <div style="display:flex;align-items:center;gap:12px">
             <span id="deadman-countdown" class="deadman-timer">${dm.secondsLeft}s</span>
-            <button type="button" class="btn btn-sm btn-ok" id="btn-deadman-confirm">${txt("Xac nhan Ket noi An toan", "Confirm Safe Connection")}</button>
+            <button type="button" class="btn btn-sm btn-ok" id="btn-deadman-confirm">${txt("Xác nhận Kết nối An toàn", "Confirm Safe Connection")}</button>
             <button type="button" class="btn btn-sm btn-danger" id="btn-deadman-rollback">${txt("Rollback Ngay", "Rollback Now")}</button>
           </div>
         </div>
@@ -1040,20 +1038,20 @@
       : `
         <div class="card" style="margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
           <div>
-            <strong>${txt("60-Second Dead-Man's Switch Auto-Rollback", "60-Second Dead-Man's Switch Auto-Rollback")}</strong>
-            <div style="font-size:12.5px;color:var(--text-muted)">${txt("Tu dong khoi phuc UFW sau 60s neu mat ket noi SSH/Panel.", "Automatically reverts UFW rules after 60s if management connection drops.")}</div>
+            <strong>${txt("Dead-Man's Switch Tự động Khôi phục (60s)", "60-Second Dead-Man's Switch Auto-Rollback")}</strong>
+            <div style="font-size:12.5px;color:var(--text-muted)">${txt("Tự động khôi phục UFW sau 60s nếu mất kết nối SSH/Panel.", "Automatically reverts UFW rules after 60s if management connection drops.")}</div>
           </div>
-          <button type="button" class="btn btn-sm btn-warn" id="btn-deadman-start">${txt("Ap dung Luat Tuong lua (60s)", "Apply Firewall Rule (60s)")}</button>
+          <button type="button" class="btn btn-sm btn-warn" id="btn-deadman-start">${txt("Áp dụng Luật Tường lửa (60s)", "Apply Firewall Rule (60s)")}</button>
         </div>
       `;
 
     return `
       <div class="section-header">
         <div>
-          <h2 class="section-title">${txt("Bao mat 8 Lop Zero-Trust & WAF", "8-Layer Zero-Trust Security & WAF")}</h2>
-          <p class="section-sub">${txt("Bao ve da tang tu Firewall, Cloudflare mTLS den Webshell SHA-256 FIM.", "Defense-in-depth from UFW and Cloudflare mTLS to SHA-256 Webshell FIM.")}</p>
+          <h2 class="section-title">${txt("Các lớp Bảo vệ Hệ thống", "System Security Controls")}</h2>
+          <p class="section-sub">${txt("Bảo vệ đa tầng từ Tường lửa UFW, Cloudflare mTLS đến Webshell SHA-256 FIM.", "Defense-in-depth from UFW and Cloudflare mTLS to SHA-256 Webshell FIM.")}</p>
         </div>
-        <button type="button" class="btn btn-sm btn-primary" id="btn-fim-scan">${txt("Quet Webshell SHA-256 FIM", "Run SHA-256 FIM Scan")}</button>
+        <button type="button" class="btn btn-sm btn-primary" id="btn-fim-scan">${txt("Quét Webshell SHA-256 FIM", "Run SHA-256 FIM Scan")}</button>
       </div>
 
       ${deadmanHtml}
@@ -1074,7 +1072,7 @@
       </div>
 
       <div class="card" style="margin-bottom:16px">
-        <strong>${txt("Ket qua quet FIM gan nhat:", "Latest FIM Scan:")}</strong>
+        <strong>${txt("Kết quả quét FIM gần nhất:", "Latest FIM Scan:")}</strong>
         <span class="mono" style="margin-left:8px;color:var(--ok)">${esc(state.security.lastFimScan)}</span>
       </div>
 
@@ -1097,12 +1095,12 @@
     return `
       <div class="section-header">
         <div>
-          <h2 class="section-title">${txt("Sao luu 3-2-1 (Ma hoa AES-256)", "Backup 3-2-1 (AES-256 Encrypted)")}</h2>
+          <h2 class="section-title">${txt("Sao lưu 3-2-1 (Mã hóa AES-256)", "Backup 3-2-1 (AES-256 Encrypted)")}</h2>
           <p class="section-sub">Target: <strong>${esc(state.backupTarget.provider)}</strong> (${esc(state.backupTarget.bucket)}) - Retention ${state.backupTarget.retentionDays}d</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn btn-sm btn-outline" id="btn-bk-config">${txt("Cau hinh Cloud Target", "Configure Cloud Target")}</button>
-          <button type="button" class="btn btn-sm btn-primary" id="btn-bk-create">+ ${txt("Tao Snapshot AES-256", "Create AES-256 Snapshot")}</button>
+          <button type="button" class="btn btn-sm btn-outline" id="btn-bk-config">${txt("Cấu hình Cloud Target", "Configure Cloud Target")}</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btn-bk-create">+ ${txt("Tạo Snapshot AES-256", "Create AES-256 Snapshot")}</button>
         </div>
       </div>
       <div class="table-wrap">
@@ -1143,10 +1141,10 @@
     return `
       <div class="section-header">
         <div>
-          <h2 class="section-title">${txt("Lich trinh Tu dong (Cron Jobs)", "Scheduled Cron Jobs")}</h2>
-          <p class="section-sub">${txt("Sao luu dem, gia han SSL, quet ma doc FIM va don nhat ky.", "Nightly backups, SSL renewal, FIM malware scans, and log rotation.")}</p>
+          <h2 class="section-title">${txt("Lịch trình Tự động (Cron Jobs)", "Scheduled Cron Jobs")}</h2>
+          <p class="section-sub">${txt("Sao lưu đêm, gia hạn SSL, quét mã độc FIM và dọn nhật ký.", "Nightly backups, SSL renewal, FIM malware scans, and log rotation.")}</p>
         </div>
-        <button type="button" class="btn btn-sm btn-primary" id="btn-new-cron">+ ${txt("Them Cron Job", "Add Cron Job")}</button>
+        <button type="button" class="btn btn-sm btn-primary" id="btn-new-cron">+ ${txt("Thêm Cron Job", "Add Cron Job")}</button>
       </div>
       <div class="table-wrap">
         <table>
@@ -1178,7 +1176,7 @@
         </div>
         <div style="font-size:12px;margin-bottom:10px">CPU: <strong class="mono">${n.cpu}%</strong> | RAM: <strong class="mono">${n.ram}%</strong></div>
         <button type="button" class="btn btn-xs ${n.id === state.activeNodeId ? "btn-ok" : "btn-outline"}" data-switch-node="${esc(n.id)}">
-          ${n.id === state.activeNodeId ? txt("Dang chon", "Active Node") : txt("Chuyen sang Node nay", "Switch to Node")}
+          ${n.id === state.activeNodeId ? txt("Đang chọn", "Active Node") : txt("Chuyển sang Node này", "Switch to Node")}
         </button>
       </div>
     `).join("");
@@ -1187,18 +1185,18 @@
     return `
       <div class="section-header">
         <div>
-          <h2 class="section-title">${txt("Multi-VPS Hub & Canh bao Tuc thi", "Multi-VPS Hub & Instant Alerts")}</h2>
-          <p class="section-sub">${txt("Quan ly tap trung nhieu VPS va gui canh bao qua Telegram, Zalo ZNS, Discord, Email.", "Centralized multi-VPS node switching and instant Telegram, Zalo ZNS, Discord, and Email alerts.")}</p>
+          <h2 class="section-title">${txt("Multi-VPS Hub & Cảnh báo Tức thì", "Multi-VPS Hub & Instant Alerts")}</h2>
+          <p class="section-sub">${txt("Quản lý tập trung nhiều VPS và gửi cảnh báo qua Telegram, Zalo ZNS, Discord, Email.", "Centralized multi-VPS node switching and instant Telegram, Zalo ZNS, Discord, and Email alerts.")}</p>
         </div>
-        <button type="button" class="btn btn-sm btn-primary" id="btn-hub-add-node">+ ${txt("Ket noi Remote VPS", "Connect Remote VPS")}</button>
+        <button type="button" class="btn btn-sm btn-primary" id="btn-hub-add-node">+ ${txt("Kết nối Remote VPS", "Connect Remote VPS")}</button>
       </div>
 
       <div class="grid-3">${nodeCards}</div>
 
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">${txt("Kenh Canh bao Tuc thi", "Instant Alert Channels")}</h3>
-          <button type="button" class="btn btn-sm btn-ok" id="btn-send-test-alert">${txt("Gui Canh bao Thu nghiem", "Send Test Alert")}</button>
+          <h3 class="card-title">${txt("Kênh Cảnh báo Tức thì", "Instant Alert Channels")}</h3>
+          <button type="button" class="btn btn-sm btn-ok" id="btn-send-test-alert">${txt("Gửi Cảnh báo Thử nghiệm", "Send Test Alert")}</button>
         </div>
         <div class="grid-4" style="margin-bottom:0">
           <div class="card" style="display:flex;justify-content:space-between;align-items:center">
@@ -1250,10 +1248,10 @@
     return `
       <div class="section-header">
         <div>
-          <h2 class="section-title">${txt("Nhat ky He thong & Chuoi Audit SHA-256", "System Logs & SHA-256 Hash-Chained Audit Trail")}</h2>
-          <p class="section-sub">${txt("Chong sua doi lich su thao tac bang chuoi bam SHA-256 lien ket.", "Tamper-evident operation log protected by cryptographic SHA-256 hash chaining.")}</p>
+          <h2 class="section-title">${txt("Nhật ký Hệ thống & Chuỗi Audit SHA-256", "System Logs & SHA-256 Hash-Chained Audit Trail")}</h2>
+          <p class="section-sub">${txt("Chống sửa đổi lịch sử thao tác bằng chuỗi băm SHA-256 liên kết.", "Tamper-evident operation log protected by cryptographic SHA-256 hash chaining.")}</p>
         </div>
-        <button type="button" class="btn btn-sm btn-primary" id="btn-verify-audit">${txt("Kiem tra Chuoi Bam SHA-256", "Verify SHA-256 Hash Chain")}</button>
+        <button type="button" class="btn btn-sm btn-primary" id="btn-verify-audit">${txt("Kiểm tra Chuỗi Băm SHA-256", "Verify SHA-256 Hash Chain")}</button>
       </div>
 
       ${verifyBanner}
@@ -1276,7 +1274,7 @@
 
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">${txt("Trinh xem Nhat ky", "Live Log Viewer")}</h3>
+          <h3 class="card-title">${txt("Trình xem Nhật ký", "Live Log Viewer")}</h3>
           <div style="display:flex;gap:6px">
             <button type="button" class="btn btn-xs ${state.logsTab === "nginx" ? "btn-primary" : "btn-outline"}" data-log-tab="nginx">Nginx/WAF</button>
             <button type="button" class="btn btn-xs ${state.logsTab === "ssh" ? "btn-primary" : "btn-outline"}" data-log-tab="ssh">SSH/Fail2Ban</button>
@@ -1301,11 +1299,11 @@
 
   function translateNaturalToLinux(query) {
     const q = query.toLowerCase();
-    if (q.includes("cong") || q.includes("port") || q.includes("listen")) return "ss -tulnp";
+    if (q.includes("cổng") || q.includes("cong") || q.includes("port") || q.includes("listen")) return "ss -tulnp";
     if (q.includes("nginx")) return "nginx -t";
-    if (q.includes("o cung") || q.includes("disk") || q.includes("dung luong")) return "df -h";
-    if (q.includes("ram") || q.includes("memory") || q.includes("bo nho")) return "free -m";
-    if (q.includes("tuong lua") || q.includes("firewall") || q.includes("ufw")) return "ufw status verbose";
+    if (q.includes("ổ cứng") || q.includes("o cung") || q.includes("disk") || q.includes("dung lượng") || q.includes("dung luong")) return "df -h";
+    if (q.includes("ram") || q.includes("memory") || q.includes("bộ nhớ") || q.includes("bo nho")) return "free -m";
+    if (q.includes("tường lửa") || q.includes("tuong lua") || q.includes("firewall") || q.includes("ufw")) return "ufw status verbose";
     if (q.includes("docker") || q.includes("container")) return "docker ps";
     if (q.includes("ssl") || q.includes("cert")) return "certbot certificates";
     return "vbc info";
@@ -1325,7 +1323,7 @@
       });
       await appendAuditEvent("vbcadmin", "TERMINAL_BLOCKED", cmd);
       renderMain();
-      showToast(txt("Da chan lenh nguy hiem!", "Destructive command blocked!"), "danger");
+      showToast(txt("Đã chặn lệnh nguy hiểm!", "Destructive command blocked!"), "danger");
       return;
     }
 
@@ -1351,7 +1349,7 @@
       "ufw status": "Status: active\n22/tcp (OpenSSH)           ALLOW IN    198.51.100.5\n80,443/tcp                 ALLOW IN    Cloudflare-Edge-Only",
       "ufw status verbose": "Status: active\nLogging: on (low)\nDefault: deny (incoming), allow (outgoing)",
       "docker ps": "CONTAINER ID   IMAGE                    STATUS         NAMES\na1b2c3d4e5f6   nginx:1.27-alpine        Up 42 days     vbc-nginx-waf\nb2c3d4e5f6a1   redis:7.4-alpine         Up 42 days     vbc-redis-cache",
-      "vbc info": "VBC Panel v2.6 | Shield: 98/100 (8 Layers Active) | Node: VPS-HN-01 (198.51.100.10)"
+      "vbc info": "VBC Panel v2.6 | Security: 98/100 (Zero-Trust Active) | Node: VPS-HN-01 (198.51.100.10)"
     };
     const out = demoOutputs[cmd] || `[demo-shell] Executed '${cmd}' (exit code 0)`;
     state.terminal.lines.push({ cls: "term-line-ok", text: out });
@@ -1385,7 +1383,7 @@
     state.deadman.active = false;
     await appendAuditEvent("vbcadmin", "UFW_RULE_CONFIRMED", state.deadman.pendingRule);
     renderMain();
-    showToast(txt("Da xac nhan ket noi an toan! Luat tuong lua duoc giu lai.", "Safe connection confirmed! Firewall rule committed."), "ok");
+    showToast(txt("Đã xác nhận kết nối an toàn! Luật tường lửa được giữ lại.", "Safe connection confirmed! Firewall rule committed."), "ok");
   }
 
   async function triggerDeadmanRollback(auto = false) {
@@ -1395,8 +1393,8 @@
     renderMain();
     showToast(
       auto
-        ? txt("Het 60s! Dead-Man's Switch da tu dong Rollback tuong lua.", "60s elapsed! Dead-Man's Switch auto-rolled back firewall.")
-        : txt("Da Rollback luat tuong lua ve trang thai an toan.", "Firewall rule rolled back safely."),
+        ? txt("Hết 60s! Dead-Man's Switch đã tự động Rollback tường lửa.", "60s elapsed! Dead-Man's Switch auto-rolled back firewall.")
+        : txt("Đã Rollback luật tường lửa về trạng thái an toàn.", "Firewall rule rolled back safely."),
       "warn"
     );
   }
@@ -1406,7 +1404,7 @@
   // =========================================================================
   function openLoginModal() {
     openModal({
-      title: txt("Dang nhap Zero-Trust + TOTP 2FA", "Zero-Trust Login + 6-Digit TOTP 2FA"),
+      title: txt("Đăng nhập Zero-Trust + TOTP 2FA", "Zero-Trust Login + 6-Digit TOTP 2FA"),
       bodyHtml: `
         <div class="form-group">
           <label class="form-label">Username</label>
@@ -1423,7 +1421,7 @@
       `,
       footerHtml: `
         <button type="button" class="btn btn-sm btn-ghost" id="btn-modal-cancel">${t("common.cancel")}</button>
-        <button type="button" class="btn btn-sm btn-primary" id="btn-do-login">${txt("Xac thuc", "Authenticate")}</button>
+        <button type="button" class="btn btn-sm btn-primary" id="btn-do-login">${txt("Xác thực", "Authenticate")}</button>
       `
     });
     document.getElementById("btn-modal-cancel").onclick = closeModal;
@@ -1432,7 +1430,7 @@
       const password = document.getElementById("login-pass").value;
       const totp = document.getElementById("login-totp").value.trim();
       if (!/^\d{6}$/.test(totp)) {
-        showToast(txt("Ma TOTP phai gom dung 6 chu so.", "TOTP code must be 6 digits."), "warn");
+        showToast(txt("Mã TOTP phải gồm đúng 6 chữ số.", "TOTP code must be 6 digits."), "warn");
         return;
       }
       if (state.mode === "live") {
@@ -1445,7 +1443,7 @@
           if (res.csrfToken) state.csrfToken = res.csrfToken;
           closeModal();
           syncChrome();
-          showToast(txt("Dang nhap thanh cong!", "Authenticated!"), "ok");
+          showToast(txt("Đăng nhập thành công!", "Authenticated!"), "ok");
         } catch (err) {
           showToast(err.message, "danger");
         }
@@ -1454,25 +1452,25 @@
         await appendAuditEvent(username || "vbcadmin", "AUTH_2FA_LOGIN", "Demo TOTP verified");
         closeModal();
         syncChrome();
-        showToast(txt("Da xac thuc 2FA (Demo Mode).", "2FA Verified (Demo Mode)."), "ok");
+        showToast(txt("Đã xác thực 2FA (Demo Mode).", "2FA Verified (Demo Mode)."), "ok");
       }
     };
   }
 
   function openConnectNodeModal() {
     openModal({
-      title: txt("Ket noi Remote VPS Node", "Connect Remote VPS Node"),
+      title: txt("Kết nối Remote VPS Node", "Connect Remote VPS Node"),
       bodyHtml: `
         <div class="form-group">
-          <label class="form-label">${txt("Ten Node", "Node Label")}</label>
+          <label class="form-label">${txt("Tên Node", "Node Label")}</label>
           <input type="text" id="node-name" class="form-control" placeholder="VPS-US-03" />
         </div>
         <div class="form-group">
-          <label class="form-label">${txt("Dia chi IP (RFC 5737 hoac IP that)", "IP Address")}</label>
+          <label class="form-label">${txt("Địa chỉ IP (RFC 5737 hoặc IP thật)", "IP Address")}</label>
           <input type="text" id="node-ip" class="form-control mono" placeholder="192.0.2.88" />
         </div>
         <div class="form-group">
-          <label class="form-label">${txt("Khu vuc", "Region")}</label>
+          <label class="form-label">${txt("Khu vực", "Region")}</label>
           <input type="text" id="node-region" class="form-control" placeholder="Tokyo / Singapore" />
         </div>
         <div class="form-group">
@@ -1482,7 +1480,7 @@
       `,
       footerHtml: `
         <button type="button" class="btn btn-sm btn-ghost" id="btn-modal-cancel">${t("common.cancel")}</button>
-        <button type="button" class="btn btn-sm btn-primary" id="btn-save-node">${txt("Ket noi Node", "Connect Node")}</button>
+        <button type="button" class="btn btn-sm btn-primary" id="btn-save-node">${txt("Kết nối Node", "Connect Node")}</button>
       `
     });
     document.getElementById("btn-modal-cancel").onclick = closeModal;
@@ -1497,13 +1495,13 @@
       await appendAuditEvent("vbcadmin", "NODE_CONNECTED", `${name} (${ip})`);
       closeModal();
       renderAll();
-      showToast(`${txt("Da ket noi", "Connected")}: ${name}`, "ok");
+      showToast(`${txt("Đã kết nối", "Connected")}: ${name}`, "ok");
     };
   }
 
   function openCreateSiteModal() {
     openModal({
-      title: txt("Tao Website Moi (Co lap User Linux)", "Create Website (Isolated Linux User)"),
+      title: txt("Tạo Website Mới (Cô lập User Linux)", "Create Website (Isolated Linux User)"),
       bodyHtml: `
         <div class="form-group">
           <label class="form-label">Domain</label>
@@ -1533,7 +1531,7 @@
       const domain = document.getElementById("site-domain").value.trim();
       const runtime = document.getElementById("site-runtime").value;
       const user = document.getElementById("site-user").value.trim() || "vbc_site";
-      if (!domain) return showToast(txt("Vui long nhap ten mien.", "Please enter a domain."), "warn");
+      if (!domain) return showToast(txt("Vui lòng nhập tên miền.", "Please enter a domain."), "warn");
       state.websites.push({
         id: `site-${Date.now()}`,
         domain,
@@ -1553,7 +1551,7 @@
       await appendAuditEvent("vbcadmin", "SITE_CREATE", `${domain} (${runtime}, ${user})`);
       closeModal();
       renderAll();
-      showToast(`${txt("Da tao site", "Created site")}: ${domain}`, "ok");
+      showToast(`${txt("Đã tạo site", "Created site")}: ${domain}`, "ok");
     };
   }
 
@@ -1582,7 +1580,7 @@
       `,
       footerHtml: `
         <button type="button" class="btn btn-sm btn-ghost" id="btn-modal-cancel">${t("common.cancel")}</button>
-        <button type="button" class="btn btn-sm btn-ok" id="btn-trigger-deploy">${txt("Luu & Deploy Ngay", "Save & Deploy Now")}</button>
+        <button type="button" class="btn btn-sm btn-ok" id="btn-trigger-deploy">${txt("Lưu & Deploy Ngay", "Save & Deploy Now")}</button>
       `
     });
     document.getElementById("btn-modal-cancel").onclick = closeModal;
@@ -1592,14 +1590,14 @@
       site.env = document.getElementById("dep-env").value;
       await appendAuditEvent("vbcadmin", "GIT_DEPLOY", `${site.domain} (${site.branch})`);
       closeModal();
-      showToast(`${txt("Da cap nhat .env va kich hoat deploy", "Updated .env and triggered deploy")}: ${site.domain}`, "ok");
+      showToast(`${txt("Đã cập nhật .env và kích hoạt deploy", "Updated .env and triggered deploy")}: ${site.domain}`, "ok");
     };
   }
 
   function openCreateDbModal() {
     const initialPass = generateCsprngPassword(28);
     openModal({
-      title: txt("Tao Co so du lieu (127.0.0.1)", "Create Localhost-Bound Database"),
+      title: txt("Tạo Cơ sở dữ liệu (127.0.0.1)", "Create Localhost-Bound Database"),
       bodyHtml: `
         <div class="form-group">
           <label class="form-label">Engine</label>
@@ -1637,13 +1635,13 @@
       const engine = document.getElementById("db-engine").value;
       const name = document.getElementById("db-name").value.trim();
       const user = document.getElementById("db-user").value.trim() || "vbc_dbuser";
-      if (!name) return showToast(txt("Nhap ten Database.", "Enter database name."), "warn");
+      if (!name) return showToast(txt("Nhập tên Database.", "Enter database name."), "warn");
       const bind = engine.includes("PostgreSQL") ? "127.0.0.1:5432" : "127.0.0.1:3306";
       state.databases.push({ id: `db-${Date.now()}`, name, engine, user, bind, size: "12 MB" });
       await appendAuditEvent("vbcadmin", "DB_CREATE", `${name} (${bind})`);
       closeModal();
       renderMain();
-      showToast(`${txt("Da tao DB", "Created DB")}: ${name}`, "ok");
+      showToast(`${txt("Đã tạo DB", "Created DB")}: ${name}`, "ok");
     };
   }
 
@@ -1697,7 +1695,7 @@
         }
         await appendAuditEvent("vbcadmin", "STAGING_CLONE", stagingDomain);
         renderAll();
-        showToast(`${txt("Da tao ban sao Staging", "Cloned to Staging")}: ${stagingDomain}`, "ok");
+        showToast(`${txt("Đã tạo bản sao Staging", "Cloned to Staging")}: ${stagingDomain}`, "ok");
       };
     });
 
@@ -1744,7 +1742,7 @@
         a.download = `${db.name}.sql`;
         a.click();
         URL.revokeObjectURL(url);
-        showToast(`${txt("Da xuat", "Exported")} ${db.name}.sql`, "ok");
+        showToast(`${txt("Đã xuất", "Exported")} ${db.name}.sql`, "ok");
       };
     });
 
@@ -1774,13 +1772,13 @@
         });
         await appendAuditEvent("vbcadmin", "PERMS_FIX_750_640", state.fileSystem.currentPath);
         renderMain();
-        showToast(txt("Da chuan hoa quyen 750/640!", "Normalized permissions to 750/640!"), "ok");
+        showToast(txt("Đã chuẩn hóa quyền 750/640!", "Normalized permissions to 750/640!"), "ok");
       };
     }
     const btnNewFile = document.getElementById("btn-new-file");
     if (btnNewFile) {
       btnNewFile.onclick = () => {
-        const name = prompt(txt("Ten tep moi:", "New file name:"), "health.txt");
+        const name = prompt(txt("Tên tệp mới:", "New file name:"), "health.txt");
         if (!name) return;
         const list = state.fileSystem.entries[state.fileSystem.currentPath];
         list.push({ name: name.trim(), type: "file", perms: "0640", owner: "vbc_example", size: "0 B", content: "" });
@@ -1790,7 +1788,7 @@
     const btnNewFolder = document.getElementById("btn-new-folder");
     if (btnNewFolder) {
       btnNewFolder.onclick = () => {
-        const name = prompt(txt("Ten thu muc moi:", "New folder name:"), "uploads");
+        const name = prompt(txt("Tên thư mục mới:", "New folder name:"), "uploads");
         if (!name) return;
         const full = `${state.fileSystem.currentPath}/${name.trim()}`;
         state.fileSystem.entries[state.fileSystem.currentPath].push({ name: name.trim(), type: "dir", perms: "0750", owner: "vbc_example", size: "4.0 KB" });
@@ -1818,7 +1816,7 @@
           saveBtn.onclick = () => {
             file.content = document.getElementById("code-editor-area").value;
             closeModal();
-            showToast(`${txt("Da luu", "Saved")} ${file.name}`, "ok");
+            showToast(`${txt("Đã lưu", "Saved")} ${file.name}`, "ok");
           };
         }
       };
@@ -1906,7 +1904,7 @@
         app.installed = true;
         await appendAuditEvent("vbcadmin", "APP_STORE_DEPLOY", `${app.name} v${app.ver}`);
         renderMain();
-        showToast(`${app.name} ${txt("da san sang!", "is ready!")}`, "ok");
+        showToast(`${app.name} ${txt("đã sẵn sàng!", "is ready!")}`, "ok");
       };
     });
 
@@ -1925,7 +1923,7 @@
         state.security.lastFimScan = `${ts} - 0 webshells in 14,820 files`;
         await appendAuditEvent("vbcadmin", "FIM_SCAN", "0 threats detected");
         renderMain();
-        showToast(txt("Quet FIM hoan tat: 0 ma doc!", "FIM Scan complete: 0 threats!"), "ok");
+        showToast(txt("Quét FIM hoàn tất: 0 mã độc!", "FIM Scan complete: 0 threats!"), "ok");
       };
     }
 
@@ -1951,14 +1949,14 @@
         });
         await appendAuditEvent("vbcadmin", "BACKUP_CREATE", state.backupTarget.provider);
         renderMain();
-        showToast(txt("Da tao ban sao luu AES-256!", "AES-256 snapshot created!"), "ok");
+        showToast(txt("Đã tạo bản sao lưu AES-256!", "AES-256 snapshot created!"), "ok");
       };
     }
     const btnBkConfig = document.getElementById("btn-bk-config");
     if (btnBkConfig) {
       btnBkConfig.onclick = () => {
         openModal({
-          title: txt("Cau hinh Cloud Target 3-2-1", "Configure 3-2-1 Cloud Target"),
+          title: txt("Cấu hình Cloud Target 3-2-1", "Configure 3-2-1 Cloud Target"),
           bodyHtml: `
             <div class="form-group">
               <label class="form-label">Provider</label>
@@ -1985,7 +1983,7 @@
           state.backupTarget.bucket = document.getElementById("bk-bucket").value.trim() || "vbc-vault-321";
           closeModal();
           renderMain();
-          showToast(txt("Da luu cau hinh Cloud Backup!", "Saved Cloud Backup target!"), "ok");
+          showToast(txt("Đã lưu cấu hình Cloud Backup!", "Saved Cloud Backup target!"), "ok");
         };
       };
     }
@@ -1994,7 +1992,7 @@
         const bk = state.backups.find((b) => b.id === btn.dataset.restoreBk);
         if (!bk) return;
         await appendAuditEvent("vbcadmin", "BACKUP_RESTORE", bk.label);
-        showToast(`${txt("Da khoi phuc", "Restored")}: ${bk.label}`, "ok");
+        showToast(`${txt("Đã khôi phục", "Restored")}: ${bk.label}`, "ok");
       };
     });
 
@@ -2012,13 +2010,13 @@
         job.lastRun = `OK (${new Date().toISOString().slice(11, 16)} UTC)`;
         await appendAuditEvent("vbcadmin", "CRON_MANUAL_RUN", job.name);
         renderMain();
-        showToast(`${txt("Da chay", "Executed")}: ${job.name}`, "ok");
+        showToast(`${txt("Đã chạy", "Executed")}: ${job.name}`, "ok");
       };
     });
     const btnNewCron = document.getElementById("btn-new-cron");
     if (btnNewCron) {
       btnNewCron.onclick = () => {
-        const name = prompt(txt("Ten Cron Job:", "Cron Job Name:"), "Cache Warmup");
+        const name = prompt(txt("Tên Cron Job:", "Cron Job Name:"), "Cache Warmup");
         if (!name) return;
         state.cronJobs.push({
           id: `cr-${Date.now()}`,
@@ -2039,7 +2037,7 @@
       btn.onclick = () => {
         state.activeNodeId = btn.dataset.switchNode;
         renderAll();
-        showToast(txt("Da chuyen Node VPS!", "Switched active VPS node!"), "ok");
+        showToast(txt("Đã chuyển Node VPS!", "Switched active VPS node!"), "ok");
       };
     });
     document.querySelectorAll("[data-alert-ch]").forEach((chk) => {
@@ -2051,7 +2049,7 @@
     if (btnTestAlert) {
       btnTestAlert.onclick = async () => {
         await appendAuditEvent("vbcadmin", "ALERT_TEST_SENT", "Telegram / Zalo ZNS");
-        showToast(txt("Da gui canh bao thu nghiem toi cac kenh dang bat!", "Test alert dispatched to enabled channels!"), "ok");
+        showToast(txt("Đã gửi cảnh báo thử nghiệm tới các kênh đang bật!", "Test alert dispatched to enabled channels!"), "ok");
       };
     }
 
@@ -2072,9 +2070,9 @@
   function renderAiQuickPrompts() {
     const prompts = state.lang === "vi"
       ? [
-          { label: "Tao Nginx WAF Config", q: "Tao cau hinh Nginx Reverse Proxy + L7 WAF cho Node.js port 3001" },
-          { label: "Xu ly CPU/RAM cao", q: "Huong dan kiem tra va xu ly khi CPU hoac RAM VPS tang cao" },
-          { label: "Bat Cloudflare mTLS", q: "Cach khoa IP goc VPS chi cho phep Cloudflare qua mTLS" }
+          { label: "Tạo Nginx WAF Config", q: "Tạo cấu hình Nginx Reverse Proxy + L7 WAF cho Node.js port 3001" },
+          { label: "Xử lý CPU/RAM cao", q: "Hướng dẫn kiểm tra và xử lý khi CPU hoặc RAM VPS tăng cao" },
+          { label: "Bật Cloudflare mTLS", q: "Cách khóa IP gốc VPS chỉ cho phép Cloudflare qua mTLS" }
         ]
       : [
           { label: "Nginx + WAF Config", q: "Generate Nginx Reverse Proxy + L7 WAF config for Node.js port 3001" },
@@ -2097,8 +2095,8 @@
       state.aiMessages.push({
         role: "bot",
         text: txt(
-          "Xin chao! Toi la VBC AI SysAdmin Copilot. Ban co the hoi ve Nginx, WAF 8 lop, SSL mTLS, Docker hoac nhap API Key Gemini/OpenAI o tren.",
-          "Hello! I am VBC AI SysAdmin Copilot. Ask me about Nginx, 8-Layer WAF, SSL mTLS, Docker, or connect your Gemini/OpenAI API key above."
+          "Xin chào! Tôi là VBC AI SysAdmin Copilot. Bạn có thể hỏi về Nginx, WAF, SSL mTLS, Docker hoặc nhập API Key Gemini/OpenAI ở trên.",
+          "Hello! I am VBC AI SysAdmin Copilot. Ask me about Nginx, WAF, SSL mTLS, Docker, or connect your Gemini/OpenAI API key above."
         )
       });
     }
@@ -2112,7 +2110,7 @@
     const p = prompt.toLowerCase();
     if (p.includes("nginx") || p.includes("proxy") || p.includes("waf")) {
       return [
-        txt("Cau hinh Nginx Reverse Proxy + L7 Rate-Limit de xuat:", "Recommended Nginx Reverse Proxy + L7 Rate-Limit config:"),
+        txt("Cấu hình Nginx Reverse Proxy + L7 Rate-Limit đề xuất:", "Recommended Nginx Reverse Proxy + L7 Rate-Limit config:"),
         "limit_req_zone $binary_remote_addr zone=vbc_cc:10m rate=20r/s;",
         "server {",
         "  listen 443 ssl http2;",
@@ -2120,28 +2118,28 @@
         "  limit_req zone=vbc_cc burst=40 nodelay;",
         "  location / { proxy_pass http://127.0.0.1:3001; }",
         "}",
-        txt("Chay `nginx -t && systemctl reload nginx` de ap dung.", "Run `nginx -t && systemctl reload nginx` to apply.")
+        txt("Chạy `nginx -t && systemctl reload nginx` để áp dụng.", "Run `nginx -t && systemctl reload nginx` to apply.")
       ].join("\n");
     }
     if (p.includes("cpu") || p.includes("ram") || p.includes("memory")) {
       return [
-        txt("Quy trinh kiem tra nhanh CPU/RAM cao:", "Quick high CPU/RAM triage commands:"),
+        txt("Quy trình kiểm tra nhanh CPU/RAM cao:", "Quick high CPU/RAM triage commands:"),
         "1. ps aux --sort=-%cpu | head -n 10",
         "2. free -m && vmstat 1 5",
-        "3. ss -s (kiem tra ket noi mang / SYN flood)",
+        "3. ss -s (kiểm tra kết nối mạng / SYN flood)",
         "4. docker stats --no-stream"
       ].join("\n");
     }
     if (p.includes("cloudflare") || p.includes("mtls") || p.includes("origin")) {
       return [
-        txt("Khoa IP goc Cloudflare (Lop 2):", "Cloudflare Origin IP Lock (Layer 2):"),
-        "1. Bat Authenticated Origin Pulls tren Cloudflare Dashboard.",
-        "2. Them `ssl_verify_client on;` trong Nginx voi origin-pull-ca.pem.",
-        "3. Chi cho phep dai IP Cloudflare truy cap cong 80/443 trong UFW."
+        txt("Khóa IP gốc Cloudflare (Lớp 2):", "Cloudflare Origin IP Lock (Layer 2):"),
+        "1. Bật Authenticated Origin Pulls trên Cloudflare Dashboard.",
+        "2. Thêm `ssl_verify_client on;` trong Nginx với origin-pull-ca.pem.",
+        "3. Chỉ cho phép dải IP Cloudflare truy cập cổng 80/443 trong UFW."
       ].join("\n");
     }
     return txt(
-      `[0-API Copilot] Goi y cho "${prompt}":\n- Kiem tra trang thai: vbc info\n- Kiem tra cong: ss -tulnp\n- Kiem tra nhat ky: journalctl -u nginx -n 50`,
+      `[0-API Copilot] Gợi ý cho "${prompt}":\n- Kiểm tra trạng thái: vbc info\n- Kiểm tra cổng: ss -tulnp\n- Kiểm tra nhật ký: journalctl -u nginx -n 50`,
       `[0-API Copilot] Suggested steps for "${prompt}":\n- Check panel status: vbc info\n- Inspect sockets: ss -tulnp\n- Tail logs: journalctl -u nginx -n 50`
     );
   }
@@ -2157,7 +2155,7 @@
 
     if (provider === "builtin" || !apiKey) {
       const reply = provider !== "builtin" && !apiKey
-        ? txt("Chua nhap API Key. Dang dung 0-API Built-in Engine:\n\n", "No API Key provided. Using 0-API Built-in Engine:\n\n") + builtinAiAnswer(q)
+        ? txt("Chưa nhập API Key. Đang dùng 0-API Built-in Engine:\n\n", "No API Key provided. Using 0-API Built-in Engine:\n\n") + builtinAiAnswer(q)
         : builtinAiAnswer(q);
       state.aiMessages.push({ role: "bot", text: reply });
       renderAiMessages();
