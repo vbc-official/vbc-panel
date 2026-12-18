@@ -23,6 +23,7 @@
       "common.status": "Trạng thái",
       "common.actions": "Thao tác",
       "nav.connectNode": "+ Kết nối VPS từ xa",
+      "nav.collapse": "Thu gọn",
       "topbar.addNode": "+ Máy chủ",
       "topbar.aiCopilot": "Trợ lý AI",
       "topbar.login2fa": "Đăng nhập 2FA",
@@ -31,17 +32,25 @@
       "ai.clear": "Xóa lịch sử",
       "ai.send": "Gửi",
       "mod.dashboard": "Tổng quan",
-      "mod.websites": "Quản lý Website & Git",
-      "mod.ssl": "SSL & Tên miền",
+      "mod.websites": "Website",
+      "mod.wp": "WP Toolkit",
+      "mod.ftp": "FTP",
       "mod.databases": "Cơ sở dữ liệu",
-      "mod.files": "Quản lý Tệp tin",
-      "mod.terminal": "Dòng lệnh Terminal + AI",
-      "mod.docker": "Docker & Kho ứng dụng",
-      "mod.security": "Bảo mật & Tường lửa WAF",
-      "mod.backups": "Sao lưu 3-2-1 (AES-256)",
-      "mod.cron": "Tác vụ định kỳ (Cron)",
-      "mod.nodes": "Đa máy chủ & Cảnh báo",
-      "mod.audit": "Nhật ký & Kiểm toán"
+      "mod.docker": "Docker",
+      "mod.monitor": "Giám sát",
+      "mod.security": "Bảo mật",
+      "mod.waf": "WAF",
+      "mod.mail": "Mail Server",
+      "mod.files": "Tệp tin",
+      "mod.audit": "Nhật ký",
+      "mod.nodes": "Đa máy chủ",
+      "mod.domains": "Tên miền",
+      "mod.ssl": "SSL",
+      "mod.terminal": "Terminal",
+      "mod.cron": "Tác vụ Cron",
+      "mod.backups": "Sao lưu",
+      "mod.appstore": "Kho ứng dụng",
+      "mod.settings": "Cài đặt"
     },
     en: {
       "demo.bannerLabel": "Interactive Live Demo Mode",
@@ -60,6 +69,7 @@
       "common.status": "Status",
       "common.actions": "Actions",
       "nav.connectNode": "+ Connect Remote VPS",
+      "nav.collapse": "Collapse",
       "topbar.addNode": "+ Node",
       "topbar.aiCopilot": "AI Copilot",
       "topbar.login2fa": "2FA Login",
@@ -67,18 +77,26 @@
       "ai.provider": "AI Engine",
       "ai.clear": "Clear",
       "ai.send": "Send",
-      "mod.dashboard": "Dashboard",
-      "mod.websites": "Websites & Git Deploy",
-      "mod.ssl": "SSL & Domains",
+      "mod.dashboard": "Home",
+      "mod.websites": "Website",
+      "mod.wp": "WP Toolkit",
+      "mod.ftp": "FTP",
       "mod.databases": "Databases",
-      "mod.files": "File Manager",
-      "mod.terminal": "Web Terminal + AI",
-      "mod.docker": "Docker & App Store",
-      "mod.security": "Security & WAF",
-      "mod.backups": "Backup 3-2-1 (AES-256)",
-      "mod.cron": "Cron Jobs",
-      "mod.nodes": "Multi-VPS Hub & Alerts",
-      "mod.audit": "Logs & Hash Audit"
+      "mod.docker": "Docker",
+      "mod.monitor": "Monitor",
+      "mod.security": "Security",
+      "mod.waf": "WAF",
+      "mod.mail": "Mail Server",
+      "mod.files": "Files",
+      "mod.audit": "Logs",
+      "mod.nodes": "Nodes",
+      "mod.domains": "Domains",
+      "mod.ssl": "SSL",
+      "mod.terminal": "Terminal",
+      "mod.cron": "Cron",
+      "mod.backups": "Backups",
+      "mod.appstore": "App Store",
+      "mod.settings": "Settings"
     }
   };
 
@@ -100,6 +118,8 @@
     theme: "light",
     activeModule: "dashboard",
     sidebarFilter: "",
+    sidebarRail: (typeof localStorage !== "undefined" && localStorage.getItem("vbc_sidebar_rail") === "1") || false,
+    memoText: (typeof localStorage !== "undefined" && localStorage.getItem("vbc_panel_memo")) || "Ghi chú nhanh: Kiểm tra gia hạn SSL api.example.vn trước ngày 05/01.",
     authenticated: false,
     csrfToken: "",
     activeNodeId: "node-1",
@@ -222,17 +242,27 @@
       { id: "c-3", name: "vbc-uptime-kuma", image: "louislam/uptime-kuma:1", status: "running", cpu: "1.3%", ram: "145M / 512M", ports: "127.0.0.1:3005" },
       { id: "c-4", name: "vbc-n8n-worker", image: "n8nio/n8n:latest", status: "stopped", cpu: "0.0%", ram: "0M / 1024M", ports: "127.0.0.1:5678" }
     ],
+    appStoreCategory: "all",
+    appStoreSearch: "",
     appStore: [
-      { id: "app-nginx", name: "Nginx", cat: "Web Server", ver: "1.27", installed: true },
-      { id: "app-node", name: "Node.js 26", cat: "Runtime", ver: "26.0.0", installed: true },
-      { id: "app-php", name: "PHP 8.3", cat: "Runtime", ver: "8.3.14", installed: true },
-      { id: "app-mariadb", name: "MariaDB 11", cat: "Database", ver: "11.4", installed: true },
-      { id: "app-redis", name: "Redis 7", cat: "Cache", ver: "7.4", installed: true },
-      { id: "app-docker", name: "Docker", cat: "Container", ver: "27.3", installed: true },
-      { id: "app-n8n", name: "n8n", cat: "Automation", ver: "1.70", installed: true },
-      { id: "app-wp", name: "WordPress", cat: "CMS", ver: "6.7", installed: false },
-      { id: "app-kuma", name: "Uptime Kuma", cat: "Monitoring", ver: "1.23", installed: true },
-      { id: "app-f2b", name: "Fail2Ban", cat: "Security", ver: "1.1", installed: true }
+      { id: "app-nginx", name: "Nginx", cat: "web", catLabelVi: "Máy chủ Web", catLabelEn: "Web Server", ver: "1.27.3", installed: true, descVi: "Reverse proxy & L7 WAF tốc độ cao", descEn: "High-performance reverse proxy & L7 WAF" },
+      { id: "app-ols", name: "OpenLiteSpeed", cat: "web", catLabelVi: "Máy chủ Web", catLabelEn: "Web Server", ver: "1.8.2", installed: false, descVi: "Web server HTTP/3 QUIC tối ưu WordPress", descEn: "HTTP/3 QUIC web server for WordPress" },
+      { id: "app-node", name: "Node.js 26", cat: "lang", catLabelVi: "Ngôn ngữ", catLabelEn: "Runtime", ver: "26.0.0", installed: true, descVi: "JavaScript runtime LTS cho API & SSR", descEn: "LTS JavaScript runtime for API & SSR" },
+      { id: "app-php83", name: "PHP 8.3", cat: "lang", catLabelVi: "Ngôn ngữ", catLabelEn: "Runtime", ver: "8.3.14", installed: true, descVi: "PHP-FPM 8.3 + OPcache JIT", descEn: "PHP-FPM 8.3 + OPcache JIT" },
+      { id: "app-php82", name: "PHP 8.2", cat: "lang", catLabelVi: "Ngôn ngữ", catLabelEn: "Runtime", ver: "8.2.26", installed: false, descVi: "PHP-FPM 8.2 tương thích Laravel/WP", descEn: "PHP-FPM 8.2 for Laravel/WP" },
+      { id: "app-php74", name: "PHP 7.4", cat: "lang", catLabelVi: "Ngôn ngữ", catLabelEn: "Runtime", ver: "7.4.33", installed: false, descVi: "PHP 7.4 cho ứng dụng legacy", descEn: "Legacy PHP 7.4 runtime" },
+      { id: "app-mariadb", name: "MariaDB 11.4", cat: "db", catLabelVi: "Cơ sở dữ liệu", catLabelEn: "Database", ver: "11.4.4", installed: true, descVi: "CSDL quan hệ hiệu năng cao (127.0.0.1)", descEn: "High-speed relational DB (127.0.0.1)" },
+      { id: "app-pg16", name: "PostgreSQL 16", cat: "db", catLabelVi: "Cơ sở dữ liệu", catLabelEn: "Database", ver: "16.6", installed: true, descVi: "CSDL chuẩn doanh nghiệp & JSONB", descEn: "Enterprise SQL & JSONB database" },
+      { id: "app-redis", name: "Redis 7.4", cat: "db", catLabelVi: "Cơ sở dữ liệu", catLabelEn: "Database", ver: "7.4.1", installed: true, descVi: "In-memory cache & session store", descEn: "In-memory cache & session store" },
+      { id: "app-memcached", name: "Memcached", cat: "db", catLabelVi: "Cơ sở dữ liệu", catLabelEn: "Database", ver: "1.6.32", installed: false, descVi: "Bộ nhớ đệm đối tượng phân tán", descEn: "Distributed object memory cache" },
+      { id: "app-docker", name: "Docker 27", cat: "tools", catLabelVi: "Công cụ", catLabelEn: "Tools", ver: "27.3.1", installed: true, descVi: "Container engine & Compose v2", descEn: "Container engine & Compose v2" },
+      { id: "app-pureftpd", name: "Pure-FTPd", cat: "tools", catLabelVi: "Công cụ", catLabelEn: "Tools", ver: "1.0.51", installed: true, descVi: "Máy chủ FTP nhẹ hỗ trợ chroot & TLS", descEn: "Lightweight FTP server with chroot & TLS" },
+      { id: "app-postfix", name: "Postfix Mail", cat: "secmail", catLabelVi: "Bảo mật & Mail", catLabelEn: "Security & Mail", ver: "3.9.0", installed: true, descVi: "MTA gửi nhận mail chuẩn SPF/DKIM", descEn: "MTA mail server with SPF/DKIM" },
+      { id: "app-pm2", name: "PM2", cat: "tools", catLabelVi: "Công cụ", catLabelEn: "Tools", ver: "5.4.3", installed: true, descVi: "Trình quản lý tiến trình Node.js", descEn: "Node.js production process manager" },
+      { id: "app-f2b", name: "Fail2Ban", cat: "secmail", catLabelVi: "Bảo mật & Mail", catLabelEn: "Security & Mail", ver: "1.1.0", installed: true, descVi: "Tự động chặn IP brute-force SSH/HTTP", descEn: "Auto-ban brute-force SSH/HTTP IPs" },
+      { id: "app-n8n", name: "n8n", cat: "tools", catLabelVi: "Công cụ", catLabelEn: "Tools", ver: "1.70.1", installed: true, descVi: "Tự động hóa workflow no-code", descEn: "Self-hosted workflow automation" },
+      { id: "app-wp", name: "WordPress", cat: "tools", catLabelVi: "Công cụ", catLabelEn: "Tools", ver: "6.7.1", installed: false, descVi: "CMS phổ biến tích hợp WP Toolkit", descEn: "Popular CMS integrated with WP Toolkit" },
+      { id: "app-kuma", name: "Uptime Kuma", cat: "secmail", catLabelVi: "Bảo mật & Mail", catLabelEn: "Security & Mail", ver: "1.23.15", installed: true, descVi: "Giám sát uptime & cảnh báo tức thì", descEn: "Self-hosted uptime monitoring & alerts" }
     ],
     security: {
       layers: [
@@ -293,7 +323,111 @@
       ]
     },
     auditChain: [],
-    auditVerification: null
+    auditVerification: null,
+    wpSites: [
+      {
+        id: "wp-1",
+        domain: "app.example.vn",
+        version: "6.7.1",
+        php: "PHP 8.3",
+        adminUser: "wp_admin",
+        xmlrpcBlocked: true,
+        loginProtected: true,
+        editLocked: true,
+        redisCache: true,
+        autoUpdate: true,
+        plugins: [
+          { name: "Redis Object Cache", ver: "2.5.4", active: true, updateAvail: false },
+          { name: "Wordfence Lite", ver: "8.0.1", active: true, updateAvail: false },
+          { name: "Yoast SEO", ver: "23.9", active: true, updateAvail: true }
+        ]
+      }
+    ],
+    ftp: {
+      port: 21,
+      accounts: [
+        { id: "ftp-1", user: "ftp_example", root: "/var/www/example.vn", quotaMb: 2048, usedMb: 412, status: "active" },
+        { id: "ftp-2", user: "ftp_app", root: "/var/www/app.example.vn", quotaMb: 4096, usedMb: 1280, status: "active" }
+      ]
+    },
+    monitor: {
+      range: "24h",
+      retentionDays: 30,
+      saveHistory: true,
+      cpuHistory: [18, 22, 26, 21, 30, 25, 23, 28, 24, 20, 22, 24],
+      ramHistory: [38, 39, 40, 41, 42, 41, 40, 41, 42, 41, 40, 41],
+      diskIoHistory: [12, 18, 14, 24, 19, 15, 22, 28, 17, 14, 16, 15],
+      processes: [
+        { pid: 1142, name: "nginx: worker", user: "www-data", cpu: "1.8%", ram: "112 MB" },
+        { pid: 1480, name: "mariadbd", user: "mysql", cpu: "2.4%", ram: "420 MB" },
+        { pid: 1622, name: "php-fpm8.3", user: "vbc_app", cpu: "1.2%", ram: "268 MB" },
+        { pid: 1890, name: "node server.js", user: "vbc_example", cpu: "0.9%", ram: "145 MB" },
+        { pid: 2104, name: "redis-server", user: "redis", cpu: "0.4%", ram: "64 MB" },
+        { pid: 2310, name: "vbc-agent", user: "root", cpu: "0.3%", ram: "32 MB" }
+      ]
+    },
+    waf: {
+      totalReqs: 482910,
+      blockedReqs: 3428,
+      ccBlocked: 2190,
+      sqliXssBlocked: 1238,
+      rules: [
+        { id: "cc", nameVi: "Chống CC Flood & Rate Limit (60 req/s)", nameEn: "Anti-CC Flood & Rate Limit (60 req/s)", enabled: true },
+        { id: "sqli", nameVi: "Chặn SQL Injection (OWASP CRS)", nameEn: "Block SQL Injection (OWASP CRS)", enabled: true },
+        { id: "xss", nameVi: "Chặn XSS & Header Injection", nameEn: "Block XSS & Header Injection", enabled: true },
+        { id: "scanner", nameVi: "Chặn Bot Scanner & Path Traversal", nameEn: "Block Scanner Bots & Path Traversal", enabled: true }
+      ],
+      ipBlacklist: ["203.0.113.99", "192.0.2.201"],
+      ipWhitelist: ["198.51.100.10", "198.51.100.5"],
+      logs: [
+        { ts: "17:13:19", ip: "203.0.113.99", domain: "example.vn", rule: "SQLI_OWASP_942", uri: "/?id=1'OR'1'='1", action: "403 BLOCKED" },
+        { ts: "17:14:02", ip: "192.0.2.201", domain: "api.example.vn", rule: "CC_RATE_LIMIT", uri: "/v1/auth/login", action: "429 LIMITED" },
+        { ts: "17:16:45", ip: "203.0.113.77", domain: "app.example.vn", rule: "XSS_SCRIPT_TAG", uri: "/search?q=<script>", action: "403 BLOCKED" }
+      ]
+    },
+    mail: {
+      services: { postfix: true, dovecot: true, rspamd: true },
+      mailboxes: [
+        { id: "mb-1", email: "admin@example.vn", quotaMb: 2048, usedMb: 340, status: "active" },
+        { id: "mb-2", email: "support@example.vn", quotaMb: 2048, usedMb: 890, status: "active" },
+        { id: "mb-3", email: "noreply@example.vn", quotaMb: 512, usedMb: 42, status: "active" }
+      ],
+      dnsRecords: {
+        mx: "10 mail.example.vn",
+        spf: "v=spf1 mx ip4:198.51.100.10 -all",
+        dkim: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA...",
+        dmarc: "v=DMARC1; p=quarantine; rua=mailto:admin@example.vn"
+      }
+    },
+    recycleBin: [
+      { id: "rb-1", name: "old-backup.sql", origPath: "/var/www/example.vn", size: "12.4 MB", deletedAt: "2026-12-18 09:15 UTC" }
+    ],
+    domains: {
+      selectedDomain: "example.vn",
+      recordsByDomain: {
+        "example.vn": [
+          { id: "dns-1", type: "A", name: "@", value: "198.51.100.10", ttl: 300, proxied: true },
+          { id: "dns-2", type: "AAAA", name: "@", value: "2001:db8::10", ttl: 300, proxied: true },
+          { id: "dns-3", type: "CNAME", name: "www", value: "example.vn", ttl: 300, proxied: true },
+          { id: "dns-4", type: "MX", name: "@", value: "10 mail.example.vn", ttl: 3600, proxied: false },
+          { id: "dns-5", type: "TXT", name: "@", value: "v=spf1 mx ip4:198.51.100.10 -all", ttl: 3600, proxied: false }
+        ],
+        "app.example.vn": [
+          { id: "dns-6", type: "A", name: "@", value: "198.51.100.10", ttl: 300, proxied: true },
+          { id: "dns-7", type: "CNAME", name: "cdn", value: "app.example.vn", ttl: 600, proxied: true }
+        ]
+      }
+    },
+    panelSettings: {
+      alias: "VBC Panel - VPS-HN-01",
+      port: 8443,
+      entrance: "/vbc-9f4a2c",
+      ipWhitelist: "198.51.100.0/24, 203.0.113.20",
+      sessionTimeoutMin: 30,
+      totpEnabled: true,
+      apiKeyEnabled: false,
+      apiKey: "vbc_live_99a1b2c3d4e5f60718293a4b5c6d7e8f"
+    }
   };
 
   // =========================================================================
@@ -554,20 +688,34 @@
   const MODULES = [
     { id: "dashboard", key: "mod.dashboard", icon: '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>' },
     { id: "websites", key: "mod.websites", icon: '<circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>' },
-    { id: "ssl", key: "mod.ssl", icon: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>' },
+    { id: "wp", key: "mod.wp", icon: '<circle cx="12" cy="12" r="9"/><path d="M7.5 9l2.5 7 2-5 2 5 2.5-7"/>' },
+    { id: "ftp", key: "mod.ftp", icon: '<path d="M4 17l6-6-6-6"/><path d="M20 7l-6 6 6 6"/><line x1="10" y1="11" x2="14" y2="13"/>' },
     { id: "databases", key: "mod.databases", icon: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/>' },
-    { id: "files", key: "mod.files", icon: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>' },
-    { id: "terminal", key: "mod.terminal", icon: '<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>' },
     { id: "docker", key: "mod.docker", icon: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>' },
+    { id: "monitor", key: "mod.monitor", icon: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>' },
     { id: "security", key: "mod.security", icon: '<path d="M12 2L3 6v6c0 5.25 3.83 10.15 9 11 5.17-.85 9-5.75 9-11V6l-9-4z"/>' },
-    { id: "backups", key: "mod.backups", icon: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>' },
-    { id: "cron", key: "mod.cron", icon: '<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>' },
+    { id: "waf", key: "mod.waf", icon: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>' },
+    { id: "mail", key: "mod.mail", icon: '<rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/>' },
+    { id: "files", key: "mod.files", icon: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>' },
+    { id: "audit", key: "mod.audit", icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/>' },
     { id: "nodes", key: "mod.nodes", icon: '<rect x="2" y="3" width="20" height="7" rx="1"/><rect x="2" y="14" width="20" height="7" rx="1"/><circle cx="6" cy="6.5" r="1"/><circle cx="6" cy="17.5" r="1"/>' },
-    { id: "audit", key: "mod.audit", icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/>' }
+    { id: "domains", key: "mod.domains", icon: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M3 12h18"/><circle cx="12" cy="12" r="4"/>' },
+    { id: "ssl", key: "mod.ssl", icon: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>' },
+    { id: "terminal", key: "mod.terminal", icon: '<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>' },
+    { id: "cron", key: "mod.cron", icon: '<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>' },
+    { id: "backups", key: "mod.backups", icon: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>' },
+    { id: "appstore", key: "mod.appstore", icon: '<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><path d="M17 13v8M13 17h8"/>' },
+    { id: "settings", key: "mod.settings", icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>' }
   ];
+
+  function hideRailTooltip() {
+    const tip = document.getElementById("rail-tooltip");
+    if (tip) tip.classList.add("hidden");
+  }
 
   function renderSidebar() {
     const nav = document.getElementById("sidebar-nav");
+    const sidebar = document.getElementById("sidebar");
     const q = (state.sidebarFilter || "").trim().toLowerCase();
     const filtered = MODULES.filter((m) => {
       if (!q) return true;
@@ -582,7 +730,7 @@
           if (m.id === "websites") badge = `<span class="nav-badge">${state.websites.length}</span>`;
           if (m.id === "nodes") badge = `<span class="nav-badge">${state.nodes.length}</span>`;
           return `
-            <button type="button" class="nav-item ${active}" data-module="${m.id}">
+            <button type="button" class="nav-item ${active}" data-module="${m.id}" data-label="${esc(t(m.key))}">
               <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${m.icon}</svg>
               <span>${esc(t(m.key))}</span>
               ${badge}
@@ -594,15 +742,31 @@
     nav.querySelectorAll(".nav-item").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.activeModule = btn.dataset.module;
-        document.getElementById("sidebar").classList.remove("open");
+        sidebar.classList.remove("open");
+        hideRailTooltip();
         renderAll();
       });
+      btn.addEventListener("mouseenter", () => {
+        if (!sidebar.classList.contains("rail")) return;
+        const tip = document.getElementById("rail-tooltip");
+        if (!tip) return;
+        const rect = btn.getBoundingClientRect();
+        tip.textContent = btn.dataset.label || "";
+        tip.style.left = `${Math.round(rect.right + 10)}px`;
+        tip.style.top = `${Math.round(rect.top + rect.height / 2)}px`;
+        tip.classList.remove("hidden");
+      });
+      btn.addEventListener("mouseleave", hideRailTooltip);
     });
   }
 
   function syncChrome() {
     document.documentElement.lang = state.lang;
     document.documentElement.setAttribute("data-theme", state.theme);
+    const sidebar = document.getElementById("sidebar");
+    if (sidebar) {
+      sidebar.classList.toggle("rail", !!state.sidebarRail);
+    }
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const key = el.getAttribute("data-i18n");
       if (I18N[state.lang][key]) el.textContent = I18N[state.lang][key];
@@ -706,23 +870,31 @@
   }
 
   // =========================================================================
-  // 8. MODULE RENDERERS (12 MODULES)
+  // 8. MODULE RENDERERS (20 MODULES)
   // =========================================================================
   function renderMain() {
     const main = document.getElementById("main-content");
     switch (state.activeModule) {
       case "dashboard": main.innerHTML = viewDashboard(); break;
       case "websites": main.innerHTML = viewWebsites(); break;
-      case "ssl": main.innerHTML = viewSsl(); break;
+      case "wp": main.innerHTML = viewWpToolkit(); break;
+      case "ftp": main.innerHTML = viewFtp(); break;
       case "databases": main.innerHTML = viewDatabases(); break;
-      case "files": main.innerHTML = viewFiles(); break;
-      case "terminal": main.innerHTML = viewTerminal(); break;
       case "docker": main.innerHTML = viewDocker(); break;
+      case "monitor": main.innerHTML = viewMonitor(); break;
       case "security": main.innerHTML = viewSecurity(); break;
-      case "backups": main.innerHTML = viewBackups(); break;
-      case "cron": main.innerHTML = viewCron(); break;
-      case "nodes": main.innerHTML = viewNodes(); break;
+      case "waf": main.innerHTML = viewWaf(); break;
+      case "mail": main.innerHTML = viewMail(); break;
+      case "files": main.innerHTML = viewFiles(); break;
       case "audit": main.innerHTML = viewAudit(); break;
+      case "nodes": main.innerHTML = viewNodes(); break;
+      case "domains": main.innerHTML = viewDomains(); break;
+      case "ssl": main.innerHTML = viewSsl(); break;
+      case "terminal": main.innerHTML = viewTerminal(); break;
+      case "cron": main.innerHTML = viewCron(); break;
+      case "backups": main.innerHTML = viewBackups(); break;
+      case "appstore": main.innerHTML = viewAppStore(); break;
+      case "settings": main.innerHTML = viewSettings(); break;
       default: main.innerHTML = viewDashboard();
     }
     bindModuleEvents();
@@ -824,20 +996,20 @@
       <div class="overview-grid-5">
         <button type="button" class="card overview-tile" data-nav-module="websites">
           <div class="overview-tile-top">
-            <span>${txt("Website", "Websites")}</span>
+            <span>${txt("Website", "Website")}</span>
             <span class="badge badge-ok">Online</span>
           </div>
           <div class="overview-tile-value">${state.websites.length} ${txt("đang chạy", "running")} | ${txt("Đã dừng: 0", "Stopped: 0")}</div>
           <div class="overview-tile-sub">${txt("Nginx + L7 WAF + Code Freeze", "Nginx + L7 WAF + Code Freeze")}</div>
         </button>
 
-        <button type="button" class="card overview-tile" data-nav-module="files">
+        <button type="button" class="card overview-tile" data-nav-module="ftp">
           <div class="overview-tile-top">
-            <span>${txt("Tệp tin", "Files")}</span>
-            <span class="badge badge-accent">FIM</span>
+            <span>FTP</span>
+            <span class="badge badge-ok">Port ${state.ftp.port}</span>
           </div>
-          <div class="overview-tile-value">/var/www</div>
-          <div class="overview-tile-sub">${txt("Quyền 750/640", "Perms 750/640")}</div>
+          <div class="overview-tile-value">${state.ftp.accounts.length} ${txt("tài khoản", "accounts")}</div>
+          <div class="overview-tile-sub">${txt("Pure-FTPd chroot TLS", "Pure-FTPd chroot TLS")}</div>
         </button>
 
         <button type="button" class="card overview-tile" data-nav-module="databases">
@@ -858,14 +1030,13 @@
           <div class="overview-tile-sub">Dead-Man's Switch / Fail2ban</div>
         </button>
 
-        <button type="button" class="card overview-tile" data-nav-module="backups">
-          <div class="overview-tile-top">
-            <span>${txt("Sao lưu 3-2-1", "3-2-1 Backups")}</span>
-            <span class="badge badge-accent">AES-256</span>
+        <div class="memo-card">
+          <div class="memo-card-header">
+            <span>${txt("Ghi chú (Memo)", "Memo")}</span>
+            <span class="badge badge-accent">${txt("Tự động lưu", "Auto-save")}</span>
           </div>
-          <div class="overview-tile-value">${state.backups.length} ${txt("bản AES-256", "AES-256 snapshots")}</div>
-          <div class="overview-tile-sub">${txt("Lưu trữ cục bộ + S3 bất biến", "Local + Immutable S3")}</div>
-        </button>
+          <textarea id="dashboard-memo" class="memo-textarea" placeholder="${txt("Nhập ghi chú quản trị VPS...", "Enter VPS admin notes...")}">${esc(state.memoText)}</textarea>
+        </div>
       </div>
 
       <div class="dashboard-split-2">
@@ -1083,9 +1254,15 @@
         <td class="mono">${esc(item.owner)}</td>
         <td class="mono">${esc(item.size)}</td>
         <td>
-          ${item.type === "file"
-            ? `<button type="button" class="btn btn-xs btn-outline" data-edit-file="${esc(item.name)}">${isFrozen ? txt("Xem (Chỉ đọc)", "View (Read-Only)") : t("common.edit")}</button>`
-            : ""}
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            ${item.type === "file"
+              ? `<button type="button" class="btn btn-xs btn-outline" data-edit-file="${esc(item.name)}">${isFrozen ? txt("Xem (Chỉ đọc)", "View (Read-Only)") : t("common.edit")}</button>`
+              : ""}
+            ${item.name.endsWith(".zip")
+              ? `<button type="button" class="btn btn-xs btn-outline" data-unzip-file="${esc(item.name)}">${txt("Giải nén", "Unzip")}</button>`
+              : `<button type="button" class="btn btn-xs btn-ghost" data-zip-file="${esc(item.name)}">${txt("Nén .zip", "Zip")}</button>`}
+            <button type="button" class="btn btn-xs btn-danger" data-trash-file="${esc(item.name)}">${t("common.delete")}</button>
+          </div>
         </td>
       </tr>
     `).join("");
@@ -1099,6 +1276,8 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           ${path !== "/var/www/example.vn" ? `<button type="button" class="btn btn-sm btn-outline" id="btn-cd-up">${txt("Lên 1 cấp", "Up")}</button>` : ""}
           <button type="button" class="btn btn-sm btn-outline" id="btn-fix-perms">${txt("Sửa quyền 750/640", "Fix 750/640 Perms")}</button>
+          <button type="button" class="btn btn-sm btn-outline" id="btn-upload-file">${txt("Tải lên", "Upload")}</button>
+          <button type="button" class="btn btn-sm btn-outline" id="btn-recycle-bin">${txt("Thùng rác", "Recycle Bin")} (${state.recycleBin.length})</button>
           <button type="button" class="btn btn-sm btn-outline" id="btn-new-folder">+ Folder</button>
           <button type="button" class="btn btn-sm btn-primary" id="btn-new-file">+ File</button>
         </div>
@@ -1189,27 +1368,13 @@
       </tr>
     `).join("");
 
-    const storeCards = state.appStore.map((a) => `
-      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px">
-        <div>
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <strong>${esc(a.name)}</strong>
-            <span class="badge ${a.installed ? "badge-ok" : "badge-neutral"}">${a.installed ? "Installed" : "Available"}</span>
-          </div>
-          <div style="font-size:12px;color:var(--text-muted);margin-top:4px">${esc(a.cat)} - v${esc(a.ver)}</div>
-        </div>
-        <button type="button" class="btn btn-xs ${a.installed ? "btn-outline" : "btn-primary"}" data-install-app="${esc(a.id)}">
-          ${a.installed ? txt("Cập nhật / Cấu hình", "Reconfigure") : txt("Cài đặt 1-Click", "1-Click Install")}
-        </button>
-      </div>
-    `).join("");
-
     return `
       <div class="section-header">
         <div>
-          <h2 class="section-title">${txt("Docker Containers & Kho Ứng dụng 1-Click", "Docker Containers & 1-Click App Store")}</h2>
-          <p class="section-sub">${txt("Giới hạn CPU/RAM từng container và cài đặt nhanh stack phổ biến.", "Per-container CPU/RAM limits and 1-Click deployment stack.")}</p>
+          <h2 class="section-title">${txt("Quản lý Docker Containers", "Docker Container Manager")}</h2>
+          <p class="section-sub">${txt("Giới hạn CPU/RAM từng container và điều khiển vòng đời Compose v2.", "Per-container CPU/RAM limits and Compose v2 lifecycle controls.")}</p>
         </div>
+        <button type="button" class="btn btn-sm btn-outline" data-nav-module="appstore">${txt("Mở Kho ứng dụng", "Open App Store")}</button>
       </div>
 
       <div class="table-wrap" style="margin-bottom:20px">
@@ -1228,9 +1393,6 @@
           <tbody>${cRows}</tbody>
         </table>
       </div>
-
-      <h3 style="margin:0 0 12px;font-size:15px">${txt("Kho Ứng dụng 1-Click", "1-Click App Store")}</h3>
-      <div class="grid-4">${storeCards}</div>
     `;
   }
 
@@ -1501,12 +1663,584 @@
         <div class="card-header">
           <h3 class="card-title">${txt("Trình xem Nhật ký", "Live Log Viewer")}</h3>
           <div style="display:flex;gap:6px">
-            <button type="button" class="btn btn-xs ${state.logsTab === "nginx" ? "btn-primary" : "btn-outline"}" data-log-tab="nginx">Nginx/WAF</button>
-            <button type="button" class="btn btn-xs ${state.logsTab === "ssh" ? "btn-primary" : "btn-outline"}" data-log-tab="ssh">SSH/Fail2Ban</button>
-            <button type="button" class="btn btn-xs ${state.logsTab === "panel" ? "btn-primary" : "btn-outline"}" data-log-tab="panel">Panel</button>
+            <button type="button" class="btn btn-xs ${state.logsTab === "nginx" ? "btn-primary" : "btn-outline"}" data-log-tab="nginx">${txt("Website Access/Error", "Website Access/Error")}</button>
+            <button type="button" class="btn btn-xs ${state.logsTab === "ssh" ? "btn-primary" : "btn-outline"}" data-log-tab="ssh">${txt("Nhật ký SSH Auth", "SSH Auth Logs")}</button>
+            <button type="button" class="btn btn-xs ${state.logsTab === "panel" ? "btn-primary" : "btn-outline"}" data-log-tab="panel">${txt("Nhật ký Panel", "Panel Logs")}</button>
           </div>
         </div>
         <div class="terminal-output" style="height:170px;background:#090d16;border-radius:var(--radius-sm);color:#cbd5e1">${logLines}</div>
+      </div>
+    `;
+  }
+
+  function viewWpToolkit() {
+    const sitesHtml = state.wpSites.map((wp) => {
+      const secItems = [
+        { key: "xmlrpcBlocked", label: txt("Chặn xmlrpc.php", "Block xmlrpc.php") },
+        { key: "loginProtected", label: txt("Giới hạn wp-login.php", "Protect wp-login.php") },
+        { key: "editLocked", label: txt("Khóa sửa Plugin/Theme", "Plugin/Theme Edit Lock") },
+        { key: "redisCache", label: txt("Bộ nhớ đệm Redis Object Cache", "Redis Object Cache") },
+        { key: "autoUpdate", label: txt("Tự động cập nhật bảo mật", "Auto Security Updates") }
+      ];
+      const pluginRows = wp.plugins.map((p, idx) => `
+        <tr>
+          <td><strong>${esc(p.name)}</strong></td>
+          <td class="mono">${esc(p.ver)}</td>
+          <td>${p.active ? `<span class="badge badge-ok">Active</span>` : `<span class="badge badge-neutral">Inactive</span>`}</td>
+          <td>
+            <div style="display:flex;gap:6px">
+              ${p.updateAvail ? `<button type="button" class="btn btn-xs btn-primary" data-wp-upd-plugin="${esc(wp.id)}:${idx}">${txt("Cập nhật", "Update")}</button>` : ""}
+              <button type="button" class="btn btn-xs btn-outline" data-wp-tog-plugin="${esc(wp.id)}:${idx}">${p.active ? txt("Tắt", "Disable") : txt("Bật", "Enable")}</button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+
+      return `
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">${esc(wp.domain)} <span class="badge badge-ok">WP ${esc(wp.version)}</span> <span class="badge badge-accent">${esc(wp.php)}</span></h3>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:2px">Admin: <span class="mono">${esc(wp.adminUser)}</span></div>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" data-wp-sso="${esc(wp.domain)}">${txt("Đăng nhập WP-Admin (1-Click SSO)", "1-Click WP-Admin SSO")}</button>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:14px">
+            <div class="card" style="background:var(--bg-elevated)">
+              <h4 style="margin:0 0 10px;font-size:13.5px">${txt("Bảo mật & Tăng tốc WordPress", "WordPress Hardening & Cache")}</h4>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                ${secItems.map((it) => `
+                  <label style="display:flex;align-items:center;justify-content:space-between;font-size:13px">
+                    <span>${esc(it.label)}</span>
+                    <label class="switch">
+                      <input type="checkbox" data-wp-sec="${esc(wp.id)}:${it.key}" ${wp[it.key] ? "checked" : ""} />
+                      <span class="slider"></span>
+                    </label>
+                  </label>
+                `).join("")}
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Plugin / Theme</th>
+                    <th>Version</th>
+                    <th>${t("common.status")}</th>
+                    <th>${t("common.actions")}</th>
+                  </tr>
+                </thead>
+                <tbody>${pluginRows}</tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    return `
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">${txt("WordPress Toolkit 1-Click", "WordPress Toolkit 1-Click")}</h2>
+          <p class="section-sub">${txt("Cài đặt WordPress nhanh, SSO 1-Click vào wp-admin và bảo mật chuyên sâu.", "1-Click WordPress deployment, SSO wp-admin login, and hardening.")}</p>
+        </div>
+        <button type="button" class="btn btn-sm btn-primary" id="btn-wp-install">+ ${txt("Cài WordPress 1-Click", "1-Click WP Install")}</button>
+      </div>
+      ${sitesHtml}
+    `;
+  }
+
+  function viewFtp() {
+    const rows = state.ftp.accounts.map((acc) => {
+      const pct = Math.min(100, Math.round((acc.usedMb / acc.quotaMb) * 100));
+      const fillCls = pct >= 85 ? "danger" : pct >= 65 ? "warn" : "";
+      return `
+        <tr>
+          <td class="mono"><strong>${esc(acc.user)}</strong></td>
+          <td class="mono">${esc(acc.root)}</td>
+          <td>
+            <div class="quota-bar"><div class="quota-bar-fill ${fillCls}" style="width:${pct}%"></div></div>
+            <span class="mono" style="font-size:11.5px;margin-left:6px">${acc.usedMb} / ${acc.quotaMb} MB</span>
+          </td>
+          <td><span class="badge ${acc.status === "active" ? "badge-ok" : "badge-danger"}">${esc(acc.status)}</span></td>
+          <td>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="btn btn-xs btn-outline" data-ftp-edit="${esc(acc.id)}">${txt("Đổi mật khẩu / Quota", "Pass / Quota")}</button>
+              <button type="button" class="btn btn-xs btn-danger" data-ftp-del="${esc(acc.id)}">${t("common.delete")}</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+    return `
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">${txt("Quản lý Tài khoản FTP (Pure-FTPd)", "FTP Account Manager (Pure-FTPd)")}</h2>
+          <p class="section-sub">${txt("Cô lập thư mục gốc chroot từng user và giới hạn dung lượng quota.", "Per-user chroot directory isolation and disk quota enforcement.")}</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <label style="font-size:12.5px;color:var(--text-muted)">${txt("Cổng FTP:", "FTP Port:")}</label>
+          <input type="number" id="ftp-port-input" class="input-compact mono" style="width:84px" value="${state.ftp.port}" />
+          <button type="button" class="btn btn-sm btn-outline" id="btn-ftp-save-port">${t("common.save")}</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btn-ftp-new">+ ${txt("Tạo tài khoản FTP", "Create FTP Account")}</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Chroot Path</th>
+              <th>Quota</th>
+              <th>${t("common.status")}</th>
+              <th>${t("common.actions")}</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function viewMonitor() {
+    const mon = state.monitor;
+    const ranges = [
+      { id: "1h", label: txt("1 Giờ", "1 Hour") },
+      { id: "24h", label: txt("24 Giờ", "24 Hours") },
+      { id: "7d", label: txt("7 Ngày", "7 Days") },
+      { id: "30d", label: txt("30 Ngày", "30 Days") }
+    ];
+    const procRows = mon.processes.map((p) => `
+      <tr>
+        <td class="mono">${p.pid}</td>
+        <td class="mono"><strong>${esc(p.name)}</strong></td>
+        <td class="mono">${esc(p.user)}</td>
+        <td class="mono">${esc(p.cpu)}</td>
+        <td class="mono">${esc(p.ram)}</td>
+        <td>
+          <button type="button" class="btn btn-xs btn-danger" data-kill-pid="${p.pid}">${txt("Kết thúc", "Kill")}</button>
+        </td>
+      </tr>
+    `).join("");
+
+    return `
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">${txt("Giám sát Tài nguyên & Tiến trình", "Resource Monitor & Process Manager")}</h2>
+          <p class="section-sub">${txt("Theo dõi CPU, RAM, Disk I/O, Network và quản lý tiến trình trực tiếp.", "Track CPU, RAM, Disk I/O, Network and manage live OS processes.")}</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <div style="display:flex;gap:4px">
+            ${ranges.map((r) => `<button type="button" class="btn btn-xs ${mon.range === r.id ? "btn-primary" : "btn-outline"}" data-mon-range="${r.id}">${esc(r.label)}</button>`).join("")}
+          </div>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12.5px">
+            <span>${txt("Lưu lịch sử 30 ngày", "30d Retention")}</span>
+            <label class="switch">
+              <input type="checkbox" id="tog-mon-retention" ${mon.saveHistory ? "checked" : ""} />
+              <span class="slider"></span>
+            </label>
+          </label>
+        </div>
+      </div>
+
+      <div class="monitor-grid-2">
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">CPU (%)</h3><span class="badge badge-ok">${state.metrics.cpu}%</span></div>
+          <div class="traffic-chart-wrap">${renderTrafficSvgChart(mon.cpuHistory)}</div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">RAM (%)</h3><span class="badge badge-accent">${state.metrics.ram}%</span></div>
+          <div class="traffic-chart-wrap">${renderTrafficSvgChart(mon.ramHistory)}</div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">Disk I/O (MB/s)</h3><span class="badge badge-ok">NVMe</span></div>
+          <div class="traffic-chart-wrap">${renderTrafficSvgChart(mon.diskIoHistory)}</div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">${txt("Mạng (Mbps)", "Network (Mbps)")}</h3><span class="badge badge-accent">${state.metrics.netOutMbps} Mbps</span></div>
+          <div class="traffic-chart-wrap">${renderTrafficSvgChart(state.metrics.netHistory)}</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">${txt("Trình quản lý Tiến trình (Process Manager)", "Process Manager")}</h3>
+          <span class="badge badge-neutral">${mon.processes.length} ${txt("tiến trình", "processes")}</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>PID</th>
+                <th>${txt("Tiến trình", "Process")}</th>
+                <th>${txt("Người dùng", "User")}</th>
+                <th>% CPU</th>
+                <th>RAM</th>
+                <th>${t("common.actions")}</th>
+              </tr>
+            </thead>
+            <tbody>${procRows}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function viewWaf() {
+    const w = state.waf;
+    const ruleRows = w.rules.map((r) => `
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+        <span style="font-size:13px">${esc(txt(r.nameVi, r.nameEn))}</span>
+        <label class="switch">
+          <input type="checkbox" data-waf-rule="${esc(r.id)}" ${r.enabled ? "checked" : ""} />
+          <span class="slider"></span>
+        </label>
+      </div>
+    `).join("");
+
+    const logRows = w.logs.map((l) => `
+      <tr>
+        <td class="mono">${esc(l.ts)}</td>
+        <td class="mono">${esc(l.ip)}</td>
+        <td>${esc(l.domain)}</td>
+        <td><span class="badge badge-warn">${esc(l.rule)}</span></td>
+        <td class="mono" style="font-size:12px">${esc(l.uri)}</td>
+        <td><span class="badge badge-danger">${esc(l.action)}</span></td>
+      </tr>
+    `).join("");
+
+    return `
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">${txt("Tường lửa Ứng dụng Web (Nginx L7 WAF)", "Web Application Firewall (Nginx L7 WAF)")}</h2>
+          <p class="section-sub">${txt("Chống CC Flood, SQLi, XSS, Scanner và khóa IP gốc Cloudflare.", "Anti-CC Flood, SQLi, XSS, Scanner protection, and Cloudflare Origin Lock.")}</p>
+        </div>
+      </div>
+
+      <div class="waf-stats-4">
+        <div class="waf-stat-card">
+          <div class="waf-stat-label">${txt("Tổng yêu cầu", "Total Requests")}</div>
+          <div class="waf-stat-num">${w.totalReqs.toLocaleString()}</div>
+        </div>
+        <div class="waf-stat-card">
+          <div class="waf-stat-label">${txt("Đã chặn", "Blocked")}</div>
+          <div class="waf-stat-num" style="color:var(--danger)">${w.blockedReqs.toLocaleString()}</div>
+        </div>
+        <div class="waf-stat-card">
+          <div class="waf-stat-label">${txt("Chống CC Flood", "CC Flood Blocked")}</div>
+          <div class="waf-stat-num" style="color:var(--warn)">${w.ccBlocked.toLocaleString()}</div>
+        </div>
+        <div class="waf-stat-card">
+          <div class="waf-stat-label">SQLi / XSS / Scanner</div>
+          <div class="waf-stat-num" style="color:var(--accent)">${w.sqliXssBlocked.toLocaleString()}</div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">${txt("Bộ lọc L7 WAF", "L7 WAF Rules")}</h3>
+            <span class="badge badge-ok">OWASP CRS</span>
+          </div>
+          ${ruleRows}
+          <div style="display:flex;align-items:center;justify-content:space-between;padding-top:10px">
+            <span style="font-size:13px">${txt("Khóa IP gốc Cloudflare Origin Lock", "Cloudflare Origin Lock")}</span>
+            <label class="switch">
+              <input type="checkbox" id="tog-waf-cflock" ${state.security.cfOriginLock ? "checked" : ""} />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">${txt("Danh sách Đen / Trắng IP", "IP Blacklist / Whitelist")}</h3>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:10px">
+            <input type="text" id="waf-ip-input" class="input-compact mono" style="flex:1" placeholder="203.0.113.50" />
+            <button type="button" class="btn btn-xs btn-danger" id="btn-waf-ban-ip">+ ${txt("Chặn IP", "Ban IP")}</button>
+            <button type="button" class="btn btn-xs btn-outline" id="btn-waf-allow-ip">+ ${txt("Cho phép", "Allow")}</button>
+          </div>
+          <div style="font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:4px">Blacklist:</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+            ${w.ipBlacklist.map((ip) => `<span class="badge badge-danger mono">${esc(ip)} <button type="button" class="btn-ghost" style="border:none;cursor:pointer;padding:0 3px;color:inherit" data-waf-del-ban="${esc(ip)}">x</button></span>`).join("")}
+          </div>
+          <div style="font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:4px">Whitelist:</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            ${w.ipWhitelist.map((ip) => `<span class="badge badge-ok mono">${esc(ip)} <button type="button" class="btn-ghost" style="border:none;cursor:pointer;padding:0 3px;color:inherit" data-waf-del-allow="${esc(ip)}">x</button></span>`).join("")}
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">${txt("Nhật ký Yêu cầu Bị chặn", "Blocked Request Log")}</h3></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>IP</th>
+                <th>Domain</th>
+                <th>Rule</th>
+                <th>URI</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>${logRows}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function viewMail() {
+    const ml = state.mail;
+    const rows = ml.mailboxes.map((mb) => {
+      const pct = Math.min(100, Math.round((mb.usedMb / mb.quotaMb) * 100));
+      const fillCls = pct >= 85 ? "danger" : pct >= 65 ? "warn" : "";
+      return `
+        <tr>
+          <td class="mono"><strong>${esc(mb.email)}</strong></td>
+          <td>
+            <div class="quota-bar"><div class="quota-bar-fill ${fillCls}" style="width:${pct}%"></div></div>
+            <span class="mono" style="font-size:11.5px;margin-left:6px">${mb.usedMb} / ${mb.quotaMb} MB</span>
+          </td>
+          <td><span class="badge badge-ok">${esc(mb.status)}</span></td>
+          <td>
+            <button type="button" class="btn btn-xs btn-danger" data-del-mailbox="${esc(mb.id)}">${t("common.delete")}</button>
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+    return `
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">${txt("Máy chủ Mail (Postfix + Dovecot + Rspamd)", "Mail Server (Postfix + Dovecot + Rspamd)")}</h2>
+          <p class="section-sub">${txt("Quản lý hộp thư tên miền riêng và bản ghi xác thực MX / SPF / DKIM / DMARC.", "Manage domain mailboxes and MX / SPF / DKIM / DMARC authentication records.")}</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-sm btn-outline" id="btn-mail-dns">${txt("Kiểm tra & Xem MX / SPF / DKIM / DMARC", "Inspect MX / SPF / DKIM / DMARC")}</button>
+          <button type="button" class="btn btn-sm btn-outline" id="btn-mail-test">${txt("Gửi Email kiểm thử", "Send Test Email")}</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btn-mail-new">+ ${txt("Tạo Hộp thư", "Create Mailbox")}</button>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">
+        <span class="badge badge-ok">Postfix: ${ml.services.postfix ? "Running" : "Stopped"}</span>
+        <span class="badge badge-ok">Dovecot IMAP/POP3: ${ml.services.dovecot ? "Running" : "Stopped"}</span>
+        <span class="badge badge-ok">Rspamd Anti-Spam: ${ml.services.rspamd ? "Running" : "Stopped"}</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Email</th>
+              <th>Quota</th>
+              <th>${t("common.status")}</th>
+              <th>${t("common.actions")}</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function viewDomains() {
+    const domKeys = Object.keys(state.domains.recordsByDomain);
+    const current = state.domains.selectedDomain;
+    const recs = state.domains.recordsByDomain[current] || [];
+    const rows = recs.map((r) => `
+      <tr>
+        <td><span class="dns-badge">${esc(r.type)}</span></td>
+        <td class="mono"><strong>${esc(r.name)}</strong></td>
+        <td class="mono">${esc(r.value)}</td>
+        <td class="mono">${r.ttl}s</td>
+        <td>
+          <label class="switch">
+            <input type="checkbox" data-dns-proxy="${esc(r.id)}" ${r.proxied ? "checked" : ""} />
+            <span class="slider"></span>
+          </label>
+        </td>
+        <td>
+          <button type="button" class="btn btn-xs btn-danger" data-dns-del="${esc(r.id)}">${t("common.delete")}</button>
+        </td>
+      </tr>
+    `).join("");
+
+    return `
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">${txt("Quản lý Tên miền & Bản ghi DNS", "Domain & DNS Record Manager")}</h2>
+          <p class="section-sub">${txt("Quản lý A, AAAA, CNAME, MX, TXT và trạng thái Cloudflare Proxy.", "Manage A, AAAA, CNAME, MX, TXT records and Cloudflare Proxy state.")}</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <select id="dns-domain-select" class="select-compact">
+            ${domKeys.map((d) => `<option value="${esc(d)}" ${d === current ? "selected" : ""}>${esc(d)}</option>`).join("")}
+          </select>
+          <button type="button" class="btn btn-sm btn-primary" id="btn-dns-add">+ ${txt("Thêm bản ghi DNS", "Add DNS Record")}</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Name</th>
+              <th>Value</th>
+              <th>TTL</th>
+              <th>CF Proxy</th>
+              <th>${t("common.actions")}</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function viewAppStore() {
+    const cats = [
+      { id: "all", label: txt("Tất cả", "All") },
+      { id: "web", label: txt("Máy chủ Web", "Web Server") },
+      { id: "lang", label: txt("Ngôn ngữ", "Languages") },
+      { id: "db", label: txt("Cơ sở dữ liệu", "Databases") },
+      { id: "secmail", label: txt("Bảo mật & Mail", "Security & Mail") },
+      { id: "tools", label: txt("Công cụ", "Tools") }
+    ];
+    const q = (state.appStoreSearch || "").trim().toLowerCase();
+    const list = state.appStore.filter((a) => {
+      const catMatch = state.appStoreCategory === "all" || a.cat === state.appStoreCategory;
+      const textMatch = !q || a.name.toLowerCase().includes(q) || a.descVi.toLowerCase().includes(q) || a.descEn.toLowerCase().includes(q);
+      return catMatch && textMatch;
+    });
+
+    const cards = list.map((a) => `
+      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+            <strong>${esc(a.name)}</strong>
+            <span class="badge ${a.installed ? "badge-ok" : "badge-neutral"}">${a.installed ? txt("Đã cài", "Installed") : txt("Sẵn sàng", "Available")}</span>
+          </div>
+          <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px">${esc(txt(a.catLabelVi, a.catLabelEn))} - v${esc(a.ver)}</div>
+          <div style="font-size:12px;color:var(--text-dim);margin-top:6px">${esc(txt(a.descVi, a.descEn))}</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          ${a.installed
+            ? `<button type="button" class="btn btn-xs btn-outline" style="flex:1" data-app-config="${esc(a.id)}">${txt("Cấu hình", "Configure")}</button>
+               <button type="button" class="btn btn-xs btn-danger" data-app-uninstall="${esc(a.id)}">${txt("Gỡ cài đặt", "Uninstall")}</button>`
+            : `<button type="button" class="btn btn-xs btn-primary" style="flex:1" data-install-app="${esc(a.id)}">${txt("Cài đặt 1-Click", "1-Click Install")}</button>`}
+        </div>
+      </div>
+    `).join("");
+
+    return `
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">${txt("Kho Ứng dụng Hệ thống (App Store)", "System App Store")}</h2>
+          <p class="section-sub">${txt("Cài đặt 1-Click các gói máy chủ Web, PHP/Node, CSDL, Bảo mật và Docker.", "1-Click deployment for Web servers, PHP/Node runtimes, Databases, Security, and Docker.")}</p>
+        </div>
+        <input type="search" id="appstore-search" class="input-compact" style="width:220px" placeholder="${txt("Tìm gói ứng dụng...", "Search packages...")}" value="${esc(state.appStoreSearch)}" />
+      </div>
+
+      <div class="app-cat-tabs">
+        ${cats.map((c) => `<button type="button" class="app-cat-tab ${state.appStoreCategory === c.id ? "active" : ""}" data-app-cat="${c.id}">${esc(c.label)}</button>`).join("")}
+      </div>
+
+      <div class="grid-4">${cards}</div>
+    `;
+  }
+
+  function viewSettings() {
+    const s = state.panelSettings;
+    return `
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">${txt("Cài đặt Bảng điều khiển (Panel Settings)", "Panel Settings")}</h2>
+          <p class="section-sub">${txt("Cấu hình cổng truy cập, đường dẫn ẩn (Stealth Entrance), TOTP 2FA và Open API.", "Configure panel port, Stealth Entrance path, TOTP 2FA, and Open API.")}</p>
+        </div>
+        <button type="button" class="btn btn-sm btn-primary" id="btn-save-settings">${t("common.save")}</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">${txt("Cấu hình Chung & Bảo mật Truy cập", "General & Access Security")}</h3></div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="form-group">
+              <label class="form-label">${txt("Tên hiển thị Panel (Alias)", "Panel Alias / Title")}</label>
+              <input type="text" id="set-alias" class="form-control" value="${esc(s.alias)}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">${txt("Cổng Panel (Port)", "Panel Port")}</label>
+              <input type="number" id="set-port" class="form-control mono" value="${s.port}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">${txt("Đường dẫn Ẩn (Stealth Entrance Path)", "Stealth Entrance Path")}</label>
+              <div style="display:flex;gap:8px">
+                <input type="text" id="set-entrance" class="form-control mono" value="${esc(s.entrance)}" />
+                <button type="button" class="btn btn-sm btn-outline" id="btn-rotate-entrance">${txt("Xoay vòng 1-Click", "1-Click Rotate")}</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">${txt("IP Whitelist Truy cập Panel", "Panel IP Whitelist")}</label>
+              <input type="text" id="set-ip-whitelist" class="form-control mono" value="${esc(s.ipWhitelist)}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">${txt("Thời gian hết phiên (phút)", "Session Timeout (minutes)")}</label>
+              <input type="number" id="set-timeout" class="form-control mono" value="${s.sessionTimeoutMin}" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">${txt("Xác thực 2FA, Mật khẩu & Open API", "2FA Auth, Password & Open API")}</h3></div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <div>
+                <strong>${txt("Xác thực 2 lớp TOTP 2FA", "TOTP 2FA Authentication")}</strong>
+                <div style="font-size:12px;color:var(--text-muted)">${txt("Yêu cầu mã 6 số khi đăng nhập", "Require 6-digit code on login")}</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="tog-set-totp" ${s.totpEnabled ? "checked" : ""} />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            ${s.totpEnabled ? `
+              <div style="padding:10px 12px;border-radius:var(--radius-sm);background:var(--bg-elevated);border:1px solid var(--border);font-size:12px">
+                <div style="font-weight:600;margin-bottom:4px">${txt("TOTP Setup Preview (RFC 6238)", "TOTP Setup Preview (RFC 6238)")}</div>
+                <div class="mono">otpauth://totp/VBC-Panel:vbcadmin?secret=JBSWY3DPEHPK3PXP&issuer=VBC</div>
+              </div>
+            ` : ""}
+
+            <div>
+              <button type="button" class="btn btn-sm btn-outline" id="btn-change-admin-pass">${txt("Đổi mật khẩu Admin", "Change Admin Password")}</button>
+            </div>
+
+            <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;align-items:center;justify-content:space-between">
+              <div>
+                <strong>${txt("Open API Key", "Open API Key")}</strong>
+                <div style="font-size:12px;color:var(--text-muted)">${txt("Cho phép tự động hóa qua REST API", "Allow automation via REST API")}</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="tog-set-api" ${s.apiKeyEnabled ? "checked" : ""} />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            ${s.apiKeyEnabled ? `
+              <div style="display:flex;gap:8px;align-items:center">
+                <input type="text" class="form-control mono" readonly value="${esc(s.apiKey)}" />
+                <button type="button" class="btn btn-xs btn-outline" id="btn-copy-apikey">${t("common.copy")}</button>
+              </div>
+            ` : ""}
+          </div>
+        </div>
       </div>
     `;
   }
@@ -2294,6 +3028,597 @@
         renderMain();
       };
     });
+
+    // Dashboard Memo (auto-save to localStorage)
+    const memoEl = document.getElementById("dashboard-memo");
+    if (memoEl) {
+      memoEl.addEventListener("input", (e) => {
+        state.memoText = e.target.value;
+        if (typeof localStorage !== "undefined") {
+          localStorage.setItem("vbc_panel_memo", state.memoText);
+        }
+      });
+    }
+
+    // Files: Upload, Zip/Unzip, Recycle Bin
+    const btnUploadFile = document.getElementById("btn-upload-file");
+    if (btnUploadFile) {
+      btnUploadFile.onclick = () => {
+        openModal({
+          title: txt("Tải tệp lên thư mục hiện tại", "Upload File to Current Path"),
+          bodyHtml: `
+            <div class="form-group">
+              <label class="form-label">${txt("Tên tệp", "File Name")}</label>
+              <input type="text" id="up-file-name" class="form-control mono" value="app-bundle.tar.gz" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">${txt("Dung lượng giả lập", "Simulated Size")}</label>
+              <input type="text" id="up-file-size" class="form-control mono" value="2.4 MB" />
+            </div>
+          `,
+          footerHtml: `
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-modal-cancel">${t("common.cancel")}</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btn-do-upload">${txt("Tải lên ngay", "Upload Now")}</button>
+          `
+        });
+        document.getElementById("btn-modal-cancel").onclick = closeModal;
+        document.getElementById("btn-do-upload").onclick = async () => {
+          const name = (document.getElementById("up-file-name").value || "").trim();
+          const size = (document.getElementById("up-file-size").value || "1.0 KB").trim();
+          if (!name) return;
+          const list = state.fileSystem.entries[state.fileSystem.currentPath];
+          list.push({ name, type: "file", perms: "0640", owner: "vbc_example", size, content: "" });
+          await appendAuditEvent("vbcadmin", "FILE_UPLOAD", `${state.fileSystem.currentPath}/${name}`);
+          closeModal();
+          renderMain();
+          showToast(`${txt("Đã tải lên", "Uploaded")}: ${name}`, "ok");
+        };
+      };
+    }
+    const btnRecycleBin = document.getElementById("btn-recycle-bin");
+    if (btnRecycleBin) {
+      btnRecycleBin.onclick = () => {
+        const rows = state.recycleBin.length
+          ? state.recycleBin.map((r) => `
+              <tr>
+                <td class="mono"><strong>${esc(r.name)}</strong></td>
+                <td class="mono">${esc(r.origPath)}</td>
+                <td class="mono">${esc(r.size)}</td>
+                <td><button type="button" class="btn btn-xs btn-outline" data-restore-rb="${esc(r.id)}">${t("common.restore")}</button></td>
+              </tr>
+            `).join("")
+          : `<tr><td colspan="4" style="text-align:center;color:var(--text-dim)">${txt("Thùng rác trống", "Recycle Bin is empty")}</td></tr>`;
+        openModal({
+          title: txt("Thùng rác (Recycle Bin)", "Recycle Bin"),
+          bodyHtml: `<div class="table-wrap"><table><thead><tr><th>File</th><th>Path</th><th>Size</th><th>${t("common.actions")}</th></tr></thead><tbody>${rows}</tbody></table></div>`,
+          footerHtml: `<button type="button" class="btn btn-sm btn-primary" id="btn-modal-cancel">${t("common.close")}</button>`
+        });
+        document.getElementById("btn-modal-cancel").onclick = closeModal;
+        document.querySelectorAll("[data-restore-rb]").forEach((b) => {
+          b.onclick = () => {
+            const idx = state.recycleBin.findIndex((x) => x.id === b.dataset.restoreRb);
+            if (idx >= 0) {
+              const item = state.recycleBin.splice(idx, 1)[0];
+              const targetList = state.fileSystem.entries[item.origPath] || state.fileSystem.entries["/var/www/example.vn"];
+              targetList.push({ name: item.name, type: "file", perms: "0640", owner: "vbc_example", size: item.size, content: "" });
+              closeModal();
+              renderMain();
+              showToast(`${txt("Đã khôi phục", "Restored")}: ${item.name}`, "ok");
+            }
+          };
+        });
+      };
+    }
+    document.querySelectorAll("[data-zip-file]").forEach((btn) => {
+      btn.onclick = () => {
+        const list = state.fileSystem.entries[state.fileSystem.currentPath];
+        const zipName = `${btn.dataset.zipFile}.zip`;
+        list.push({ name: zipName, type: "file", perms: "0640", owner: "vbc_example", size: "18.2 KB", content: "" });
+        renderMain();
+        showToast(`${txt("Đã nén", "Compressed")}: ${zipName}`, "ok");
+      };
+    });
+    document.querySelectorAll("[data-unzip-file]").forEach((btn) => {
+      btn.onclick = () => {
+        const list = state.fileSystem.entries[state.fileSystem.currentPath];
+        const base = btn.dataset.unzipFile.replace(/\.zip$/i, "");
+        list.push({ name: base, type: "dir", perms: "0750", owner: "vbc_example", size: "4.0 KB" });
+        state.fileSystem.entries[`${state.fileSystem.currentPath}/${base}`] = [];
+        renderMain();
+        showToast(`${txt("Đã giải nén", "Extracted")}: ${base}/`, "ok");
+      };
+    });
+    document.querySelectorAll("[data-trash-file]").forEach((btn) => {
+      btn.onclick = () => {
+        const list = state.fileSystem.entries[state.fileSystem.currentPath];
+        const idx = list.findIndex((f) => f.name === btn.dataset.trashFile);
+        if (idx >= 0) {
+          const removed = list.splice(idx, 1)[0];
+          state.recycleBin.unshift({
+            id: `rb-${Date.now()}`,
+            name: removed.name,
+            origPath: state.fileSystem.currentPath,
+            size: removed.size || "4.0 KB",
+            deletedAt: new Date().toISOString().slice(0, 16) + " UTC"
+          });
+          renderMain();
+          showToast(`${txt("Đã chuyển vào Thùng rác", "Moved to Recycle Bin")}: ${removed.name}`, "warn");
+        }
+      };
+    });
+
+    // WP Toolkit
+    const btnWpInstall = document.getElementById("btn-wp-install");
+    if (btnWpInstall) {
+      btnWpInstall.onclick = () => {
+        openModal({
+          title: txt("Cài đặt WordPress 1-Click", "1-Click WordPress Install"),
+          bodyHtml: `
+            <div class="form-group">
+              <label class="form-label">${txt("Tên miền", "Domain")}</label>
+              <input type="text" id="wp-new-domain" class="form-control" value="blog.example.vn" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">PHP Runtime</label>
+              <select id="wp-new-php" class="form-control"><option>PHP 8.3</option><option>PHP 8.2</option></select>
+            </div>
+          `,
+          footerHtml: `
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-modal-cancel">${t("common.cancel")}</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btn-do-wp-install">${txt("Cài đặt ngay", "Install Now")}</button>
+          `
+        });
+        document.getElementById("btn-modal-cancel").onclick = closeModal;
+        document.getElementById("btn-do-wp-install").onclick = async () => {
+          const domain = (document.getElementById("wp-new-domain").value || "").trim();
+          const php = document.getElementById("wp-new-php").value;
+          if (!domain) return;
+          state.wpSites.push({
+            id: `wp-${Date.now()}`,
+            domain,
+            version: "6.7.1",
+            php,
+            adminUser: "wp_admin",
+            xmlrpcBlocked: true,
+            loginProtected: true,
+            editLocked: true,
+            redisCache: true,
+            autoUpdate: true,
+            plugins: [{ name: "Redis Object Cache", ver: "2.5.4", active: true, updateAvail: false }]
+          });
+          await appendAuditEvent("vbcadmin", "WP_1CLICK_INSTALL", domain);
+          closeModal();
+          renderMain();
+          showToast(`WordPress 6.7.1: ${domain} ${txt("đã cài xong!", "installed!")}`, "ok");
+        };
+      };
+    }
+    document.querySelectorAll("[data-wp-sso]").forEach((btn) => {
+      btn.onclick = () => showToast(`${txt("Đã tạo phiên SSO wp-admin cho", "WP-Admin SSO token issued for")} ${btn.dataset.wpSso}`, "ok");
+    });
+    document.querySelectorAll("[data-wp-sec]").forEach((chk) => {
+      chk.onchange = () => {
+        const [id, key] = chk.dataset.wpSec.split(":");
+        const site = state.wpSites.find((s) => s.id === id);
+        if (site) {
+          site[key] = chk.checked;
+          showToast(`${site.domain}: ${key} = ${chk.checked}`, "ok");
+        }
+      };
+    });
+    document.querySelectorAll("[data-wp-upd-plugin]").forEach((btn) => {
+      btn.onclick = () => {
+        const [id, idx] = btn.dataset.wpUpdPlugin.split(":");
+        const site = state.wpSites.find((s) => s.id === id);
+        if (site && site.plugins[idx]) {
+          site.plugins[idx].updateAvail = false;
+          site.plugins[idx].ver = "24.0";
+          renderMain();
+          showToast(`${site.plugins[idx].name}: ${txt("Đã cập nhật!", "Updated!")}`, "ok");
+        }
+      };
+    });
+    document.querySelectorAll("[data-wp-tog-plugin]").forEach((btn) => {
+      btn.onclick = () => {
+        const [id, idx] = btn.dataset.wpTogPlugin.split(":");
+        const site = state.wpSites.find((s) => s.id === id);
+        if (site && site.plugins[idx]) {
+          site.plugins[idx].active = !site.plugins[idx].active;
+          renderMain();
+        }
+      };
+    });
+
+    // FTP
+    const btnFtpSavePort = document.getElementById("btn-ftp-save-port");
+    if (btnFtpSavePort) {
+      btnFtpSavePort.onclick = () => {
+        const p = Number(document.getElementById("ftp-port-input").value) || 21;
+        state.ftp.port = p;
+        showToast(`${txt("Đã lưu cổng FTP:", "Saved FTP Port:")} ${p}`, "ok");
+      };
+    }
+    const btnFtpNew = document.getElementById("btn-ftp-new");
+    if (btnFtpNew) {
+      btnFtpNew.onclick = () => {
+        openModal({
+          title: txt("Tạo tài khoản FTP mới", "Create FTP Account"),
+          bodyHtml: `
+            <div class="form-group">
+              <label class="form-label">Username</label>
+              <input type="text" id="ftp-new-user" class="form-control mono" value="ftp_media" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Chroot Path</label>
+              <input type="text" id="ftp-new-root" class="form-control mono" value="/var/www/example.vn/public" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Quota (MB)</label>
+              <input type="number" id="ftp-new-quota" class="form-control mono" value="1024" />
+            </div>
+          `,
+          footerHtml: `
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-modal-cancel">${t("common.cancel")}</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btn-do-ftp-new">${t("common.create")}</button>
+          `
+        });
+        document.getElementById("btn-modal-cancel").onclick = closeModal;
+        document.getElementById("btn-do-ftp-new").onclick = async () => {
+          const user = (document.getElementById("ftp-new-user").value || "").trim();
+          const root = (document.getElementById("ftp-new-root").value || "").trim();
+          const quotaMb = Number(document.getElementById("ftp-new-quota").value) || 1024;
+          if (!user) return;
+          state.ftp.accounts.push({ id: `ftp-${Date.now()}`, user, root, quotaMb, usedMb: 0, status: "active" });
+          await appendAuditEvent("vbcadmin", "FTP_CREATE", user);
+          closeModal();
+          renderMain();
+          showToast(`${txt("Đã tạo FTP:", "Created FTP:")} ${user}`, "ok");
+        };
+      };
+    }
+    document.querySelectorAll("[data-ftp-edit]").forEach((btn) => {
+      btn.onclick = () => {
+        const acc = state.ftp.accounts.find((a) => a.id === btn.dataset.ftpEdit);
+        if (!acc) return;
+        openModal({
+          title: `${txt("Cập nhật FTP", "Update FTP")}: ${acc.user}`,
+          bodyHtml: `
+            <div class="form-group">
+              <label class="form-label">${txt("Mật khẩu mới (CSPRNG)", "New Password (CSPRNG)")}</label>
+              <input type="text" id="ftp-edit-pass" class="form-control mono" value="${esc(generateCsprngPassword(20))}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Quota (MB)</label>
+              <input type="number" id="ftp-edit-quota" class="form-control mono" value="${acc.quotaMb}" />
+            </div>
+          `,
+          footerHtml: `
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-modal-cancel">${t("common.cancel")}</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btn-do-ftp-edit">${t("common.save")}</button>
+          `
+        });
+        document.getElementById("btn-modal-cancel").onclick = closeModal;
+        document.getElementById("btn-do-ftp-edit").onclick = () => {
+          acc.quotaMb = Number(document.getElementById("ftp-edit-quota").value) || acc.quotaMb;
+          closeModal();
+          renderMain();
+          showToast(`${acc.user}: ${txt("Đã cập nhật mật khẩu & quota!", "Password & quota updated!")}`, "ok");
+        };
+      };
+    });
+    document.querySelectorAll("[data-ftp-del]").forEach((btn) => {
+      btn.onclick = () => {
+        state.ftp.accounts = state.ftp.accounts.filter((a) => a.id !== btn.dataset.ftpDel);
+        renderMain();
+        showToast(txt("Đã xóa tài khoản FTP!", "FTP account deleted!"), "warn");
+      };
+    });
+
+    // Monitor
+    document.querySelectorAll("[data-mon-range]").forEach((btn) => {
+      btn.onclick = () => {
+        state.monitor.range = btn.dataset.monRange;
+        renderMain();
+      };
+    });
+    const togMonRet = document.getElementById("tog-mon-retention");
+    if (togMonRet) {
+      togMonRet.onchange = () => {
+        state.monitor.saveHistory = togMonRet.checked;
+        showToast(txt("Đã cập nhật cấu hình lưu lịch sử!", "Updated monitoring retention!"), "ok");
+      };
+    }
+    document.querySelectorAll("[data-kill-pid]").forEach((btn) => {
+      btn.onclick = () => {
+        const pid = Number(btn.dataset.killPid);
+        state.monitor.processes = state.monitor.processes.filter((p) => p.pid !== pid);
+        renderMain();
+        showToast(`PID ${pid}: ${txt("Đã kết thúc tiến trình", "Process terminated")}`, "warn");
+      };
+    });
+
+    // WAF
+    document.querySelectorAll("[data-waf-rule]").forEach((chk) => {
+      chk.onchange = () => {
+        const r = state.waf.rules.find((x) => x.id === chk.dataset.wafRule);
+        if (r) r.enabled = chk.checked;
+      };
+    });
+    const togWafCf = document.getElementById("tog-waf-cflock");
+    if (togWafCf) {
+      togWafCf.onchange = () => { state.security.cfOriginLock = togWafCf.checked; };
+    }
+    const btnBanIp = document.getElementById("btn-waf-ban-ip");
+    if (btnBanIp) {
+      btnBanIp.onclick = () => {
+        const ip = (document.getElementById("waf-ip-input").value || "").trim();
+        if (!ip) return;
+        if (!state.waf.ipBlacklist.includes(ip)) state.waf.ipBlacklist.push(ip);
+        renderMain();
+        showToast(`${txt("Đã chặn IP:", "Banned IP:")} ${ip}`, "warn");
+      };
+    }
+    const btnAllowIp = document.getElementById("btn-waf-allow-ip");
+    if (btnAllowIp) {
+      btnAllowIp.onclick = () => {
+        const ip = (document.getElementById("waf-ip-input").value || "").trim();
+        if (!ip) return;
+        if (!state.waf.ipWhitelist.includes(ip)) state.waf.ipWhitelist.push(ip);
+        renderMain();
+        showToast(`${txt("Đã thêm Whitelist:", "Whitelisted IP:")} ${ip}`, "ok");
+      };
+    }
+    document.querySelectorAll("[data-waf-del-ban]").forEach((btn) => {
+      btn.onclick = () => {
+        state.waf.ipBlacklist = state.waf.ipBlacklist.filter((x) => x !== btn.dataset.wafDelBan);
+        renderMain();
+      };
+    });
+    document.querySelectorAll("[data-waf-del-allow]").forEach((btn) => {
+      btn.onclick = () => {
+        state.waf.ipWhitelist = state.waf.ipWhitelist.filter((x) => x !== btn.dataset.wafDelAllow);
+        renderMain();
+      };
+    });
+
+    // Mail Server
+    const btnMailNew = document.getElementById("btn-mail-new");
+    if (btnMailNew) {
+      btnMailNew.onclick = () => {
+        openModal({
+          title: txt("Tạo Hộp thư Email mới", "Create New Mailbox"),
+          bodyHtml: `
+            <div class="form-group">
+              <label class="form-label">Email</label>
+              <input type="text" id="mail-new-addr" class="form-control mono" value="sales@example.vn" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Quota (MB)</label>
+              <input type="number" id="mail-new-quota" class="form-control mono" value="2048" />
+            </div>
+          `,
+          footerHtml: `
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-modal-cancel">${t("common.cancel")}</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btn-do-mail-new">${t("common.create")}</button>
+          `
+        });
+        document.getElementById("btn-modal-cancel").onclick = closeModal;
+        document.getElementById("btn-do-mail-new").onclick = async () => {
+          const email = (document.getElementById("mail-new-addr").value || "").trim();
+          const quotaMb = Number(document.getElementById("mail-new-quota").value) || 1024;
+          if (!email) return;
+          state.mail.mailboxes.push({ id: `mb-${Date.now()}`, email, quotaMb, usedMb: 0, status: "active" });
+          await appendAuditEvent("vbcadmin", "MAILBOX_CREATE", email);
+          closeModal();
+          renderMain();
+          showToast(`${txt("Đã tạo hộp thư:", "Created mailbox:")} ${email}`, "ok");
+        };
+      };
+    }
+    const btnMailDns = document.getElementById("btn-mail-dns");
+    if (btnMailDns) {
+      btnMailDns.onclick = () => {
+        const d = state.mail.dnsRecords;
+        openModal({
+          title: txt("Kiểm tra & Xem MX / SPF / DKIM / DMARC", "Inspect MX / SPF / DKIM / DMARC"),
+          bodyHtml: `
+            <div style="display:flex;flex-direction:column;gap:10px">
+              ${[["MX", d.mx], ["SPF", d.spf], ["DKIM", d.dkim], ["DMARC", d.dmarc]].map(([k, val]) => `
+                <div class="card" style="padding:10px 12px">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+                    <span class="dns-badge">${k}</span>
+                    <button type="button" class="btn btn-xs btn-outline" data-copy-val="${esc(val)}">${t("common.copy")}</button>
+                  </div>
+                  <div class="mono" style="font-size:11.5px;word-break:break-all">${esc(val)}</div>
+                </div>
+              `).join("")}
+            </div>
+          `,
+          footerHtml: `<button type="button" class="btn btn-sm btn-primary" id="btn-modal-cancel">${t("common.close")}</button>`
+        });
+        document.getElementById("btn-modal-cancel").onclick = closeModal;
+        document.querySelectorAll("[data-copy-val]").forEach((b) => {
+          b.onclick = () => copyText(b.dataset.copyVal);
+        });
+      };
+    }
+    const btnMailTest = document.getElementById("btn-mail-test");
+    if (btnMailTest) {
+      btnMailTest.onclick = () => showToast(txt("Đã gửi email kiểm thử qua Postfix (TLS + DKIM)!", "Test email dispatched via Postfix (TLS + DKIM)!"), "ok");
+    }
+    document.querySelectorAll("[data-del-mailbox]").forEach((btn) => {
+      btn.onclick = () => {
+        state.mail.mailboxes = state.mail.mailboxes.filter((m) => m.id !== btn.dataset.delMailbox);
+        renderMain();
+        showToast(txt("Đã xóa hộp thư!", "Mailbox deleted!"), "warn");
+      };
+    });
+
+    // Domains & DNS
+    const dnsDomSel = document.getElementById("dns-domain-select");
+    if (dnsDomSel) {
+      dnsDomSel.onchange = (e) => {
+        state.domains.selectedDomain = e.target.value;
+        renderMain();
+      };
+    }
+    const btnDnsAdd = document.getElementById("btn-dns-add");
+    if (btnDnsAdd) {
+      btnDnsAdd.onclick = () => {
+        openModal({
+          title: `${txt("Thêm bản ghi DNS", "Add DNS Record")} (${state.domains.selectedDomain})`,
+          bodyHtml: `
+            <div class="form-group">
+              <label class="form-label">Type</label>
+              <select id="dns-new-type" class="form-control"><option>A</option><option>AAAA</option><option>CNAME</option><option>MX</option><option>TXT</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Name</label>
+              <input type="text" id="dns-new-name" class="form-control mono" value="api" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Value</label>
+              <input type="text" id="dns-new-val" class="form-control mono" value="198.51.100.10" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">TTL</label>
+              <input type="number" id="dns-new-ttl" class="form-control mono" value="300" />
+            </div>
+          `,
+          footerHtml: `
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-modal-cancel">${t("common.cancel")}</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btn-do-dns-add">${t("common.create")}</button>
+          `
+        });
+        document.getElementById("btn-modal-cancel").onclick = closeModal;
+        document.getElementById("btn-do-dns-add").onclick = () => {
+          const type = document.getElementById("dns-new-type").value;
+          const name = (document.getElementById("dns-new-name").value || "@").trim();
+          const value = (document.getElementById("dns-new-val").value || "").trim();
+          const ttl = Number(document.getElementById("dns-new-ttl").value) || 300;
+          if (!value) return;
+          const list = state.domains.recordsByDomain[state.domains.selectedDomain];
+          list.push({ id: `dns-${Date.now()}`, type, name, value, ttl, proxied: type === "A" || type === "CNAME" });
+          closeModal();
+          renderMain();
+          showToast(`${txt("Đã thêm bản ghi", "Added DNS record")}: ${type} ${name}`, "ok");
+        };
+      };
+    }
+    document.querySelectorAll("[data-dns-proxy]").forEach((chk) => {
+      chk.onchange = () => {
+        const list = state.domains.recordsByDomain[state.domains.selectedDomain] || [];
+        const rec = list.find((r) => r.id === chk.dataset.dnsProxy);
+        if (rec) rec.proxied = chk.checked;
+      };
+    });
+    document.querySelectorAll("[data-dns-del]").forEach((btn) => {
+      btn.onclick = () => {
+        const dom = state.domains.selectedDomain;
+        state.domains.recordsByDomain[dom] = state.domains.recordsByDomain[dom].filter((r) => r.id !== btn.dataset.dnsDel);
+        renderMain();
+      };
+    });
+
+    // App Store
+    const appSearch = document.getElementById("appstore-search");
+    if (appSearch) {
+      appSearch.oninput = (e) => {
+        state.appStoreSearch = e.target.value;
+        renderMain();
+        const nextInp = document.getElementById("appstore-search");
+        if (nextInp) {
+          nextInp.focus();
+          nextInp.setSelectionRange(nextInp.value.length, nextInp.value.length);
+        }
+      };
+    }
+    document.querySelectorAll("[data-app-cat]").forEach((btn) => {
+      btn.onclick = () => {
+        state.appStoreCategory = btn.dataset.appCat;
+        renderMain();
+      };
+    });
+    document.querySelectorAll("[data-app-config]").forEach((btn) => {
+      btn.onclick = () => {
+        const app = state.appStore.find((a) => a.id === btn.dataset.appConfig);
+        if (app) showToast(`${app.name} v${app.ver}: ${txt("Cấu hình mặc định đang hoạt động tối ưu.", "Default hardened config active.")}`, "ok");
+      };
+    });
+    document.querySelectorAll("[data-app-uninstall]").forEach((btn) => {
+      btn.onclick = async () => {
+        const app = state.appStore.find((a) => a.id === btn.dataset.appUninstall);
+        if (!app) return;
+        app.installed = false;
+        await appendAuditEvent("vbcadmin", "APP_UNINSTALL", app.name);
+        renderMain();
+        showToast(`${app.name}: ${txt("Đã gỡ cài đặt", "Uninstalled")}`, "warn");
+      };
+    });
+
+    // Panel Settings
+    const btnSaveSet = document.getElementById("btn-save-settings");
+    if (btnSaveSet) {
+      btnSaveSet.onclick = async () => {
+        state.panelSettings.alias = document.getElementById("set-alias").value.trim() || state.panelSettings.alias;
+        state.panelSettings.port = Number(document.getElementById("set-port").value) || 8443;
+        state.panelSettings.entrance = document.getElementById("set-entrance").value.trim() || "/vbc-9f4a2c";
+        state.panelSettings.ipWhitelist = document.getElementById("set-ip-whitelist").value.trim();
+        state.panelSettings.sessionTimeoutMin = Number(document.getElementById("set-timeout").value) || 30;
+        await appendAuditEvent("vbcadmin", "SETTINGS_UPDATE", `port:${state.panelSettings.port}`);
+        showToast(txt("Đã lưu cài đặt Panel!", "Panel settings saved!"), "ok");
+      };
+    }
+    const btnRotateEnt = document.getElementById("btn-rotate-entrance");
+    if (btnRotateEnt) {
+      btnRotateEnt.onclick = () => {
+        const rand = Math.random().toString(16).slice(2, 8);
+        state.panelSettings.entrance = `/vbc-${rand}`;
+        renderMain();
+        showToast(`${txt("Đã xoay vòng đường dẫn ẩn:", "Rotated Stealth Entrance:")} ${state.panelSettings.entrance}`, "ok");
+      };
+    }
+    const togSetTotp = document.getElementById("tog-set-totp");
+    if (togSetTotp) {
+      togSetTotp.onchange = () => {
+        state.panelSettings.totpEnabled = togSetTotp.checked;
+        renderMain();
+      };
+    }
+    const togSetApi = document.getElementById("tog-set-api");
+    if (togSetApi) {
+      togSetApi.onchange = () => {
+        state.panelSettings.apiKeyEnabled = togSetApi.checked;
+        renderMain();
+      };
+    }
+    const btnCopyApiKey = document.getElementById("btn-copy-apikey");
+    if (btnCopyApiKey) {
+      btnCopyApiKey.onclick = () => copyText(state.panelSettings.apiKey);
+    }
+    const btnChgPass = document.getElementById("btn-change-admin-pass");
+    if (btnChgPass) {
+      btnChgPass.onclick = () => {
+        openModal({
+          title: txt("Đổi mật khẩu Admin", "Change Admin Password"),
+          bodyHtml: `
+            <div class="form-group">
+              <label class="form-label">${txt("Mật khẩu mới (CSPRNG)", "New Password (CSPRNG)")}</label>
+              <input type="text" id="set-new-pass" class="form-control mono" value="${esc(generateCsprngPassword(24))}" />
+            </div>
+          `,
+          footerHtml: `
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-modal-cancel">${t("common.cancel")}</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btn-do-chg-pass">${t("common.save")}</button>
+          `
+        });
+        document.getElementById("btn-modal-cancel").onclick = closeModal;
+        document.getElementById("btn-do-chg-pass").onclick = () => {
+          closeModal();
+          showToast(txt("Đã cập nhật mật khẩu Admin!", "Admin password updated!"), "ok");
+        };
+      };
+    }
   }
 
   // =========================================================================
@@ -2476,6 +3801,36 @@
       document.getElementById("sidebar").classList.remove("open");
     };
 
+    const toggleSidebarRail = () => {
+      state.sidebarRail = !state.sidebarRail;
+      if (typeof localStorage !== "undefined") {
+        localStorage.setItem("vbc_sidebar_rail", state.sidebarRail ? "1" : "0");
+      }
+      hideRailTooltip();
+      syncChrome();
+    };
+    const btnCollapseSidebar = document.getElementById("btn-collapse-sidebar");
+    if (btnCollapseSidebar) btnCollapseSidebar.onclick = toggleSidebarRail;
+    const btnRailBottom = document.getElementById("btn-rail-bottom");
+    if (btnRailBottom) btnRailBottom.onclick = toggleSidebarRail;
+
+    const btnRailSearch = document.getElementById("btn-rail-search");
+    if (btnRailSearch) {
+      btnRailSearch.onclick = () => {
+        state.sidebarRail = false;
+        if (typeof localStorage !== "undefined") {
+          localStorage.setItem("vbc_sidebar_rail", "0");
+        }
+        hideRailTooltip();
+        syncChrome();
+        const inp = document.getElementById("sidebar-search");
+        if (inp) {
+          inp.focus();
+          inp.select();
+        }
+      };
+    }
+
     const sidebarSearch = document.getElementById("sidebar-search");
     if (sidebarSearch) {
       sidebarSearch.addEventListener("input", (e) => {
@@ -2552,7 +3907,10 @@
         if (state.metrics.netHistory.length > 12) state.metrics.netHistory.shift();
       }
       if (state.activeModule === "dashboard") {
-        renderMain();
+        const activeEl = document.activeElement;
+        if (!activeEl || activeEl.id !== "dashboard-memo") {
+          renderMain();
+        }
       }
     }, 3500);
   }

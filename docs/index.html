@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="VBC Panel - Zero-Trust Bilingual VPS Control Panel with WAF, Dead-Man's Switch, Hash-Chained Audit Trail, and AI SysAdmin Copilot." />
   <title>VBC Panel - Zero-Trust VPS Control Panel</title>
-  <link rel="stylesheet" href="assets/styles.css?v=1.0.3" />
+  <link rel="stylesheet" href="assets/styles.css?v=1.1.0" />
 </head>
 <body>
   <!-- Top Installer Banner (Visible in Demo Mode) -->
@@ -41,6 +41,9 @@
             <span class="brand-sub">Zero-Trust v2.6</span>
           </div>
         </div>
+        <button type="button" id="btn-collapse-sidebar" class="icon-btn desktop-only" title="Thu gọn thanh bên" aria-label="Toggle Sidebar">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
         <button type="button" id="btn-close-sidebar" class="icon-btn mobile-only" aria-label="Close Menu">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>
@@ -51,11 +54,23 @@
         <span id="sidebar-active-node">VPS-HN-01 (198.51.100.10)</span>
       </div>
 
-      <div class="sidebar-search-wrap"><input type="search" id="sidebar-search" class="sidebar-search" placeholder="Tìm kiếm (Ctrl+K)" aria-label="Tìm kiếm chức năng" /></div>
+      <div class="sidebar-search-wrap">
+        <button type="button" id="btn-rail-search" class="icon-btn rail-search-btn" title="Tìm kiếm (Ctrl+K)" aria-label="Search Modules">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+        <input type="search" id="sidebar-search" class="sidebar-search sidebar-search-input" placeholder="Tìm kiếm (Ctrl+K)" aria-label="Tìm kiếm chức năng" />
+      </div>
 
       <nav class="sidebar-nav" id="sidebar-nav" aria-label="Modules">
         <!-- Populated dynamically by app.js for crisp i18n -->
       </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" id="btn-rail-bottom" class="rail-bottom-btn" aria-label="Toggle Sidebar Rail">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          <span class="rail-bottom-label" data-i18n="nav.collapse">Thu gọn</span>
+        </button>
+      </div>
     </aside>
 
     <!-- Main Column -->
@@ -169,6 +184,9 @@
   <!-- Toast Root -->
   <div id="toast-root" class="toast-root" aria-live="polite"></div>
 
-  <script src="assets/app.js?v=1.0.3"></script>
+  <!-- Floating Rail Tooltip -->
+  <div id="rail-tooltip" class="rail-tooltip hidden" role="tooltip"></div>
+
+  <script src="assets/app.js?v=1.1.0"></script>
 </body>
 </html>

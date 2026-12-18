@@ -41,21 +41,30 @@ bash install.sh --dry-run
 
 ---
 
-## 12 Management Modules + AI Copilot
+## 20 Management Modules (Collapsible Icon-Rail Sidebar)
+
+Navigate all 20 modules seamlessly via the **Collapsible Icon-Rail Sidebar** (`v1.1.0`) with instant bilingual EN/VI switching:
 
 1. **System Overview & Live Telemetry / Giám sát hệ thống:** Real-time CPU, RAM, disk, load average, uptime, and security score.
 2. **Websites & Staging Clone / Quản lý Website & Staging:** Isolated per-site Linux users, Nginx vhosts, 1-click staging clone (`staging.example.vn`), tamper-proof lock, and Git webhook tokens.
-3. **SSL / TLS Automation / Chứng chỉ SSL:** Automated Let's Encrypt issuance & renewal tracking with HSTS/TLS 1.3 profiles.
-4. **Databases / Cơ sở dữ liệu:** PostgreSQL, MySQL/MariaDB, and Redis provisioning with least-privilege credentials.
-5. **Jailed File Manager / Quản lý tệp tin:** Path-traversal-proof file browser jailed strictly to authorized web roots.
-6. **Docker & Compose Manager / Quản lý Docker:** Container lifecycle (`start`, `stop`, `restart`, `logs`), resource stats, and image hygiene.
-7. **8-Layer Security & WAF / Bảo mật & Tường lửa:** UFW zero-lockout rules, Fail2ban / IP jail, FIM webshell scanner, and Dead-Man's Switch.
-8. **Web Terminal + Command Safety Guard / Terminal an toàn:** Interactive shell execution with built-in guard blocking destructive commands (`rm -rf /`, `mkfs`, fork bombs, `dd`, SSH lockout, vault reads).
-9. **3-2-1 Encrypted Backups / Sao lưu 3-2-1:** AES-256-GCM encrypted archives with local + offsite S3/remote targets and retention policies.
-10. **Cron & Task Scheduler / Lập lịch Cron:** Managed background jobs with execution history.
-11. **Multi-Node Fleet & Alerts / Quản lý Multi-Node & Cảnh báo:** Multi-VPS inventory (`198.51.100.10`, `203.0.113.20`) with Telegram / Zalo OA / Webhook alert testing.
-12. **Tamper-Evident Audit Log / Nhật ký Hash-Chain:** Immutable SHA-256 chained audit trail with `/api/v1/audit/verify`.
-13. **AI SysAdmin Copilot / Trợ lý AI:** Bilingual EN/VI troubleshooting, Nginx/Docker/UFW diagnostics, and optional live Gemini/OpenAI-compatible endpoint integration.
+3. **WP Toolkit / Quản lý WordPress:** 1-click WordPress installer with security hardening flags (`block_xmlrpc`, `hide_login`, `disable_file_edit`, `redis_cache`, `auto_update`).
+4. **SSL / TLS Automation / Chứng chỉ SSL:** Automated Let's Encrypt issuance & renewal tracking with HSTS/TLS 1.3 profiles.
+5. **Databases / Cơ sở dữ liệu:** PostgreSQL, MySQL/MariaDB, and Redis provisioning with least-privilege credentials.
+6. **Jailed File Manager / Quản lý tệp tin:** Path-traversal-proof file browser jailed strictly to authorized web roots.
+7. **FTP Manager / Quản lý FTP:** Isolated FTP accounts with chroot jails, storage quotas, and custom port bindings.
+8. **Docker & Compose Manager / Quản lý Docker:** Container lifecycle (`start`, `stop`, `restart`, `logs`), resource stats, and image hygiene.
+9. **Resource Monitor / Giám sát tài nguyên:** Historical CPU/RAM/Disk/Network series, live process table, and process kill control.
+10. **8-Layer Security & Dead-Man's Switch / Bảo mật 8 lớp:** UFW zero-lockout rules, Fail2ban / IP jail, FIM webshell scanner, and 60s Dead-Man's Switch.
+11. **Web Application Firewall (WAF) / Tường lửa ứng dụng:** Real-time L7 attack stats, SQLi/XSS/CC/Bot toggles, and IP Blacklist/Whitelist management.
+12. **Mail Server / Máy chủ Mail:** Mailbox provisioning, Postfix/Dovecot/Rspamd health checks, MX/SPF/DKIM/DMARC records, and test email dispatch.
+13. **Domains & DNS Manager / Tên miền & DNS:** DNS zone management with A/AAAA/CNAME/MX/TXT records and Cloudflare proxy toggle.
+14. **Web Terminal + Command Safety Guard / Terminal an toàn:** Interactive shell execution with built-in guard blocking destructive commands (`rm -rf /`, `mkfs`, fork bombs, `dd`, SSH lockout, vault reads).
+15. **3-2-1 Encrypted Backups / Sao lưu 3-2-1:** AES-256-GCM encrypted archives with local + offsite S3/remote targets and retention policies.
+16. **Cron & Task Scheduler / Lập lịch Cron:** Managed background jobs with execution history.
+17. **Multi-Node Fleet & Alerts / Quản lý Multi-Node & Cảnh báo:** Multi-VPS inventory (`198.51.100.10`, `203.0.113.20`) with Telegram / Zalo OA / Webhook alert testing.
+18. **App Store / Kho ứng dụng:** 1-click install, configure, and uninstall for Nginx WAF, Redis, Node.js LTS, and PostgreSQL packages.
+19. **Tamper-Evident Audit Log / Nhật ký Hash-Chain:** Immutable SHA-256 chained audit trail with `/api/v1/audit/verify`.
+20. **Panel Settings & AI SysAdmin Copilot / Cài đặt & Trợ lý AI:** Panel alias, port, stealth entrance rotation, IP whitelist, session timeout, 2FA/Open API toggles, plus bilingual EN/VI AI Copilot.
 
 ---
 

@@ -206,7 +206,7 @@ export function createVbcServer(options = {}) {
   } else {
     state = {
       panel: {
-        version: "1.0.0",
+        version: "1.1.0",
         secret_entrance: secretEntrance,
         stealth_strict: stealthStrict,
         allow_remote_console: allowRemoteConsole,
@@ -257,8 +257,147 @@ export function createVbcServer(options = {}) {
         fim_status: "clean",
       },
     };
-    fs.writeFileSync(statePath, JSON.stringify(state, null, 2));
   }
+
+  function ensureDefaultCollections() {
+    let changed = false;
+    if (!state.panel) state.panel = {};
+    if (state.panel.version !== "1.1.0") {
+      state.panel.version = "1.1.0";
+      changed = true;
+    }
+    if (!Array.isArray(state.wp)) {
+      state.wp = [
+        {
+          id: "wp-1",
+          domain: "example.vn",
+          version: "6.7.2",
+          php_version: "8.3",
+          admin_user: "vbc_wp_admin",
+          db_name: "wp_example_vn",
+          status: "active",
+          hardening: {
+            block_xmlrpc: true,
+            hide_login: true,
+            disable_file_edit: true,
+            redis_cache: true,
+            auto_update: true,
+          },
+          created_at: new Date().toISOString(),
+        },
+      ];
+      changed = true;
+    }
+    if (!Array.isArray(state.ftp)) {
+      state.ftp = [
+        {
+          id: "ftp-1",
+          username: "ftp_example",
+          chroot: "/var/www/example.vn",
+          quota_mb: 5120,
+          port: 21,
+          status: "active",
+          created_at: new Date().toISOString(),
+        },
+      ];
+      changed = true;
+    }
+    if (!state.monitor) {
+      state.monitor = {
+        history: [
+          { ts: "00:00", cpu: 14, ram: 42, disk: 31, net_in_kbps: 180, net_out_kbps: 120 },
+          { ts: "00:05", cpu: 18, ram: 44, disk: 31, net_in_kbps: 240, net_out_kbps: 165 },
+          { ts: "00:10", cpu: 22, ram: 45, disk: 32, net_in_kbps: 310, net_out_kbps: 210 },
+        ],
+        processes: [
+          { pid: 1024, name: "nginx: master", user: "www-data", cpu: 1.4, mem: 1.8, status: "running" },
+          { pid: 1180, name: "node vbc_panel_server", user: "vbcpanel", cpu: 2.1, mem: 3.2, status: "running" },
+          { pid: 1452, name: "postgres: writer", user: "postgres", cpu: 0.9, mem: 4.5, status: "running" },
+        ],
+      };
+      changed = true;
+    }
+    if (!state.waf) {
+      state.waf = {
+        enabled: true,
+        stats: {
+          blocked_24h: 1284,
+          sqli_blocked: 412,
+          xss_blocked: 319,
+          bot_mitigated: 553,
+        },
+        l7_rules: {
+          sqli_guard: true,
+          xss_guard: true,
+          cc_rate_limit: true,
+          ua_scanner_block: true,
+          geo_ip_filter: false,
+        },
+        blacklist: ["198.51.100.99"],
+        whitelist: ["127.0.0.1", "198.51.100.10"],
+      };
+      changed = true;
+    }
+    if (!state.mail) {
+      state.mail = {
+        services: {
+          postfix: "running",
+          dovecot: "running",
+          rspamd: "running",
+        },
+        dns_records: [
+          { type: "MX", host: "example.vn", value: "10 mail.example.vn" },
+          { type: "TXT", host: "example.vn", value: "v=spf1 mx ip4:198.51.100.10 -all" },
+          { type: "TXT", host: "dkim._domainkey.example.vn", value: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A" },
+          { type: "TXT", host: "_dmarc.example.vn", value: "v=DMARC1; p=quarantine; rua=mailto:dmarc@example.vn" },
+        ],
+        mailboxes: [
+          { id: "mb-1", address: "admin@example.vn", quota_mb: 2048, used_mb: 124, status: "active" },
+        ],
+      };
+      changed = true;
+    }
+    if (!Array.isArray(state.domains)) {
+      state.domains = [
+        {
+          id: "zone-1",
+          zone: "example.vn",
+          nameservers: ["ns1.example.vn", "ns2.example.vn"],
+          records: [
+            { id: "rec-1", type: "A", name: "@", value: "198.51.100.10", ttl: 300, proxied: true },
+            { id: "rec-2", type: "CNAME", name: "www", value: "example.vn", ttl: 300, proxied: true },
+            { id: "rec-3", type: "MX", name: "@", value: "10 mail.example.vn", ttl: 3600, proxied: false },
+            { id: "rec-4", type: "TXT", name: "@", value: "v=spf1 mx ip4:198.51.100.10 -all", ttl: 3600, proxied: false },
+          ],
+        },
+      ];
+      changed = true;
+    }
+    if (!Array.isArray(state.apps)) {
+      state.apps = [
+        { id: "app-nginx", name: "Nginx + ModSecurity WAF", category: "Web Server", version: "1.27.3", installed: true, status: "running" },
+        { id: "app-redis", name: "Redis Object Cache", category: "Cache", version: "7.4.2", installed: true, status: "running" },
+        { id: "app-node", name: "Node.js LTS Runtime", category: "Runtime", version: "22.14.0", installed: true, status: "running" },
+        { id: "app-pg", name: "PostgreSQL", category: "Database", version: "17.2", installed: false, status: "available" },
+      ];
+      changed = true;
+    }
+    if (!state.settings) {
+      state.settings = {
+        panel_alias: "VBC Production Node",
+        port: 28443,
+        ip_whitelist: ["127.0.0.1", "198.51.100.10"],
+        session_timeout_minutes: 480,
+        two_fa_enabled: true,
+        open_api_enabled: false,
+      };
+      changed = true;
+    }
+    if (changed || !fs.existsSync(statePath)) {
+      fs.writeFileSync(statePath, JSON.stringify(state, null, 2));
+    }
+  }
+  ensureDefaultCollections();
 
   function saveState() {
     fs.writeFileSync(statePath, JSON.stringify(state, null, 2));
@@ -871,6 +1010,378 @@ export function createVbcServer(options = {}) {
         return sendJson(res, 200, { ok: true, key, csrf_token: session.csrf_token });
       }
 
+      // WP Toolkit: sites, 1-click install, security hardening flags
+      if (pathname === "/api/v1/wp") {
+        if (method === "GET") {
+          return sendJson(res, 200, { sites: state.wp, csrf_token: session.csrf_token });
+        }
+        if (method === "POST") {
+          const body = await readJsonBody(req);
+          if (body.action === "harden" || (body.id && body.hardening)) {
+            const target = state.wp.find((w) => w.id === body.id || w.domain === body.domain);
+            if (!target) return sendJson(res, 404, { error: "WordPress site not found" });
+            const flags = ["block_xmlrpc", "hide_login", "disable_file_edit", "redis_cache", "auto_update"];
+            const incoming = body.hardening && typeof body.hardening === "object" ? body.hardening : body;
+            for (const flag of flags) {
+              if (typeof incoming[flag] === "boolean") {
+                target.hardening[flag] = incoming[flag];
+              }
+            }
+            saveState();
+            appendAudit(session.username, "wp_hardening_updated", clientIp, { domain: target.domain, hardening: target.hardening });
+            return sendJson(res, 200, { site: target, csrf_token: session.csrf_token });
+          }
+          const domain = String(body.domain || "wp.example.vn").toLowerCase();
+          if (!/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(domain)) {
+            return sendJson(res, 400, { error: "Invalid domain format" });
+          }
+          const incomingH = body.hardening && typeof body.hardening === "object" ? body.hardening : {};
+          const wpSite = {
+            id: "wp-" + crypto.randomBytes(3).toString("hex"),
+            domain,
+            version: String(body.version || "6.7.2"),
+            php_version: String(body.php_version || "8.3"),
+            admin_user: String(body.admin_user || "vbc_wp_admin"),
+            db_name: String(body.db_name || "wp_" + domain.replace(/[^a-z0-9]/g, "_")),
+            status: "active",
+            hardening: {
+              block_xmlrpc: Boolean(incomingH.block_xmlrpc ?? true),
+              hide_login: Boolean(incomingH.hide_login ?? true),
+              disable_file_edit: Boolean(incomingH.disable_file_edit ?? true),
+              redis_cache: Boolean(incomingH.redis_cache ?? true),
+              auto_update: Boolean(incomingH.auto_update ?? true),
+            },
+            created_at: new Date().toISOString(),
+          };
+          state.wp.push(wpSite);
+          saveState();
+          appendAudit(session.username, "wp_installed", clientIp, { domain });
+          return sendJson(res, 201, { site: wpSite, csrf_token: session.csrf_token });
+        }
+      }
+
+      // FTP Manager: accounts with chroot, quota, port
+      const ftpMatch = pathname.match(/^\/api\/v1\/ftp(?:\/([a-zA-Z0-9_-]+))?$/);
+      if (ftpMatch) {
+        const ftpId = ftpMatch[1] || url.searchParams.get("id");
+        if (method === "GET" && !ftpMatch[1]) {
+          return sendJson(res, 200, { accounts: state.ftp, csrf_token: session.csrf_token });
+        }
+        if (method === "POST" && !ftpMatch[1]) {
+          const body = await readJsonBody(req);
+          const username = String(body.username || "").trim();
+          if (!/^[a-zA-Z0-9_-]{3,32}$/.test(username)) {
+            return sendJson(res, 400, { error: "Invalid FTP username" });
+          }
+          const account = {
+            id: "ftp-" + crypto.randomBytes(3).toString("hex"),
+            username,
+            chroot: String(body.chroot || `/var/www/${username}`),
+            quota_mb: Number(body.quota_mb || 2048),
+            port: Number(body.port || 21),
+            status: "active",
+            created_at: new Date().toISOString(),
+          };
+          state.ftp.push(account);
+          saveState();
+          appendAudit(session.username, "ftp_created", clientIp, { username: account.username, chroot: account.chroot });
+          return sendJson(res, 201, { account, csrf_token: session.csrf_token });
+        }
+        if (method === "DELETE") {
+          const body = await readJsonBody(req);
+          const targetId = ftpId || body.id;
+          const idx = state.ftp.findIndex((a) => a.id === targetId || a.username === body.username);
+          if (idx === -1) return sendJson(res, 404, { error: "FTP account not found" });
+          const [removed] = state.ftp.splice(idx, 1);
+          saveState();
+          appendAudit(session.username, "ftp_deleted", clientIp, { id: removed.id, username: removed.username });
+          return sendJson(res, 200, { deleted: removed.id, csrf_token: session.csrf_token });
+        }
+      }
+
+      // Resource Monitor: CPU/RAM/Disk/Net history + process list + kill simulation
+      if (pathname === "/api/v1/monitor") {
+        if (method === "GET") {
+          return sendJson(res, 200, {
+            history: state.monitor.history,
+            processes: state.monitor.processes,
+            loadavg: os.loadavg(),
+            csrf_token: session.csrf_token,
+          });
+        }
+        if (method === "POST") {
+          const body = await readJsonBody(req);
+          if (body.action === "kill" || body.pid !== undefined) {
+            const pid = Number(body.pid);
+            const idx = state.monitor.processes.findIndex((p) => p.pid === pid);
+            if (idx === -1) return sendJson(res, 404, { error: "Process not found" });
+            const [killed] = state.monitor.processes.splice(idx, 1);
+            saveState();
+            appendAudit(session.username, "monitor_process_killed", clientIp, { pid: killed.pid, name: killed.name });
+            return sendJson(res, 200, { ok: true, killed, processes: state.monitor.processes, csrf_token: session.csrf_token });
+          }
+          const totalMem = os.totalmem();
+          const freeMem = os.freemem();
+          const ramPct = Number((((totalMem - freeMem) / totalMem) * 100).toFixed(1));
+          const nowStr = new Date().toISOString().slice(11, 16);
+          const sample = {
+            ts: nowStr,
+            cpu: Number((os.loadavg()[0] * 10).toFixed(1)),
+            ram: ramPct,
+            disk: 32,
+            net_in_kbps: 215,
+            net_out_kbps: 150,
+          };
+          state.monitor.history.push(sample);
+          if (state.monitor.history.length > 30) state.monitor.history.shift();
+          saveState();
+          appendAudit(session.username, "monitor_sampled", clientIp, { ts: nowStr });
+          return sendJson(res, 200, { sample, history: state.monitor.history, csrf_token: session.csrf_token });
+        }
+      }
+
+      // WAF: stats, L7 toggles, IP Blacklist/Whitelist add/remove
+      if (pathname === "/api/v1/waf") {
+        if (method === "GET") {
+          return sendJson(res, 200, { waf: state.waf, csrf_token: session.csrf_token });
+        }
+        if (method === "POST") {
+          const body = await readJsonBody(req);
+          const action = String(body.action || "");
+          if (action === "toggle_enabled") {
+            state.waf.enabled = typeof body.enabled === "boolean" ? body.enabled : !state.waf.enabled;
+          } else if (action === "toggle_rule" && body.rule) {
+            const rule = String(body.rule);
+            if (!(rule in state.waf.l7_rules)) return sendJson(res, 400, { error: "Unknown L7 rule" });
+            state.waf.l7_rules[rule] = typeof body.enabled === "boolean" ? body.enabled : !state.waf.l7_rules[rule];
+          } else if (action === "blacklist_add" && body.ip) {
+            const ip = String(body.ip).trim();
+            if (!state.waf.blacklist.includes(ip)) state.waf.blacklist.push(ip);
+          } else if (action === "blacklist_remove" && body.ip) {
+            const ip = String(body.ip).trim();
+            state.waf.blacklist = state.waf.blacklist.filter((x) => x !== ip);
+          } else if (action === "whitelist_add" && body.ip) {
+            const ip = String(body.ip).trim();
+            if (!state.waf.whitelist.includes(ip)) state.waf.whitelist.push(ip);
+          } else if (action === "whitelist_remove" && body.ip) {
+            const ip = String(body.ip).trim();
+            state.waf.whitelist = state.waf.whitelist.filter((x) => x !== ip);
+          } else {
+            return sendJson(res, 400, { error: "Unsupported WAF action" });
+          }
+          saveState();
+          appendAudit(session.username, "waf_updated", clientIp, { action, ip: body.ip, rule: body.rule });
+          return sendJson(res, 200, { waf: state.waf, csrf_token: session.csrf_token });
+        }
+      }
+
+      // Mail Server: mailboxes, Postfix/Dovecot/Rspamd health, MX/SPF/DKIM/DMARC, test email
+      const mailMatch = pathname.match(/^\/api\/v1\/mail(?:\/([a-zA-Z0-9_-]+))?$/);
+      if (mailMatch) {
+        const mbId = mailMatch[1] || url.searchParams.get("id");
+        if (method === "GET" && !mailMatch[1]) {
+          return sendJson(res, 200, {
+            services: state.mail.services,
+            dns_records: state.mail.dns_records,
+            mailboxes: state.mail.mailboxes,
+            csrf_token: session.csrf_token,
+          });
+        }
+        if (method === "POST" && !mailMatch[1]) {
+          const body = await readJsonBody(req);
+          if (body.action === "test_email") {
+            const to = String(body.to || "admin@example.vn");
+            appendAudit(session.username, "mail_test_sent", clientIp, { to });
+            return sendJson(res, 200, { ok: true, to, message: `Test email dispatched to ${to}`, csrf_token: session.csrf_token });
+          }
+          const address = String(body.address || "").toLowerCase().trim();
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
+            return sendJson(res, 400, { error: "Invalid email address" });
+          }
+          const mailbox = {
+            id: "mb-" + crypto.randomBytes(3).toString("hex"),
+            address,
+            quota_mb: Number(body.quota_mb || 2048),
+            used_mb: 0,
+            status: "active",
+          };
+          state.mail.mailboxes.push(mailbox);
+          saveState();
+          appendAudit(session.username, "mailbox_created", clientIp, { address });
+          return sendJson(res, 201, { mailbox, csrf_token: session.csrf_token });
+        }
+        if (method === "DELETE") {
+          const body = await readJsonBody(req);
+          const targetId = mbId || body.id;
+          const idx = state.mail.mailboxes.findIndex((m) => m.id === targetId || m.address === body.address);
+          if (idx === -1) return sendJson(res, 404, { error: "Mailbox not found" });
+          const [removed] = state.mail.mailboxes.splice(idx, 1);
+          saveState();
+          appendAudit(session.username, "mailbox_deleted", clientIp, { id: removed.id, address: removed.address });
+          return sendJson(res, 200, { deleted: removed.id, csrf_token: session.csrf_token });
+        }
+      }
+
+      // Domains & DNS Manager: zones & A/AAAA/CNAME/MX/TXT records with Cloudflare proxy toggle
+      const domainMatch = pathname.match(/^\/api\/v1\/domains(?:\/([a-zA-Z0-9_-]+))?$/);
+      if (domainMatch) {
+        const targetId = domainMatch[1] || url.searchParams.get("id");
+        if (method === "GET" && !domainMatch[1]) {
+          return sendJson(res, 200, { zones: state.domains, csrf_token: session.csrf_token });
+        }
+        if (method === "POST" && !domainMatch[1]) {
+          const body = await readJsonBody(req);
+          if (body.action === "toggle_proxy") {
+            const zone = state.domains.find((z) => z.id === body.zone_id || z.zone === body.zone) || state.domains[0];
+            if (!zone) return sendJson(res, 404, { error: "DNS zone not found" });
+            const rec = zone.records.find((r) => r.id === body.record_id);
+            if (!rec) return sendJson(res, 404, { error: "DNS record not found" });
+            rec.proxied = typeof body.proxied === "boolean" ? body.proxied : !rec.proxied;
+            saveState();
+            appendAudit(session.username, "dns_proxy_toggled", clientIp, { zone: zone.zone, record_id: rec.id, proxied: rec.proxied });
+            return sendJson(res, 200, { record: rec, csrf_token: session.csrf_token });
+          }
+          if (body.action === "add_record" || body.type) {
+            const zone = state.domains.find((z) => z.id === body.zone_id || z.zone === body.zone) || state.domains[0];
+            if (!zone) return sendJson(res, 404, { error: "DNS zone not found" });
+            const recType = String(body.type || "A").toUpperCase();
+            if (!["A", "AAAA", "CNAME", "MX", "TXT"].includes(recType)) {
+              return sendJson(res, 400, { error: "Unsupported DNS record type" });
+            }
+            const record = {
+              id: "rec-" + crypto.randomBytes(3).toString("hex"),
+              type: recType,
+              name: String(body.name || "@"),
+              value: String(body.value || "198.51.100.10"),
+              ttl: Number(body.ttl || 300),
+              proxied: Boolean(body.proxied ?? false),
+            };
+            zone.records.push(record);
+            saveState();
+            appendAudit(session.username, "dns_record_added", clientIp, { zone: zone.zone, type: recType, name: record.name });
+            return sendJson(res, 201, { record, csrf_token: session.csrf_token });
+          }
+          const zoneName = String(body.zone || "").toLowerCase().trim();
+          if (!/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(zoneName)) {
+            return sendJson(res, 400, { error: "Invalid zone domain" });
+          }
+          const newZone = {
+            id: "zone-" + crypto.randomBytes(3).toString("hex"),
+            zone: zoneName,
+            nameservers: [`ns1.${zoneName}`, `ns2.${zoneName}`],
+            records: [
+              { id: "rec-" + crypto.randomBytes(3).toString("hex"), type: "A", name: "@", value: "198.51.100.10", ttl: 300, proxied: false },
+            ],
+          };
+          state.domains.push(newZone);
+          saveState();
+          appendAudit(session.username, "dns_zone_created", clientIp, { zone: zoneName });
+          return sendJson(res, 201, { zone: newZone, csrf_token: session.csrf_token });
+        }
+        if (method === "DELETE") {
+          const body = await readJsonBody(req);
+          const recordId = body.record_id || url.searchParams.get("record_id");
+          if (recordId) {
+            for (const zone of state.domains) {
+              const rIdx = zone.records.findIndex((r) => r.id === recordId);
+              if (rIdx !== -1) {
+                const [removed] = zone.records.splice(rIdx, 1);
+                saveState();
+                appendAudit(session.username, "dns_record_deleted", clientIp, { zone: zone.zone, record_id: removed.id });
+                return sendJson(res, 200, { deleted: removed.id, csrf_token: session.csrf_token });
+              }
+            }
+            return sendJson(res, 404, { error: "DNS record not found" });
+          }
+          const zoneId = targetId || body.id || body.zone_id;
+          const zIdx = state.domains.findIndex((z) => z.id === zoneId || z.zone === body.zone);
+          if (zIdx === -1) return sendJson(res, 404, { error: "DNS zone not found" });
+          const [removedZone] = state.domains.splice(zIdx, 1);
+          saveState();
+          appendAudit(session.username, "dns_zone_deleted", clientIp, { id: removedZone.id, zone: removedZone.zone });
+          return sendJson(res, 200, { deleted: removedZone.id, csrf_token: session.csrf_token });
+        }
+      }
+
+      // App Store: install / configure / uninstall
+      if (pathname === "/api/v1/apps") {
+        if (method === "GET") {
+          return sendJson(res, 200, { apps: state.apps, csrf_token: session.csrf_token });
+        }
+        if (method === "POST") {
+          const body = await readJsonBody(req);
+          const app = state.apps.find((a) => a.id === body.id || a.name === body.name);
+          if (!app) return sendJson(res, 404, { error: "App package not found" });
+          const action = String(body.action || "install");
+          if (action === "install") {
+            app.installed = true;
+            app.status = "running";
+          } else if (action === "uninstall") {
+            app.installed = false;
+            app.status = "available";
+          } else if (action === "configure") {
+            app.config = { ...(app.config || {}), ...(body.config || {}) };
+          } else {
+            return sendJson(res, 400, { error: "Unsupported app action" });
+          }
+          saveState();
+          appendAudit(session.username, "app_action", clientIp, { id: app.id, action });
+          return sendJson(res, 200, { app, csrf_token: session.csrf_token });
+        }
+      }
+
+      // Panel Settings: alias, port, stealth entrance rotation, IP whitelist, timeout, 2FA, Open API
+      if (pathname === "/api/v1/settings") {
+        if (method === "GET") {
+          return sendJson(res, 200, {
+            settings: {
+              ...state.settings,
+              secret_entrance: state.panel.secret_entrance,
+              stealth_strict: state.panel.stealth_strict,
+            },
+            csrf_token: session.csrf_token,
+          });
+        }
+        if (method === "POST") {
+          const body = await readJsonBody(req);
+          if (typeof body.panel_alias === "string" && body.panel_alias.trim()) {
+            state.settings.panel_alias = body.panel_alias.trim();
+          }
+          if (typeof body.port === "number" && body.port > 0 && body.port <= 65535) {
+            state.settings.port = body.port;
+          }
+          if (Array.isArray(body.ip_whitelist)) {
+            state.settings.ip_whitelist = body.ip_whitelist.map((x) => String(x).trim()).filter(Boolean);
+          }
+          if (typeof body.session_timeout_minutes === "number" && body.session_timeout_minutes >= 5) {
+            state.settings.session_timeout_minutes = body.session_timeout_minutes;
+          }
+          if (typeof body.two_fa_enabled === "boolean") {
+            state.settings.two_fa_enabled = body.two_fa_enabled;
+          }
+          if (typeof body.open_api_enabled === "boolean") {
+            state.settings.open_api_enabled = body.open_api_enabled;
+          }
+          if (body.rotate_entrance === true) {
+            state.panel.secret_entrance = "vbc-" + crypto.randomBytes(6).toString("hex");
+          }
+          saveState();
+          appendAudit(session.username, "settings_updated", clientIp, {
+            rotate_entrance: Boolean(body.rotate_entrance),
+            two_fa_enabled: state.settings.two_fa_enabled,
+            open_api_enabled: state.settings.open_api_enabled,
+          });
+          return sendJson(res, 200, {
+            settings: {
+              ...state.settings,
+              secret_entrance: state.panel.secret_entrance,
+              stealth_strict: state.panel.stealth_strict,
+            },
+            csrf_token: session.csrf_token,
+          });
+        }
+      }
+
       return sendJson(res, 404, { error: "Unknown API endpoint" });
     } catch (err) {
       return sendJson(res, 500, { error: err.message });
@@ -1023,7 +1534,95 @@ async function runSelfTest() {
     }
     passed++;
 
-    console.log(`SELF_TEST_PASSED=${passed}/10`);
+    // 11. WP Toolkit, FTP, and WAF API verification
+    const wpGet = await fetch(`${baseUrl}/api/v1/wp`, { headers: { Cookie: cookie } });
+    const wpGetJson = await wpGet.json();
+    const wpPost = await fetch(`${baseUrl}/api/v1/wp`, {
+      method: "POST",
+      headers: { Cookie: cookie, "X-VBC-CSRF": csrf, "Content-Type": "application/json" },
+      body: JSON.stringify({ domain: "blog.example.vn", hardening: { block_xmlrpc: true, hide_login: true } }),
+    });
+    csrf = wpPost.headers.get("x-vbc-csrf") || csrf;
+    if (wpGet.status !== 200 || !Array.isArray(wpGetJson.sites) || wpPost.status !== 201) {
+      throw new Error("Step 11 WP Toolkit API failed");
+    }
+
+    const ftpPost = await fetch(`${baseUrl}/api/v1/ftp`, {
+      method: "POST",
+      headers: { Cookie: cookie, "X-VBC-CSRF": csrf, "Content-Type": "application/json" },
+      body: JSON.stringify({ username: "ftp_test_user", chroot: "/var/www/blog.example.vn", quota_mb: 1024, port: 21 }),
+    });
+    csrf = ftpPost.headers.get("x-vbc-csrf") || csrf;
+    const ftpPostJson = await ftpPost.json();
+    const ftpDel = await fetch(`${baseUrl}/api/v1/ftp/${ftpPostJson.account.id}`, {
+      method: "DELETE",
+      headers: { Cookie: cookie, "X-VBC-CSRF": csrf },
+    });
+    csrf = ftpDel.headers.get("x-vbc-csrf") || csrf;
+    if (ftpPost.status !== 201 || ftpDel.status !== 200) {
+      throw new Error("Step 11 FTP API failed");
+    }
+
+    const wafGet = await fetch(`${baseUrl}/api/v1/waf`, { headers: { Cookie: cookie } });
+    const wafPost = await fetch(`${baseUrl}/api/v1/waf`, {
+      method: "POST",
+      headers: { Cookie: cookie, "X-VBC-CSRF": csrf, "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "blacklist_add", ip: "203.0.113.99" }),
+    });
+    csrf = wafPost.headers.get("x-vbc-csrf") || csrf;
+    const wafPostJson = await wafPost.json();
+    if (wafGet.status !== 200 || wafPost.status !== 200 || !wafPostJson.waf.blacklist.includes("203.0.113.99")) {
+      throw new Error("Step 11 WAF API failed");
+    }
+    passed++;
+
+    // 12. Mail, Domains, and Settings API verification
+    const mailPost = await fetch(`${baseUrl}/api/v1/mail`, {
+      method: "POST",
+      headers: { Cookie: cookie, "X-VBC-CSRF": csrf, "Content-Type": "application/json" },
+      body: JSON.stringify({ address: "support@example.vn", quota_mb: 1024 }),
+    });
+    csrf = mailPost.headers.get("x-vbc-csrf") || csrf;
+    const mailPostJson = await mailPost.json();
+    const mailDel = await fetch(`${baseUrl}/api/v1/mail/${mailPostJson.mailbox.id}`, {
+      method: "DELETE",
+      headers: { Cookie: cookie, "X-VBC-CSRF": csrf },
+    });
+    csrf = mailDel.headers.get("x-vbc-csrf") || csrf;
+    if (mailPost.status !== 201 || mailDel.status !== 200) {
+      throw new Error("Step 12 Mail API failed");
+    }
+
+    const domPost = await fetch(`${baseUrl}/api/v1/domains`, {
+      method: "POST",
+      headers: { Cookie: cookie, "X-VBC-CSRF": csrf, "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "add_record", zone_id: "zone-1", type: "A", name: "api", value: "203.0.113.20", proxied: true }),
+    });
+    csrf = domPost.headers.get("x-vbc-csrf") || csrf;
+    const domPostJson = await domPost.json();
+    const domDel = await fetch(`${baseUrl}/api/v1/domains?record_id=${domPostJson.record.id}`, {
+      method: "DELETE",
+      headers: { Cookie: cookie, "X-VBC-CSRF": csrf },
+    });
+    csrf = domDel.headers.get("x-vbc-csrf") || csrf;
+    if (domPost.status !== 201 || domDel.status !== 200) {
+      throw new Error("Step 12 Domains API failed");
+    }
+
+    const setGet = await fetch(`${baseUrl}/api/v1/settings`, { headers: { Cookie: cookie } });
+    const setPost = await fetch(`${baseUrl}/api/v1/settings`, {
+      method: "POST",
+      headers: { Cookie: cookie, "X-VBC-CSRF": csrf, "Content-Type": "application/json" },
+      body: JSON.stringify({ panel_alias: "VBC Edge 01", open_api_enabled: true }),
+    });
+    csrf = setPost.headers.get("x-vbc-csrf") || csrf;
+    const setPostJson = await setPost.json();
+    if (setGet.status !== 200 || setPost.status !== 200 || setPostJson.settings.panel_alias !== "VBC Edge 01") {
+      throw new Error("Step 12 Settings API failed");
+    }
+    passed++;
+
+    console.log(`SELF_TEST_PASSED=${passed}/12`);
   } finally {
     await new Promise((resolve) => server.close(resolve));
     fs.rmSync(tmpDir, { recursive: true, force: true });
