@@ -32,6 +32,7 @@
       "ai.send": "Gửi",
       "mod.dashboard": "Tổng quan",
       "mod.websites": "Website",
+      "mod.turbo": "Tăng tốc",
       "mod.wp": "WP Toolkit",
       "mod.ftp": "FTP",
       "mod.databases": "Cơ sở dữ liệu",
@@ -77,6 +78,7 @@
       "ai.send": "Send",
       "mod.dashboard": "Home",
       "mod.websites": "Website",
+      "mod.turbo": "Turbo Ops",
       "mod.wp": "WP Toolkit",
       "mod.ftp": "FTP",
       "mod.databases": "Databases",
@@ -796,6 +798,7 @@
   const MODULES = [
     { id: "dashboard", key: "mod.dashboard", icon: '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>' },
     { id: "websites", key: "mod.websites", icon: '<circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>' },
+    { id: "turbo", key: "mod.turbo", icon: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>' },
     { id: "wp", key: "mod.wp", icon: '<circle cx="12" cy="12" r="9"/><path d="M7.5 9l2.5 7 2-5 2 5 2.5-7"/>' },
     { id: "ftp", key: "mod.ftp", icon: '<path d="M4 17l6-6-6-6"/><path d="M20 7l-6 6 6 6"/><line x1="10" y1="11" x2="14" y2="13"/>' },
     { id: "databases", key: "mod.databases", icon: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/>' },
@@ -953,6 +956,7 @@
         aiBadge.textContent = txt("Cổng OpenAI Tương thích", "OpenAI-Compatible API");
       }
     }
+    window.VBCPanelV2?.syncPanicChrome(getViewsCtx());
   }
 
   // =========================================================================
@@ -994,6 +998,7 @@
       copyText,
       renderMain,
       renderAll,
+      syncChrome,
       appendAuditEvent,
       apiFetch,
       navigateTo: (modId) => {
@@ -1048,6 +1053,7 @@
     switch (state.activeModule) {
       case "dashboard": main.innerHTML = viewDashboard(); break;
       case "websites": main.innerHTML = viewWebsites(); break;
+      case "turbo": main.innerHTML = window.VBCPanelV2?.viewTurboOps(ctx) || viewDashboard(); break;
       case "wp": main.innerHTML = viewWpToolkit(); break;
       case "ftp": main.innerHTML = viewFtp(); break;
       case "databases": main.innerHTML = viewDatabases(); break;
@@ -1366,6 +1372,10 @@
                   <button type="button" class="aa-link-btn" data-site-conf="${esc(w.id)}" data-site-tab="limits">WAF</button>
                   <span>|</span>
                   <button type="button" class="aa-link-btn" data-site-conf="${esc(w.id)}" data-site-tab="domains">${txt("Cấu hình", "Conf")}</button>
+                  <span>|</span>
+                  <button type="button" class="aa-link-btn" data-site-deploy="${esc(w.id)}">Deploy 0s</button>
+                  <span>|</span>
+                  <button type="button" class="aa-link-btn" data-site-diff="${esc(w.domain)}.conf">Diff</button>
                   <span>|</span>
                   <button type="button" class="aa-link-btn danger" data-del-site="${esc(w.id)}">${t("common.delete")}</button>
                 </div>
@@ -3051,6 +3061,10 @@
   // 12. MODULE EVENT BINDINGS
   // =========================================================================
   function bindModuleEvents() {
+    if (state.activeModule === "turbo") {
+      window.VBCPanelV2?.bindTurboOps(getViewsCtx());
+      return;
+    }
     const V = window.VBCPanelViews;
     if (V) {
       const ctx = getViewsCtx();
@@ -3386,6 +3400,18 @@
         } else {
           openSiteDeployModal(siteId);
         }
+      };
+    });
+
+    document.querySelectorAll("[data-site-deploy]").forEach((btn) => {
+      btn.onclick = () => {
+        window.VBCPanelV2?.openZeroDowntimeModal(getViewsCtx(), btn.dataset.siteDeploy);
+      };
+    });
+
+    document.querySelectorAll("[data-site-diff]").forEach((btn) => {
+      btn.onclick = () => {
+        window.VBCPanelV2?.openTimeMachineModal(getViewsCtx(), btn.dataset.siteDiff);
       };
     });
 
@@ -5229,14 +5255,41 @@
     document.addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        const inp = document.getElementById("sidebar-search");
-        if (inp) {
-          document.getElementById("sidebar").classList.add("open");
-          inp.focus();
-          inp.select();
+        if (window.VBCPanelV2?.openCommandPalette) {
+          window.VBCPanelV2.openCommandPalette(getViewsCtx());
+        } else {
+          const inp = document.getElementById("sidebar-search");
+          if (inp) {
+            document.getElementById("sidebar").classList.add("open");
+            inp.focus();
+            inp.select();
+          }
         }
       }
     });
+
+    const btnCmdPalette = document.getElementById("btn-cmd-palette");
+    if (btnCmdPalette) {
+      btnCmdPalette.onclick = () => {
+        if (window.VBCPanelV2?.openCommandPalette) {
+          window.VBCPanelV2.openCommandPalette(getViewsCtx());
+        } else {
+          const inp = document.getElementById("sidebar-search");
+          if (inp) {
+            document.getElementById("sidebar").classList.add("open");
+            inp.focus();
+            inp.select();
+          }
+        }
+      };
+    }
+
+    const btnPanicMode = document.getElementById("btn-panic-mode");
+    if (btnPanicMode) {
+      btnPanicMode.onclick = () => {
+        window.VBCPanelV2?.togglePanicMode(getViewsCtx());
+      };
+    }
 
     const drawer = document.getElementById("ai-drawer");
     document.getElementById("btn-ai-toggle").onclick = () => {

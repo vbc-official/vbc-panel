@@ -24,7 +24,7 @@ Dry-run preview without modifying the host:
 bash install.sh --dry-run
 ```
 
-Post-install terminal output (`v1.2.0`):
+Post-install terminal output (`v2.0.0`):
 
 ```text
 ==================================================================
@@ -56,7 +56,7 @@ password: <generated-12-char-password>
 
 ## 19 Management Modules (Single-VPS Architecture)
 
-Navigate all 19 single-VPS modules seamlessly via the **Collapsible Icon-Rail Sidebar** (`v1.2.0`) with instant bilingual EN/VI switching:
+Navigate all 19 single-VPS modules seamlessly via the **Collapsible Icon-Rail Sidebar** (`v2.0.0`) with instant bilingual EN/VI switching:
 
 1. **System Overview & Live Telemetry / Giám sát hệ thống:** Real-time CPU, RAM, disk, load average, uptime, and security score.
 2. **Websites & Staging Clone / Quản lý Website & Staging:** Isolated per-site Linux users, Nginx vhosts, 1-click staging clone (`staging.example.vn`), tamper-proof lock, and Git webhook tokens.
@@ -77,6 +77,21 @@ Navigate all 19 single-VPS modules seamlessly via the **Collapsible Icon-Rail Si
 17. **App Store / Kho ứng dụng:** 1-click install, configure, and uninstall for Nginx WAF, Redis, Node.js LTS, and PostgreSQL packages.
 18. **Tamper-Evident Audit Log / Nhật ký Hash-Chain:** Immutable SHA-256 chained audit trail with `/api/v1/audit/verify`.
 19. **Panel Settings & AI SysAdmin Copilot / Cài đặt & Trợ lý AI:** Panel alias, port, stealth entrance rotation, IP whitelist, session timeout, 2FA/Open API toggles, plus bilingual EN/VI AI Copilot.
+
+---
+
+## What's New in v2.0.0 (10 Autonomous Ops & Defense Capabilities)
+
+1. **Controlled Live Linux Execution (`--execute-live` + `VBC_LIVE_DRIVER=true`):** `scripts/vbc_root_helper.py` defaults to `--dry-run` and supports live Linux execution with `shell=False`, strict regex validation, and hardened `/etc/sudoers.d/vbcpanel`.
+2. **Allowlisted Systemd Service Control (`service_control`):** Safe `systemctl start|stop|restart|reload|status` for `nginx`, `mariadb`, `mysql`, `postgresql`, `redis-server`, `php8.3-fpm`, `php8.2-fpm`, `docker`, `fail2ban`, `ufw`, `postfix`, `dovecot`, and `pure-ftpd`.
+3. **Zero-Downtime Deploy & 1-Second Rollback (`/api/v1/deploys`):** Atomic `releases/<id>` -> `current` symlink switch after TCP port healthcheck (`zero_downtime_deploy`, `rollback_release`).
+4. **Live Port Map & Free Port Allocator (`/api/v1/ports`):** Reads `/proc/net/tcp` (with synthetic fallback) via `scan_port_map` and allocates the next free TCP port.
+5. **Hardware Auto-Tune (`/api/v1/autotune`):** Computes MySQL `innodb_buffer_pool_size`, PHP-FPM `pm.max_children`, Nginx `worker_connections`, and ZRAM from RAM MB and CPU cores (`autotune_hardware`), auto-snapshotting to Time-Machine.
+6. **Panic / Under-Attack Mode (`/api/v1/panic`):** Generates and toggles Nginx L7 JS cookie challenge + strict rate-limit snippet with `nginx -t` validation (`panic_under_attack`).
+7. **Self-Healing Watchdog (`/api/v1/watchdog`):** Monitors service health rules and performs/simulates automatic incident recovery.
+8. **Active Honeypot Trap (`/api/v1/honeypot`):** Intercepts unauthenticated probes to decoy paths (`/.env.backup`, `/wp-config.php.bak`, `/db_dump.sql`, `/.git/config`), logs captures, jails public attacker IPs (rejecting loopback/RFC 1918/Cloudflare ranges via `honeypot_ban_ip`), and returns `403`.
+9. **Config Time-Machine (`/api/v1/timemachine`):** Creates config snapshots, computes unified line diffs (`difflib.unified_diff`), and restores snapshots atomically (`config_timemachine`).
+10. **Cloudflare Auto-DNS & Zero-Trust Tunnel (`/api/v1/cloudflare`):** Manages Auto-DNS zone/proxy configuration and Zero-Trust Tunnel ingress rules.
 
 ---
 

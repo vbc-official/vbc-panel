@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="VBC Panel - Zero-Trust Bilingual VPS Control Panel with WAF, Dead-Man's Switch, Hash-Chained Audit Trail, and AI SysAdmin Copilot." />
   <title>VBC Panel - Zero-Trust VPS Control Panel</title>
-  <link rel="stylesheet" href="assets/styles.css?v=1.4.0" />
+  <link rel="stylesheet" href="assets/styles.css?v=2.0.0" />
 </head>
 <body>
   <!-- Top Installer Banner (Visible in Demo Mode) -->
@@ -75,6 +75,8 @@
         </div>
 
         <div class="topbar-actions">
+          <button type="button" id="btn-cmd-palette" class="btn btn-sm btn-outline" title="Bảng lệnh nhanh (Ctrl+K)">Ctrl+K</button>
+          <button type="button" id="btn-panic-mode" class="btn btn-sm btn-panic" title="Kích hoạt chế độ Chống DDoS Khẩn cấp">Chống DDoS Khẩn</button>
           <span class="os-badge" title="Operating System">Ubuntu 24.04 LTS</span>
 
           <button type="button" id="btn-lang-toggle" class="btn btn-sm btn-ghost" title="Switch Language">VI / EN</button>
@@ -92,6 +94,7 @@
           <button type="button" id="btn-auth-action" class="btn btn-sm btn-primary" data-i18n="topbar.login2fa">Đăng nhập 2FA</button>
         </div>
       </header>
+      <div id="panic-active-banner" class="panic-banner hidden" role="alert"></div>
 
       <!-- Workspace Content + Persistent AI Drawer -->
       <div class="workspace-wrap">
@@ -170,7 +173,8 @@
   <!-- Floating Rail Tooltip -->
   <div id="rail-tooltip" class="rail-tooltip hidden" role="tooltip"></div>
 
-  <script src="assets/views-extra.js?v=1.4.0"></script>
-  <script src="assets/app.js?v=1.4.0"></script>
+  <script src="assets/views-extra.js?v=2.0.0"></script>
+  <script src="assets/v2-nextgen.js?v=2.0.0"></script>
+  <script src="assets/app.js?v=2.0.0"></script>
 </body>
 </html>

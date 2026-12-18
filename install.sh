@@ -45,7 +45,7 @@ run_step() {
   fi
 }
 
-echo "=== VBC Panel v1.2.0 Zero-Trust Installer (dry_run=${DRY_RUN}) ==="
+echo "=== VBC Panel v2.0.0 Zero-Trust Installer (dry_run=${DRY_RUN}) ==="
 
 if [ "$DRY_RUN" = false ] && [ "$(id -u)" -ne 0 ]; then
   echo "Error: Please run as root (sudo bash install.sh)." >&2
@@ -102,7 +102,7 @@ if [ "$DRY_RUN" = true ]; then
 else
   cat > "${INFO_FILE}" <<EOF
 {
-  "version": "1.2.0",
+  "version": "2.0.0",
   "public_ipv4": "${PUBLIC_IPV4}",
   "internal_ip": "${INTERNAL_IP}",
   "port": ${RANDOM_PORT},
@@ -127,11 +127,21 @@ if command -v ufw >/dev/null 2>&1 || [ "$DRY_RUN" = true ]; then
   run_step "ufw --force enable"
 fi
 
-# 6. Hardened systemd unit
+# 6. Hardened systemd unit & sudoers rule
+SUDOERS_FILE="/etc/sudoers.d/vbcpanel"
+if [ "$DRY_RUN" = true ]; then
+  echo "[DRY-RUN] Write hardened sudoers rule to ${SUDOERS_FILE} (chmod 440)"
+else
+  cat > "${SUDOERS_FILE}" <<EOF
+${SERVICE_USER} ALL=(root) NOPASSWD: /usr/bin/python3 ${INSTALL_DIR}/scripts/vbc_root_helper.py *
+EOF
+  chmod 440 "${SUDOERS_FILE}"
+fi
+
 UNIT_FILE="/etc/systemd/system/vbc-panel.service"
 NODE_BIN="$(command -v node 2>/dev/null || echo '/usr/bin/node')"
 if [ "$DRY_RUN" = true ]; then
-  echo "[DRY-RUN] Write hardened systemd unit to ${UNIT_FILE} (VBC_TLS=true, VBC_TOTP_REQUIRED=false, NoNewPrivileges=true, ProtectSystem=strict)"
+  echo "[DRY-RUN] Write hardened systemd unit to ${UNIT_FILE} (VBC_TLS=true, VBC_LIVE_DRIVER=true, VBC_TOTP_REQUIRED=false, NoNewPrivileges=true, ProtectSystem=strict)"
 else
   cat > "${UNIT_FILE}" <<EOF
 [Unit]
@@ -147,6 +157,7 @@ Environment=VBC_PORT=${RANDOM_PORT}
 Environment=VBC_ENTRANCE=${SECRET_ENTRANCE}
 Environment=VBC_STEALTH_STRICT=true
 Environment=VBC_TLS=true
+Environment=VBC_LIVE_DRIVER=true
 Environment=VBC_TOTP_REQUIRED=false
 Environment=VBC_ADMIN_USER=${ADMIN_USER}
 Environment=VBC_ADMIN_PASSWORD=${ADMIN_PASSWORD}

@@ -222,7 +222,7 @@ export function createVbcServer(options = {}) {
   } else {
     state = {
       panel: {
-        version: "1.2.0",
+        version: "2.0.0",
         secret_entrance: secretEntrance,
         stealth_strict: stealthStrict,
         allow_remote_console: allowRemoteConsole,
@@ -279,8 +279,8 @@ export function createVbcServer(options = {}) {
   function ensureDefaultCollections() {
     let changed = false;
     if (!state.panel) state.panel = {};
-    if (state.panel.version !== "1.2.0") {
-      state.panel.version = "1.2.0";
+    if (state.panel.version !== "2.0.0") {
+      state.panel.version = "2.0.0";
       changed = true;
     }
     if (!state.auth) state.auth = {};
@@ -412,6 +412,108 @@ export function createVbcServer(options = {}) {
         session_timeout_minutes: 480,
         two_fa_enabled: state.auth.totp_required !== false,
         open_api_enabled: false,
+      };
+      changed = true;
+    }
+    if (!state.panic) {
+      state.panic = {
+        enabled: false,
+        rate_limit_rps: 10,
+        burst: 20,
+        challenge_ttl_sec: 900,
+        updated_at: null,
+      };
+      changed = true;
+    }
+    if (!Array.isArray(state.deploys)) {
+      state.deploys = [
+        {
+          id: "dep-1",
+          domain: "example.vn",
+          release_id: "rel-20260101T000000Z",
+          port: 3000,
+          status: "active",
+          created_at: new Date().toISOString(),
+        },
+      ];
+      changed = true;
+    }
+    if (!state.current_release || typeof state.current_release !== "object") {
+      state.current_release = { "example.vn": "rel-20260101T000000Z" };
+      changed = true;
+    }
+    if (!state.ports) {
+      state.ports = {
+        allocated: [
+          { port: 3000, service: "example.vn", protocol: "tcp" },
+          { port: 28443, service: "vbc-panel", protocol: "tcp" },
+        ],
+      };
+      changed = true;
+    }
+    if (!state.autotune) {
+      state.autotune = {
+        ram_mb: 4096,
+        cpu_cores: 2,
+        profile: {
+          mysql_innodb_buffer_pool_size: "1638M",
+          php_fpm_pm_max_children: 21,
+          nginx_worker_processes: 2,
+          nginx_worker_connections: 2048,
+          zram_size_mb: 2048,
+          vm_swappiness: 10,
+        },
+        applied_at: null,
+      };
+      changed = true;
+    }
+    if (!state.watchdog) {
+      state.watchdog = {
+        enabled: true,
+        rules: [
+          { id: "wd-nginx", service: "nginx", check: "http_200", auto_heal: true, status: "healthy" },
+          { id: "wd-redis", service: "redis-server", check: "tcp_6379", auto_heal: true, status: "healthy" },
+        ],
+        incidents: [],
+      };
+      changed = true;
+    }
+    if (!state.honeypot) {
+      state.honeypot = {
+        enabled: true,
+        protect_local: false,
+        trap_paths: ["/.env.backup", "/wp-config.php.bak", "/db_dump.sql", "/.git/config"],
+        captures: [],
+        jailed_ips: [],
+      };
+      changed = true;
+    }
+    if (!state.timemachine) {
+      state.timemachine = {
+        active_snapshot_id: "snap-init",
+        snapshots: [
+          {
+            id: "snap-init",
+            label: "Initial v2.0.0 baseline",
+            content: "worker_connections 1024;\ninnodb_buffer_pool_size = 1024M\n",
+            created_at: new Date().toISOString(),
+          },
+        ],
+      };
+      changed = true;
+    }
+    if (!state.cloudflare) {
+      state.cloudflare = {
+        auto_dns_enabled: false,
+        zone: "example.vn",
+        proxied: true,
+        tunnel: {
+          enabled: false,
+          name: "vbc-zero-trust",
+          ingress: [
+            { hostname: "panel.example.vn", service: "https://127.0.0.1:28443" },
+          ],
+        },
       };
       changed = true;
     }
@@ -624,6 +726,35 @@ export function createVbcServer(options = {}) {
         res.writeHead(204);
         res.end();
         return;
+      }
+    }
+
+    // Active Honeypot Trap interception for unauthenticated decoy probes
+    if (state.honeypot?.enabled && Array.isArray(state.honeypot.trap_paths) && state.honeypot.trap_paths.includes(pathname)) {
+      const cookies = parseCookies(req);
+      const hasValidSession = Boolean(cookies.vbc_session && sessions.has(cookies.vbc_session));
+      if (!hasValidSession) {
+        const probeIp = String(req.headers["x-forwarded-for"] || clientIp).split(",")[0].trim();
+        const isLocal = probeIp === "127.0.0.1" || probeIp === "::1" || probeIp === "::ffff:127.0.0.1";
+        const shouldJail = !isLocal || state.honeypot.protect_local === true;
+        if (shouldJail) {
+          jailedIps.set(probeIp, Date.now() + 24 * 3600 * 1000);
+          if (!state.honeypot.jailed_ips.includes(probeIp)) {
+            state.honeypot.jailed_ips.push(probeIp);
+          }
+        }
+        state.honeypot.captures.push({
+          id: "hp-" + crypto.randomBytes(3).toString("hex"),
+          ip: probeIp,
+          path: pathname,
+          method,
+          jailed: shouldJail,
+          captured_at: new Date().toISOString(),
+        });
+        if (state.honeypot.captures.length > 200) state.honeypot.captures.shift();
+        saveState();
+        appendAudit("honeypot", "honeypot_trap_triggered", probeIp, { path: pathname, jailed: shouldJail });
+        return sendJson(res, 403, { error: "Forbidden", honeypot_triggered: true });
       }
     }
 
@@ -1418,6 +1549,331 @@ export function createVbcServer(options = {}) {
         }
       }
 
+      // v2.0: Panic / Under-Attack Mode
+      if (pathname === "/api/v1/panic") {
+        if (method === "GET") {
+          return sendJson(res, 200, { panic: state.panic, csrf_token: session.csrf_token });
+        }
+        if (method === "POST") {
+          const body = await readJsonBody(req);
+          state.panic.enabled = typeof body.enabled === "boolean" ? body.enabled : !state.panic.enabled;
+          if (typeof body.rate_limit_rps === "number" && body.rate_limit_rps >= 1 && body.rate_limit_rps <= 1000) {
+            state.panic.rate_limit_rps = body.rate_limit_rps;
+          }
+          if (typeof body.burst === "number" && body.burst >= 1 && body.burst <= 500) {
+            state.panic.burst = body.burst;
+          }
+          if (typeof body.challenge_ttl_sec === "number" && body.challenge_ttl_sec >= 60 && body.challenge_ttl_sec <= 86400) {
+            state.panic.challenge_ttl_sec = body.challenge_ttl_sec;
+          }
+          state.panic.updated_at = new Date().toISOString();
+          saveState();
+          appendAudit(session.username, "panic_mode_updated", clientIp, { enabled: state.panic.enabled });
+          return sendJson(res, 200, { panic: state.panic, csrf_token: session.csrf_token });
+        }
+      }
+
+      // v2.0: Zero-Downtime Deploys & 1s Rollback
+      if (pathname === "/api/v1/deploys") {
+        if (method === "GET") {
+          return sendJson(res, 200, {
+            deploys: state.deploys,
+            current_release: state.current_release,
+            csrf_token: session.csrf_token,
+          });
+        }
+        if (method === "POST") {
+          const body = await readJsonBody(req);
+          const domain = String(body.domain || "example.vn").toLowerCase().trim();
+          if (body.action === "rollback") {
+            const domainReleases = state.deploys.filter((d) => d.domain === domain);
+            if (domainReleases.length < 2 && !body.release_id) {
+              return sendJson(res, 409, { error: "Need at least 2 releases to rollback" });
+            }
+            const targetId = body.release_id
+              ? String(body.release_id)
+              : domainReleases[domainReleases.length - 2].release_id;
+            const target = domainReleases.find((d) => d.release_id === targetId);
+            if (!target) return sendJson(res, 404, { error: "Target release not found" });
+            for (const d of domainReleases) {
+              d.status = d.release_id === target.release_id ? "active" : "superseded";
+            }
+            state.current_release[domain] = target.release_id;
+            saveState();
+            appendAudit(session.username, "deploy_rollback", clientIp, { domain, release_id: target.release_id });
+            return sendJson(res, 200, {
+              ok: true,
+              action: "rollback",
+              domain,
+              active_release: target.release_id,
+              deploys: state.deploys,
+              csrf_token: session.csrf_token,
+            });
+          }
+          const releaseId = String(body.release_id || `rel-${Date.now()}`);
+          const port = Number(body.port || 3000 + state.deploys.length);
+          for (const d of state.deploys) {
+            if (d.domain === domain && d.status === "active") d.status = "standby";
+          }
+          const deploy = {
+            id: "dep-" + crypto.randomBytes(3).toString("hex"),
+            domain,
+            release_id: releaseId,
+            port,
+            status: "active",
+            created_at: new Date().toISOString(),
+          };
+          state.deploys.push(deploy);
+          state.current_release[domain] = releaseId;
+          saveState();
+          appendAudit(session.username, "deploy_created", clientIp, { domain, release_id: releaseId, port });
+          return sendJson(res, 201, {
+            deploy,
+            current_release: state.current_release,
+            deploys: state.deploys,
+            csrf_token: session.csrf_token,
+          });
+        }
+      }
+
+      // v2.0: Port Map & Free Port Allocator
+      if (pathname === "/api/v1/ports") {
+        if (method === "GET") {
+          return sendJson(res, 200, { ports: state.ports.allocated, csrf_token: session.csrf_token });
+        }
+        if (method === "POST") {
+          const body = await readJsonBody(req);
+          const startPort = Math.max(1024, Number(body.start_port || 3000));
+          const used = new Set([22, 80, 443, 28443, ...state.ports.allocated.map((p) => p.port)]);
+          let allocatedPort = startPort;
+          while (used.has(allocatedPort) && allocatedPort < 65535) {
+            allocatedPort++;
+          }
+          const entry = {
+            port: allocatedPort,
+            service: String(body.service || `app-${allocatedPort}`),
+            protocol: "tcp",
+            allocated_at: new Date().toISOString(),
+          };
+          state.ports.allocated.push(entry);
+          saveState();
+          appendAudit(session.username, "port_allocated", clientIp, { port: allocatedPort, service: entry.service });
+          return sendJson(res, 201, {
+            allocated_port: allocatedPort,
+            entry,
+            ports: state.ports.allocated,
+            csrf_token: session.csrf_token,
+          });
+        }
+      }
+
+      // v2.0: Hardware Auto-Tune + Auto-Snapshot to Time-Machine
+      if (pathname === "/api/v1/autotune") {
+        if (method === "GET") {
+          return sendJson(res, 200, { autotune: state.autotune, csrf_token: session.csrf_token });
+        }
+        if (method === "POST") {
+          const body = await readJsonBody(req);
+          const ramMb = Number(body.ram_mb || Math.max(512, Math.round(os.totalmem() / 1024 / 1024)));
+          const cpuCores = Number(body.cpu_cores || Math.max(1, os.cpus().length));
+          const innodbMb = Math.max(128, Math.floor(ramMb * 0.4));
+          const phpChildren = Math.max(4, Math.min(256, Math.floor((ramMb * 0.25) / 48)));
+          const nginxConns = Math.min(8192, Math.max(1024, cpuCores * 1024));
+          const zramMb = Math.min(8192, Math.max(256, Math.floor(ramMb * 0.5)));
+
+          state.autotune = {
+            ram_mb: ramMb,
+            cpu_cores: cpuCores,
+            profile: {
+              mysql_innodb_buffer_pool_size: `${innodbMb}M`,
+              php_fpm_pm_max_children: phpChildren,
+              nginx_worker_processes: cpuCores,
+              nginx_worker_connections: nginxConns,
+              zram_size_mb: zramMb,
+              vm_swappiness: 10,
+            },
+            applied_at: new Date().toISOString(),
+          };
+          const snapId = "snap-autotune-" + crypto.randomBytes(3).toString("hex");
+          const snapContent = [
+            `worker_processes ${cpuCores};`,
+            `worker_connections ${nginxConns};`,
+            `innodb_buffer_pool_size = ${innodbMb}M`,
+            `pm.max_children = ${phpChildren}`,
+            `zram_size_mb = ${zramMb}`,
+          ].join("\n") + "\n";
+          state.timemachine.snapshots.push({
+            id: snapId,
+            label: `Auto-Tune (${ramMb}MB RAM / ${cpuCores} vCPU)`,
+            content: snapContent,
+            created_at: new Date().toISOString(),
+          });
+          saveState();
+          appendAudit(session.username, "autotune_applied", clientIp, { ram_mb: ramMb, cpu_cores: cpuCores, snapshot_id: snapId });
+          return sendJson(res, 200, {
+            autotune: state.autotune,
+            snapshot_id: snapId,
+            csrf_token: session.csrf_token,
+          });
+        }
+      }
+
+      // v2.0: Self-Healing Watchdog
+      if (pathname === "/api/v1/watchdog") {
+        if (method === "GET") {
+          return sendJson(res, 200, { watchdog: state.watchdog, csrf_token: session.csrf_token });
+        }
+        if (method === "POST") {
+          const body = await readJsonBody(req);
+          if (body.action === "simulate") {
+            const service = String(body.service || "nginx");
+            const incident = {
+              id: "inc-" + crypto.randomBytes(3).toString("hex"),
+              service,
+              reason: String(body.reason || "healthcheck_timeout"),
+              auto_healed: true,
+              healed_action: `systemctl restart ${service}`,
+              resolved: true,
+              detected_at: new Date().toISOString(),
+            };
+            state.watchdog.incidents.push(incident);
+            saveState();
+            appendAudit(session.username, "watchdog_auto_healed", clientIp, { service, incident_id: incident.id });
+            return sendJson(res, 200, { ok: true, incident, watchdog: state.watchdog, csrf_token: session.csrf_token });
+          }
+          if (typeof body.enabled === "boolean") {
+            state.watchdog.enabled = body.enabled;
+          }
+          if (body.rule_id && typeof body.auto_heal === "boolean") {
+            const rule = state.watchdog.rules.find((r) => r.id === body.rule_id);
+            if (rule) rule.auto_heal = body.auto_heal;
+          }
+          saveState();
+          appendAudit(session.username, "watchdog_updated", clientIp, { enabled: state.watchdog.enabled });
+          return sendJson(res, 200, { watchdog: state.watchdog, csrf_token: session.csrf_token });
+        }
+      }
+
+      // v2.0: Active Honeypot Trap Management
+      if (pathname === "/api/v1/honeypot") {
+        if (method === "GET") {
+          return sendJson(res, 200, { honeypot: state.honeypot, csrf_token: session.csrf_token });
+        }
+        if (method === "POST") {
+          const body = await readJsonBody(req);
+          if (body.action === "unban" && body.ip) {
+            const ip = String(body.ip).trim();
+            jailedIps.delete(ip);
+            state.honeypot.jailed_ips = state.honeypot.jailed_ips.filter((x) => x !== ip);
+            saveState();
+            appendAudit(session.username, "honeypot_ip_unbanned", clientIp, { ip });
+            return sendJson(res, 200, { ok: true, honeypot: state.honeypot, csrf_token: session.csrf_token });
+          }
+          if (typeof body.enabled === "boolean") state.honeypot.enabled = body.enabled;
+          if (typeof body.protect_local === "boolean") state.honeypot.protect_local = body.protect_local;
+          if (body.add_path && typeof body.add_path === "string" && body.add_path.startsWith("/")) {
+            if (!state.honeypot.trap_paths.includes(body.add_path)) state.honeypot.trap_paths.push(body.add_path);
+          }
+          saveState();
+          appendAudit(session.username, "honeypot_updated", clientIp, { enabled: state.honeypot.enabled });
+          return sendJson(res, 200, { honeypot: state.honeypot, csrf_token: session.csrf_token });
+        }
+      }
+
+      // v2.0: Config Time-Machine (Snapshots, Line Diff, Restore)
+      if (pathname === "/api/v1/timemachine") {
+        if (method === "GET") {
+          return sendJson(res, 200, {
+            active_snapshot_id: state.timemachine.active_snapshot_id,
+            snapshots: state.timemachine.snapshots,
+            csrf_token: session.csrf_token,
+          });
+        }
+        if (method === "POST") {
+          const body = await readJsonBody(req);
+          const action = String(body.action || "snapshot");
+          if (action === "diff") {
+            const snapA = state.timemachine.snapshots.find((s) => s.id === body.snapshot_a) || state.timemachine.snapshots[0];
+            const snapB = state.timemachine.snapshots.find((s) => s.id === body.snapshot_b) || state.timemachine.snapshots[state.timemachine.snapshots.length - 1];
+            if (!snapA || !snapB) return sendJson(res, 404, { error: "Snapshot not found for diff" });
+            const linesA = String(snapA.content || "").split("\n");
+            const linesB = String(snapB.content || "").split("\n");
+            const diff = [];
+            const maxLen = Math.max(linesA.length, linesB.length);
+            for (let i = 0; i < maxLen; i++) {
+              const a = linesA[i];
+              const b = linesB[i];
+              if (a === b) {
+                if (a !== undefined) diff.push(`  ${a}`);
+              } else {
+                if (a !== undefined) diff.push(`- ${a}`);
+                if (b !== undefined) diff.push(`+ ${b}`);
+              }
+            }
+            return sendJson(res, 200, {
+              snapshot_a: snapA.id,
+              snapshot_b: snapB.id,
+              diff,
+              csrf_token: session.csrf_token,
+            });
+          }
+          if (action === "restore") {
+            const target = state.timemachine.snapshots.find((s) => s.id === body.snapshot_id);
+            if (!target) return sendJson(res, 404, { error: "Snapshot not found" });
+            state.timemachine.active_snapshot_id = target.id;
+            saveState();
+            appendAudit(session.username, "timemachine_restored", clientIp, { snapshot_id: target.id });
+            return sendJson(res, 200, {
+              ok: true,
+              restored: target,
+              active_snapshot_id: target.id,
+              csrf_token: session.csrf_token,
+            });
+          }
+          const snap = {
+            id: String(body.id || "snap-" + crypto.randomBytes(3).toString("hex")),
+            label: String(body.label || "Manual config snapshot"),
+            content: String(body.content || ""),
+            created_at: new Date().toISOString(),
+          };
+          state.timemachine.snapshots.push(snap);
+          state.timemachine.active_snapshot_id = snap.id;
+          saveState();
+          appendAudit(session.username, "timemachine_snapshot_created", clientIp, { snapshot_id: snap.id });
+          return sendJson(res, 201, { snapshot: snap, snapshots: state.timemachine.snapshots, csrf_token: session.csrf_token });
+        }
+      }
+
+      // v2.0: Cloudflare Auto-DNS & Zero-Trust Tunnel
+      if (pathname === "/api/v1/cloudflare") {
+        if (method === "GET") {
+          return sendJson(res, 200, { cloudflare: state.cloudflare, csrf_token: session.csrf_token });
+        }
+        if (method === "POST") {
+          const body = await readJsonBody(req);
+          if (typeof body.auto_dns_enabled === "boolean") state.cloudflare.auto_dns_enabled = body.auto_dns_enabled;
+          if (typeof body.proxied === "boolean") state.cloudflare.proxied = body.proxied;
+          if (typeof body.zone === "string" && body.zone.trim()) state.cloudflare.zone = body.zone.trim();
+          if (body.tunnel && typeof body.tunnel === "object") {
+            if (typeof body.tunnel.enabled === "boolean") state.cloudflare.tunnel.enabled = body.tunnel.enabled;
+            if (typeof body.tunnel.name === "string" && body.tunnel.name.trim()) state.cloudflare.tunnel.name = body.tunnel.name.trim();
+            if (Array.isArray(body.tunnel.ingress)) state.cloudflare.tunnel.ingress = body.tunnel.ingress;
+          }
+          if (body.action === "add_ingress" && body.hostname && body.service) {
+            state.cloudflare.tunnel.ingress.push({
+              hostname: String(body.hostname),
+              service: String(body.service),
+            });
+          }
+          saveState();
+          appendAudit(session.username, "cloudflare_updated", clientIp, {
+            auto_dns_enabled: state.cloudflare.auto_dns_enabled,
+            tunnel_enabled: state.cloudflare.tunnel.enabled,
+          });
+          return sendJson(res, 200, { cloudflare: state.cloudflare, csrf_token: session.csrf_token });
+        }
+      }
+
       return sendJson(res, 404, { error: "Unknown API endpoint" });
     } catch (err) {
       return sendJson(res, 500, { error: err.message });
@@ -1677,7 +2133,125 @@ async function runSelfTest() {
     }
     passed++;
 
-    console.log(`SELF_TEST_PASSED=${passed}/13`);
+    // 14. v2.0 Active Honeypot Trap capture (unauthenticated probe -> 403 + logged)
+    const trapRes = await fetch(`${baseUrl}/.env.backup`, {
+      headers: { "X-Forwarded-For": "203.0.113.45" },
+    });
+    const hpGet = await fetch(`${baseUrl}/api/v1/honeypot`, { headers: { Cookie: cookie } });
+    const hpJson = await hpGet.json();
+    if (
+      trapRes.status !== 403 ||
+      hpGet.status !== 200 ||
+      !hpJson.honeypot.captures.some((c) => c.path === "/.env.backup" && c.ip === "203.0.113.45")
+    ) {
+      throw new Error("Step 14 Honeypot trap capture failed");
+    }
+    passed++;
+
+    // 15. v2.0 Panic / Under-Attack Mode toggle
+    const panicOn = await fetch(`${baseUrl}/api/v1/panic`, {
+      method: "POST",
+      headers: { Cookie: cookie, "X-VBC-CSRF": csrf, "Content-Type": "application/json" },
+      body: JSON.stringify({ enabled: true, rate_limit_rps: 15, burst: 30 }),
+    });
+    csrf = panicOn.headers.get("x-vbc-csrf") || csrf;
+    const panicOnJson = await panicOn.json();
+    const panicOff = await fetch(`${baseUrl}/api/v1/panic`, {
+      method: "POST",
+      headers: { Cookie: cookie, "X-VBC-CSRF": csrf, "Content-Type": "application/json" },
+      body: JSON.stringify({ enabled: false }),
+    });
+    csrf = panicOff.headers.get("x-vbc-csrf") || csrf;
+    if (panicOn.status !== 200 || panicOnJson.panic.enabled !== true || panicOff.status !== 200) {
+      throw new Error("Step 15 Panic Mode toggle failed");
+    }
+    passed++;
+
+    // 16. v2.0 Port Allocator
+    const portRes = await fetch(`${baseUrl}/api/v1/ports`, {
+      method: "POST",
+      headers: { Cookie: cookie, "X-VBC-CSRF": csrf, "Content-Type": "application/json" },
+      body: JSON.stringify({ start_port: 3000, service: "api.example.vn" }),
+    });
+    csrf = portRes.headers.get("x-vbc-csrf") || csrf;
+    const portJson = await portRes.json();
+    if (portRes.status !== 201 || portJson.allocated_port <= 3000) {
+      throw new Error("Step 16 Port Allocator failed");
+    }
+    passed++;
+
+    // 17. v2.0 Auto-Tune + Time-Machine diff & restore
+    const tuneRes = await fetch(`${baseUrl}/api/v1/autotune`, {
+      method: "POST",
+      headers: { Cookie: cookie, "X-VBC-CSRF": csrf, "Content-Type": "application/json" },
+      body: JSON.stringify({ ram_mb: 8192, cpu_cores: 4 }),
+    });
+    csrf = tuneRes.headers.get("x-vbc-csrf") || csrf;
+    const tuneJson = await tuneRes.json();
+    const diffRes = await fetch(`${baseUrl}/api/v1/timemachine`, {
+      method: "POST",
+      headers: { Cookie: cookie, "X-VBC-CSRF": csrf, "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "diff", snapshot_a: "snap-init", snapshot_b: tuneJson.snapshot_id }),
+    });
+    csrf = diffRes.headers.get("x-vbc-csrf") || csrf;
+    const diffJson = await diffRes.json();
+    const restRes = await fetch(`${baseUrl}/api/v1/timemachine`, {
+      method: "POST",
+      headers: { Cookie: cookie, "X-VBC-CSRF": csrf, "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "restore", snapshot_id: "snap-init" }),
+    });
+    csrf = restRes.headers.get("x-vbc-csrf") || csrf;
+    const restJson = await restRes.json();
+    if (
+      tuneRes.status !== 200 ||
+      !tuneJson.snapshot_id ||
+      diffRes.status !== 200 ||
+      !Array.isArray(diffJson.diff) ||
+      diffJson.diff.length === 0 ||
+      restJson.active_snapshot_id !== "snap-init"
+    ) {
+      throw new Error("Step 17 Auto-Tune + Time-Machine diff/restore failed");
+    }
+    passed++;
+
+    // 18. v2.0 Zero-Downtime deploy + rollback + Watchdog/Cloudflare
+    const depRes = await fetch(`${baseUrl}/api/v1/deploys`, {
+      method: "POST",
+      headers: { Cookie: cookie, "X-VBC-CSRF": csrf, "Content-Type": "application/json" },
+      body: JSON.stringify({ domain: "example.vn", release_id: "rel-20260201T000000Z", port: 3001 }),
+    });
+    csrf = depRes.headers.get("x-vbc-csrf") || csrf;
+    const rbRes = await fetch(`${baseUrl}/api/v1/deploys`, {
+      method: "POST",
+      headers: { Cookie: cookie, "X-VBC-CSRF": csrf, "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "rollback", domain: "example.vn" }),
+    });
+    csrf = rbRes.headers.get("x-vbc-csrf") || csrf;
+    const rbJson = await rbRes.json();
+    const wdRes = await fetch(`${baseUrl}/api/v1/watchdog`, {
+      method: "POST",
+      headers: { Cookie: cookie, "X-VBC-CSRF": csrf, "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "simulate", service: "nginx" }),
+    });
+    csrf = wdRes.headers.get("x-vbc-csrf") || csrf;
+    const cfRes = await fetch(`${baseUrl}/api/v1/cloudflare`, {
+      method: "POST",
+      headers: { Cookie: cookie, "X-VBC-CSRF": csrf, "Content-Type": "application/json" },
+      body: JSON.stringify({ auto_dns_enabled: true, tunnel: { enabled: true } }),
+    });
+    csrf = cfRes.headers.get("x-vbc-csrf") || csrf;
+    if (
+      depRes.status !== 201 ||
+      rbRes.status !== 200 ||
+      rbJson.active_release !== "rel-20260101T000000Z" ||
+      wdRes.status !== 200 ||
+      cfRes.status !== 200
+    ) {
+      throw new Error("Step 18 Zero-Downtime deploy/rollback/watchdog/cloudflare failed");
+    }
+    passed++;
+
+    console.log(`SELF_TEST_PASSED=${passed}/18`);
   } finally {
     await new Promise((resolve) => server.close(resolve));
     fs.rmSync(tmpDir, { recursive: true, force: true });
