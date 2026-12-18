@@ -45,6 +45,7 @@
       "mod.domains": "Tên miền",
       "mod.ssl": "SSL",
       "mod.terminal": "Terminal",
+      "mod.ai": "Trợ lý AI",
       "mod.cron": "Tác vụ Cron",
       "mod.backups": "Sao lưu",
       "mod.appstore": "Kho ứng dụng",
@@ -89,6 +90,7 @@
       "mod.domains": "Domains",
       "mod.ssl": "SSL",
       "mod.terminal": "Terminal",
+      "mod.ai": "AI",
       "mod.cron": "Cron",
       "mod.backups": "Backups",
       "mod.appstore": "App Store",
@@ -153,35 +155,67 @@
       { id: "fail2ban", name: "fail2ban", desc: "SSH/HTTP Intrusion Guard", status: "running", mem: "28 MB" },
       { id: "sshd", name: "sshd", desc: "OpenSSH (Key-Only Auth)", status: "running", mem: "14 MB" }
     ],
+    websiteTab: "all",
+    websiteSearch: "",
+    websiteSelected: [],
+    websitePage: 1,
     websites: [
       {
         id: "site-1",
         domain: "example.vn",
-        runtime: "Node.js 22",
+        type: "proxy",
+        runtime: "Proxy",
+        proxyTarget: "http://127.0.0.1:3080",
         user: "vbc_example",
-        root: "/var/www/example.vn/public",
+        root: "/www/wwwroot/example.vn",
+        requests: 371438,
+        sparkline: [12, 18, 15, 22, 28, 25, 34, 30, 38, 42],
+        note: "Frontend Reverse Proxy",
         ssl: true,
-        sslExpiry: "82d",
+        sslExpiry: "45d",
+        sslDays: 45,
         forceHttps: true,
         hsts: true,
         mtls: true,
         frozen: true,
+        domains: ["example.vn", "www.example.vn"],
+        rewritePreset: "proxy",
+        nginxConf: "server {\n  listen 443 ssl http2;\n  server_name example.vn www.example.vn;\n  location / {\n    proxy_pass http://127.0.0.1:3080;\n    proxy_set_header Host $host;\n  }\n}",
+        redirects: [],
+        hotlink: false,
+        limits: { rate: 60, conn: 40 },
+        basicAuth: false,
+        denyIps: "",
         repo: "https://github.com/vbc-official/example-vn.git",
         branch: "main",
-        env: "NODE_ENV=production\nPORT=3001\nHOST=127.0.0.1"
+        env: "NODE_ENV=production\nPORT=3080\nHOST=127.0.0.1"
       },
       {
         id: "site-2",
         domain: "app.example.vn",
+        type: "php",
         runtime: "PHP 8.3",
+        proxyTarget: "",
         user: "vbc_app",
-        root: "/var/www/app.example.vn/public",
+        root: "/www/wwwroot/app.example.vn",
+        requests: 842190,
+        sparkline: [24, 29, 31, 27, 36, 44, 41, 49, 53, 58],
+        note: "Portal Laravel / PHP 8.3",
         ssl: true,
         sslExpiry: "64d",
+        sslDays: 64,
         forceHttps: true,
         hsts: true,
         mtls: false,
         frozen: false,
+        domains: ["app.example.vn"],
+        rewritePreset: "laravel",
+        nginxConf: "server {\n  listen 443 ssl http2;\n  server_name app.example.vn;\n  root /www/wwwroot/app.example.vn/public;\n  index index.php index.html;\n}",
+        redirects: [],
+        hotlink: true,
+        limits: { rate: 100, conn: 60 },
+        basicAuth: false,
+        denyIps: "",
         repo: "https://github.com/vbc-official/app-portal.git",
         branch: "main",
         env: "APP_ENV=production\nDB_HOST=127.0.0.1\nREDIS_HOST=127.0.0.1"
@@ -189,18 +223,62 @@
       {
         id: "site-3",
         domain: "api.example.vn",
+        type: "nodejs",
         runtime: "Node.js 22",
+        proxyTarget: "http://127.0.0.1:3000",
         user: "vbc_api",
-        root: "/var/www/api.example.vn/dist",
+        root: "/www/wwwroot/api.example.vn",
+        requests: 1995186,
+        sparkline: [45, 52, 48, 61, 59, 68, 74, 71, 82, 89],
+        note: "REST & WebSocket API",
         ssl: true,
-        sslExpiry: "19d",
+        sslExpiry: "34d",
+        sslDays: 34,
         forceHttps: true,
         hsts: false,
         mtls: true,
         frozen: false,
+        domains: ["api.example.vn"],
+        rewritePreset: "proxy",
+        nginxConf: "server {\n  listen 443 ssl http2;\n  server_name api.example.vn;\n  location / {\n    proxy_pass http://127.0.0.1:3000;\n  }\n}",
+        redirects: [],
+        hotlink: false,
+        limits: { rate: 120, conn: 80 },
+        basicAuth: false,
+        denyIps: "",
         repo: "https://github.com/vbc-official/api-gateway.git",
         branch: "release",
-        env: "PORT=4000\nRATE_LIMIT=120"
+        env: "PORT=3000\nRATE_LIMIT=120"
+      },
+      {
+        id: "site-4",
+        domain: "go-worker.example.vn",
+        type: "go",
+        runtime: "Go 1.23",
+        proxyTarget: "http://127.0.0.1:8090",
+        user: "vbc_goworker",
+        root: "/www/wwwroot/go-worker.example.vn",
+        requests: 128400,
+        sparkline: [8, 11, 14, 12, 16, 19, 17, 21, 24, 22],
+        note: "Go Telemetry Worker",
+        ssl: true,
+        sslExpiry: "80d",
+        sslDays: 80,
+        forceHttps: true,
+        hsts: true,
+        mtls: false,
+        frozen: false,
+        domains: ["go-worker.example.vn"],
+        rewritePreset: "proxy",
+        nginxConf: "server {\n  listen 443 ssl http2;\n  server_name go-worker.example.vn;\n  location / {\n    proxy_pass http://127.0.0.1:8090;\n  }\n}",
+        redirects: [],
+        hotlink: false,
+        limits: { rate: 80, conn: 50 },
+        basicAuth: false,
+        denyIps: "",
+        repo: "https://github.com/vbc-official/go-worker.git",
+        branch: "main",
+        env: "GO_ENV=production\nLISTEN_ADDR=127.0.0.1:8090"
       }
     ],
     databases: [
@@ -226,10 +304,21 @@
     terminal: {
       history: ["vbc info", "nginx -t", "ss -tulnp"],
       historyIdx: -1,
+      sideOpen: true,
+      sideTab: "commands",
+      fullscreen: false,
+      activeSession: "sess-1",
+      sessions: [
+        { id: "sess-1", labelVi: "Máy chủ cục bộ (198.51.100.10)", labelEn: "Localhost (198.51.100.10)", host: "198.51.100.10", user: "vbcadmin" }
+      ],
+      sshHosts: [
+        { id: "ssh-1", name: "VPS-HN-01 (Local)", host: "198.51.100.10", port: 22, user: "vbcadmin" },
+        { id: "ssh-2", name: "VPS-HCM-02 (Backup)", host: "203.0.113.45", port: 2222, user: "deploy" }
+      ],
       lines: [
-        { cls: "term-line-ok", text: "VBC Zero-Trust Web Terminal v2.6 - Connected to VPS-HN-01 (198.51.100.10)" },
+        { cls: "term-line-ok", text: "VBC Zero-Trust Web Terminal v1.3.0 - Connected to VPS-HN-01 (198.51.100.10)" },
         { cls: "term-line-warn", text: "Command Safety Guard: ACTIVE (destructive patterns blocked)" },
-        { cls: "term-line-cmd", text: "Type a Linux command or use the VI/EN AI Command Translator above." }
+        { cls: "term-line-cmd", text: "Type a Linux command or use the Commands / AI helper on the right." }
       ]
     },
     containers: [
@@ -656,14 +745,29 @@
 
   function openModal({ title, bodyHtml, footerHtml }) {
     const root = document.getElementById("modal-root");
+    const card = document.getElementById("modal-card") || root.querySelector(".modal-card");
+    if (card) card.classList.remove("modal-xl");
     document.getElementById("modal-title").textContent = title;
     document.getElementById("modal-body").innerHTML = bodyHtml;
     document.getElementById("modal-footer").innerHTML = footerHtml || "";
     root.classList.remove("hidden");
   }
 
+  function openModalXl(titleOrOpts, bodyHtml, footerHtml) {
+    const opts = typeof titleOrOpts === "object" && titleOrOpts !== null
+      ? titleOrOpts
+      : { title: titleOrOpts, bodyHtml, footerHtml };
+    openModal(opts);
+    const root = document.getElementById("modal-root");
+    const card = document.getElementById("modal-card") || root.querySelector(".modal-card");
+    if (card) card.classList.add("modal-xl");
+  }
+
   function closeModal() {
-    document.getElementById("modal-root").classList.add("hidden");
+    const root = document.getElementById("modal-root");
+    const card = document.getElementById("modal-card") || root.querySelector(".modal-card");
+    if (card) card.classList.remove("modal-xl");
+    root.classList.add("hidden");
   }
 
   function copyText(value) {
@@ -705,6 +809,7 @@
     { id: "domains", key: "mod.domains", icon: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M3 12h18"/><circle cx="12" cy="12" r="4"/>' },
     { id: "ssl", key: "mod.ssl", icon: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>' },
     { id: "terminal", key: "mod.terminal", icon: '<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>' },
+    { id: "ai", key: "mod.ai", icon: '<path d="M12 3l1.9 5.8L20 10.7l-6.1 1.9L12 18.4l-1.9-5.8L4 10.7l6.1-1.9L12 3z"/>' },
     { id: "cron", key: "mod.cron", icon: '<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>' },
     { id: "backups", key: "mod.backups", icon: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>' },
     { id: "appstore", key: "mod.appstore", icon: '<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><path d="M17 13v8M13 17h8"/>' },
@@ -874,10 +979,37 @@
   }
 
   // =========================================================================
-  // 8. MODULE RENDERERS (19 SINGLE-VPS MODULES)
+  // 8. MODULE RENDERERS (20 SINGLE-VPS MODULES)
   // =========================================================================
+  function getViewsCtx() {
+    return {
+      state,
+      txt,
+      t,
+      esc,
+      showToast,
+      openModal,
+      openModalXl,
+      closeModal,
+      copyText,
+      renderMain,
+      renderAll,
+      appendAuditEvent,
+      apiFetch,
+      navigateTo: (modId) => {
+        state.activeModule = modId;
+        renderAll();
+      },
+      genStrongPassword: generateCsprngPassword,
+      renderAiMessages,
+      submitAiQuery
+    };
+  }
+
   function renderMain() {
     const main = document.getElementById("main-content");
+    const V = window.VBCPanelViews;
+    const ctx = getViewsCtx();
     switch (state.activeModule) {
       case "dashboard": main.innerHTML = viewDashboard(); break;
       case "websites": main.innerHTML = viewWebsites(); break;
@@ -886,18 +1018,19 @@
       case "databases": main.innerHTML = viewDatabases(); break;
       case "docker": main.innerHTML = viewDocker(); break;
       case "monitor": main.innerHTML = viewMonitor(); break;
-      case "security": main.innerHTML = viewSecurity(); break;
-      case "waf": main.innerHTML = viewWaf(); break;
-      case "mail": main.innerHTML = viewMail(); break;
-      case "files": main.innerHTML = viewFiles(); break;
-      case "audit": main.innerHTML = viewAudit(); break;
-      case "domains": main.innerHTML = viewDomains(); break;
+      case "security": main.innerHTML = V?.viewSecurity ? V.viewSecurity(ctx) : viewSecurity(); break;
+      case "waf": main.innerHTML = V?.viewWaf ? V.viewWaf(ctx) : viewWaf(); break;
+      case "mail": main.innerHTML = V?.viewMail ? V.viewMail(ctx) : viewMail(); break;
+      case "files": main.innerHTML = V?.viewFiles ? V.viewFiles(ctx) : viewFiles(); break;
+      case "audit": main.innerHTML = V?.viewAudit ? V.viewAudit(ctx) : viewAudit(); break;
+      case "domains": main.innerHTML = V?.viewDomains ? V.viewDomains(ctx) : viewDomains(); break;
       case "ssl": main.innerHTML = viewSsl(); break;
       case "terminal": main.innerHTML = viewTerminal(); break;
-      case "cron": main.innerHTML = viewCron(); break;
+      case "ai": main.innerHTML = V?.viewAi ? V.viewAi(ctx) : viewDashboard(); break;
+      case "cron": main.innerHTML = V?.viewCron ? V.viewCron(ctx) : viewCron(); break;
       case "backups": main.innerHTML = viewBackups(); break;
-      case "appstore": main.innerHTML = viewAppStore(); break;
-      case "settings": main.innerHTML = viewSettings(); break;
+      case "appstore": main.innerHTML = V?.viewAppStore ? V.viewAppStore(ctx) : viewAppStore(); break;
+      case "settings": main.innerHTML = V?.viewSettings ? V.viewSettings(ctx) : viewSettings(); break;
       default: main.innerHTML = viewDashboard();
     }
     bindModuleEvents();
@@ -1095,46 +1228,133 @@
     `;
   }
 
+  function renderSparklineSvg(points) {
+    const pts = Array.isArray(points) && points.length ? points : [10, 14, 12, 18, 16, 22, 20, 26];
+    const max = Math.max(...pts, 1);
+    const min = Math.min(...pts, 0);
+    const span = max - min || 1;
+    const w = 92;
+    const h = 24;
+    const coords = pts.map((v, i) => {
+      const x = ((i / Math.max(pts.length - 1, 1)) * w).toFixed(1);
+      const y = (h - 3 - ((v - min) / span) * (h - 6)).toFixed(1);
+      return `${x},${y}`;
+    });
+    const area = `0,${h} ${coords.join(" ")} ${w},${h}`;
+    return `
+      <svg class="sparkline-svg" viewBox="0 0 ${w} ${h}" aria-hidden="true">
+        <polygon points="${area}" fill="rgba(32, 165, 58, 0.14)"></polygon>
+        <polyline points="${coords.join(" ")}" fill="none" stroke="#20a53a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></polyline>
+      </svg>
+    `;
+  }
+
   function viewWebsites() {
-    const rows = state.websites.map((w) => `
-      <tr>
-        <td>
-          <strong>${esc(w.domain)}</strong>
-          <div class="mono" style="color:var(--text-dim);font-size:11px">${esc(w.root)}</div>
-        </td>
-        <td><span class="badge badge-accent">${esc(w.runtime)}</span></td>
-        <td class="mono">${esc(w.user)}</td>
-        <td>${w.ssl ? `<span class="badge badge-ok">TLS (${esc(w.sslExpiry)})</span>` : `<span class="badge badge-warn">No SSL</span>`}</td>
-        <td>
-          <label class="switch" title="Tamper-Proof Code Freeze (chattr +i)">
-            <input type="checkbox" data-freeze-site="${esc(w.id)}" ${w.frozen ? "checked" : ""} />
-            <span class="slider"></span>
-          </label>
-        </td>
-        <td>
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button type="button" class="btn btn-xs btn-outline" data-clone-site="${esc(w.id)}">${txt("Nhân bản Staging", "1-Click Staging")}</button>
-            <button type="button" class="btn btn-xs btn-outline" data-deploy-site="${esc(w.id)}">Git & .env</button>
-          </div>
-        </td>
-      </tr>
+    const tabs = [
+      { id: "all", label: txt("Tất cả Dự án", "All Projects") },
+      { id: "php", label: txt("Dự án PHP", "PHP Project") },
+      { id: "nodejs", label: txt("Dự án Node.js", "Node.js Project") },
+      { id: "proxy", label: txt("Dự án Proxy", "Proxy Project") },
+      { id: "go", label: txt("Dự án Go", "Go Project") },
+      { id: "python", label: txt("Dự án Python", "Python Project") },
+      { id: "static", label: txt("Dự án Tĩnh", "Static Project") }
+    ];
+    const activeTab = state.websiteTab || "all";
+    const q = (state.websiteSearch || "").trim().toLowerCase();
+    const filtered = state.websites.filter((w) => {
+      const typeMatch = activeTab === "all" || (w.type || "").toLowerCase() === activeTab;
+      if (!typeMatch) return false;
+      if (!q) return true;
+      return (
+        w.domain.toLowerCase().includes(q) ||
+        (w.runtime || "").toLowerCase().includes(q) ||
+        (w.note || "").toLowerCase().includes(q) ||
+        (w.proxyTarget || "").toLowerCase().includes(q)
+      );
+    });
+
+    const pageSize = 10;
+    const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+    const page = Math.min(Math.max(1, state.websitePage || 1), totalPages);
+    const paged = filtered.slice((page - 1) * pageSize, page * pageSize);
+    const selectedSet = new Set(state.websiteSelected || []);
+    const allChecked = paged.length > 0 && paged.every((w) => selectedSet.has(w.id));
+
+    const tabsHtml = tabs.map((tb) => `
+      <button type="button" class="aa-subtab ${activeTab === tb.id ? "active" : ""}" data-website-tab="${tb.id}">${esc(tb.label)}</button>
     `).join("");
 
+    const rows = paged.length
+      ? paged.map((w) => {
+          const days = typeof w.sslDays === "number" ? w.sslDays : parseInt(w.sslExpiry, 10) || 0;
+          const pct = Math.min(100, Math.max(5, Math.round((days / 90) * 100)));
+          const sslTone = days <= 14 ? "danger" : days <= 30 ? "warn" : "";
+          const targetSub = w.proxyTarget ? `${w.proxyTarget}` : w.root;
+          return `
+            <tr>
+              <td><input type="checkbox" data-site-select="${esc(w.id)}" ${selectedSet.has(w.id) ? "checked" : ""} aria-label="Select ${esc(w.domain)}" /></td>
+              <td>
+                <button type="button" class="aa-link-btn" style="font-size:13.5px;padding:0" data-site-conf="${esc(w.id)}" data-site-tab="domain"><strong>${esc(w.domain)}</strong></button>
+                <div class="mono" style="color:var(--text-dim);font-size:11px">${esc(targetSub)}</div>
+                ${w.note ? `<div style="color:var(--text-muted);font-size:11px">${esc(w.note)}</div>` : ""}
+              </td>
+              <td>
+                <span class="badge badge-accent">${esc(w.runtime)}</span>
+                <div style="margin-top:4px"><span class="badge ${w.frozen ? "badge-warn" : "badge-ok"}">${w.frozen ? txt("Đóng băng", "Frozen") : txt("Đang chạy", "Running")}</span></div>
+              </td>
+              <td>
+                <div class="mono" style="font-weight:700;font-size:12px">${Number(w.requests || 0).toLocaleString()}</div>
+                ${renderSparklineSvg(w.sparkline)}
+              </td>
+              <td>
+                <button type="button" class="aa-link-btn" style="padding:0" data-site-conf="${esc(w.id)}" data-site-tab="ssl">
+                  ${w.ssl ? `<span class="badge badge-ok">TLS (${esc(w.sslExpiry)})</span>` : `<span class="badge badge-warn">No SSL</span>`}
+                </button>
+                ${w.ssl ? `<div class="ssl-progress-bar" title="${days}d / 90d"><div class="ssl-progress-fill ${sslTone}" style="width:${pct}%"></div></div>` : ""}
+              </td>
+              <td>
+                <label class="switch" title="Tamper-Proof Code Freeze (chattr +i)">
+                  <input type="checkbox" data-freeze-site="${esc(w.id)}" ${w.frozen ? "checked" : ""} />
+                  <span class="slider"></span>
+                </label>
+              </td>
+              <td>
+                <div class="aa-action-links">
+                  <button type="button" class="aa-link-btn" data-site-stats="${esc(w.id)}">${txt("Thống kê", "Stats")}</button>
+                  <span>|</span>
+                  <button type="button" class="aa-link-btn" data-site-conf="${esc(w.id)}" data-site-tab="waf">WAF</button>
+                  <span>|</span>
+                  <button type="button" class="aa-link-btn" data-site-conf="${esc(w.id)}" data-site-tab="domain">${txt("Cấu hình", "Conf")}</button>
+                  <span>|</span>
+                  <button type="button" class="aa-link-btn danger" data-del-site="${esc(w.id)}">${t("common.delete")}</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("")
+      : `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px">${txt("Không tìm thấy dự án nào phù hợp.", "No matching projects found.")}</td></tr>`;
+
     return `
-      <div class="section-header">
-        <div>
-          <h2 class="section-title">${txt("Quản lý Website & Tự động Triển khai GitHub", "Websites & GitHub Auto-Deploy")}</h2>
-          <p class="section-sub">${txt("Cô lập user Linux riêng biệt, 1-Click Staging và Tamper-Proof Code Freeze.", "Isolated Linux user per site, 1-Click Staging Clone, and Tamper-Proof Code Freeze.")}</p>
+      <div class="aa-subtabs" role="tablist">${tabsHtml}</div>
+      <div class="aa-toolbar">
+        <div class="aa-toolbar-left">
+          <button type="button" class="btn btn-sm btn-primary" id="btn-new-site">+ ${txt("Thêm Dự án", "Add Project")}</button>
+          <button type="button" class="btn btn-sm btn-outline" id="btn-site-stats">${txt("Thống kê", "Statistics")}</button>
+          <button type="button" class="btn btn-sm btn-outline" id="btn-site-pm2">Supervisor / PM2</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="btn-site-default">${txt("Trang mặc định", "Default Page")}</button>
         </div>
-        <button type="button" class="btn btn-sm btn-primary" id="btn-new-site">+ ${txt("Tạo Website", "Create Website")}</button>
+        <div class="aa-toolbar-right">
+          <input type="search" id="website-search-input" class="input-compact" style="width:220px" value="${esc(state.websiteSearch || "")}" placeholder="${txt("Tìm tên miền, runtime, ghi chú...", "Search domain, runtime, note...")}" />
+        </div>
       </div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Domain</th>
-              <th>Runtime</th>
-              <th>Linux User</th>
+              <th style="width:32px"><input type="checkbox" id="site-select-all" ${allChecked ? "checked" : ""} aria-label="Select All" /></th>
+              <th>${txt("Tên miền / Đích", "Domain / Target")}</th>
+              <th>${txt("Nền tảng / Trạng thái", "Runtime / Status")}</th>
+              <th>${txt("Lưu lượng", "Requests")}</th>
               <th>SSL</th>
               <th>${txt("Đóng băng Code", "Code Freeze")}</th>
               <th>${t("common.actions")}</th>
@@ -1142,6 +1362,17 @@
           </thead>
           <tbody>${rows}</tbody>
         </table>
+      </div>
+      <div class="aa-pagination">
+        <div style="display:flex;align-items:center;gap:8px">
+          <button type="button" class="btn btn-xs btn-danger" id="btn-batch-del-sites" ${selectedSet.size === 0 ? "disabled" : ""}>${txt("Xóa đã chọn", "Batch Delete")} (${selectedSet.size})</button>
+          <span>${txt("Tổng", "Total")}: <strong>${filtered.length}</strong> ${txt("dự án", "projects")}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <button type="button" class="btn btn-xs btn-ghost" id="btn-site-prev" ${page <= 1 ? "disabled" : ""}>${txt("Trước", "Prev")}</button>
+          <span>${page} / ${totalPages}</span>
+          <button type="button" class="btn btn-xs btn-ghost" id="btn-site-next" ${page >= totalPages ? "disabled" : ""}>${txt("Sau", "Next")}</button>
+        </div>
       </div>
     `;
   }
@@ -1315,38 +1546,73 @@
     const linesHtml = state.terminal.lines
       .map((l) => `<div class="${esc(l.cls)}">${esc(l.text)}</div>`)
       .join("");
-
-    return `
-      <div class="section-header">
-        <div>
-          <h2 class="section-title">${txt("Web Terminal + Dịch lệnh AI & Bảo vệ An toàn", "Web Terminal + AI Translator & Safety Guard")}</h2>
-          <p class="section-sub">${txt("Hỗ trợ lịch sử ArrowUp/ArrowDown, dịch ngôn ngữ tự nhiên VI/EN và chặn lệnh phá hoại.", "Supports ArrowUp/ArrowDown history, VI/EN natural language translation, and destructive command blocking.")}</p>
+    const sessions = state.terminal.sessions || [];
+    const activeId = state.terminal.activeSession || (sessions[0] && sessions[0].id);
+    const activeSess = sessions.find((s) => s.id === activeId) || sessions[0] || { host: "198.51.100.10", user: "vbcadmin" };
+    const sessionTabsHtml = sessions.map((s) => {
+      const label = state.lang === "vi" ? (s.labelVi || s.host) : (s.labelEn || s.host);
+      return `
+        <div class="term-session-tab ${s.id === activeId ? "active" : ""}" data-term-session="${esc(s.id)}">
+          <span class="term-session-dot"></span>
+          <span>${esc(label)}</span>
+          ${sessions.length > 1 ? `<button type="button" class="term-session-close" data-term-close="${esc(s.id)}" aria-label="Close session">&times;</button>` : ""}
         </div>
+      `;
+    }).join("");
+
+    const sideTab = state.terminal.sideTab || "commands";
+    const sshHtml = (state.terminal.sshHosts || []).map((h) => `
+      <div class="card" style="padding:8px 10px;background:#111827;border-color:rgba(148,163,184,0.2)">
+        <div style="font-size:12px;font-weight:700;color:#f8fafc">${esc(h.name)}</div>
+        <div class="mono" style="font-size:11px;color:#94a3b8">${esc(h.user)}@${esc(h.host)}:${h.port}</div>
+        <button type="button" class="btn btn-xs btn-primary" style="margin-top:6px;width:100%" data-ssh-connect="${esc(h.id)}">${txt("Kết nối Tab mới", "Open Tab")}</button>
       </div>
+    `).join("");
 
-      <div class="card" style="margin-bottom:12px">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-          <input type="text" id="term-ai-query" class="form-control" style="flex:1;min-width:220px" placeholder="${txt("Nhập yêu cầu (vd: kiểm tra cổng đang mở, test nginx config)...", "Describe task (e.g. check open ports, test nginx config)...")}" />
-          <button type="button" class="btn btn-sm btn-ai" id="btn-term-ai-translate">${txt("Dịch sang lệnh Linux", "Translate to Linux")}</button>
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-          <span style="font-size:11.5px;color:var(--text-muted)">Quick:</span>
+    const sideBodyHtml = sideTab === "ssh"
+      ? sshHtml
+      : `
+        <div style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase">${txt("Lệnh nhanh", "Quick Commands")}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
           ${chipHtml}
           <button type="button" class="chip-btn mono" style="border-color:var(--danger);color:var(--danger)" data-term-chip="rm -rf /">Test Guard: rm -rf /</button>
         </div>
-      </div>
+        <div style="border-top:1px solid rgba(148,163,184,0.16);padding-top:10px;margin-top:4px;display:flex;flex-direction:column;gap:6px">
+          <div style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase">${txt("Dịch lệnh AI (VI/EN)", "AI Command Helper")}</div>
+          <textarea id="term-ai-query" rows="2" class="form-control" style="background:#090d16;color:#f8fafc;border-color:rgba(148,163,184,0.25);font-size:12px" placeholder="${txt("vd: kiểm tra cổng đang mở...", "e.g. check open ports...")}"></textarea>
+          <button type="button" class="btn btn-xs btn-ai" id="btn-term-ai-translate">${txt("Dịch sang lệnh Linux", "Translate to Linux")}</button>
+        </div>
+      `;
 
-      <div class="terminal-shell">
-        <div class="terminal-bar">
-          <div class="term-dots"><span class="term-dot red"></span><span class="term-dot yellow"></span><span class="term-dot green"></span></div>
-          <span>root@vps-hn-01:~ (Zero-Trust Shell)</span>
-          <button type="button" class="btn btn-xs btn-ghost" id="btn-term-clear">Clear</button>
+    return `
+      <div class="term-full-layout${state.terminal.fullscreen ? " fullscreen" : ""}">
+        <div class="term-main-pane">
+          <div class="term-session-bar">
+            <div class="term-session-tabs">
+              ${sessionTabsHtml}
+              <button type="button" class="btn btn-xs btn-ghost" id="btn-term-add-session" title="${txt("Thêm phiên SSH", "New Session")}">+</button>
+            </div>
+            <div class="term-session-actions">
+              <button type="button" class="btn btn-xs btn-ghost" id="btn-term-fullscreen">${state.terminal.fullscreen ? txt("Thu nhỏ", "Exit Full") : txt("Toàn màn hình", "Fullscreen")}</button>
+              <button type="button" class="btn btn-xs btn-ghost" id="btn-term-side-toggle">${state.terminal.sideOpen ? txt("Ẩn bảng lệnh", "Hide Panel") : txt("Hiện bảng lệnh", "Show Panel")}</button>
+              <button type="button" class="btn btn-xs btn-ghost" id="btn-term-clear">Clear</button>
+            </div>
+          </div>
+          <div id="term-output" class="terminal-output">${linesHtml}</div>
+          <div class="terminal-input-row">
+            <span class="term-prompt">${esc(activeSess.user || "vbcadmin")}@${esc(activeSess.host || "198.51.100.10")}:~$</span>
+            <input type="text" id="term-input" class="term-input" autocomplete="off" spellcheck="false" placeholder="${txt("Nhập lệnh Linux...", "Enter command...")}" />
+          </div>
         </div>
-        <div id="term-output" class="terminal-output">${linesHtml}</div>
-        <div class="terminal-input-row">
-          <span class="term-prompt">vbcadmin@vps-hn-01:~$</span>
-          <input type="text" id="term-input" class="term-input" autocomplete="off" spellcheck="false" placeholder="Enter command..." />
-        </div>
+        <aside class="term-side-panel${state.terminal.sideOpen ? "" : " collapsed"}" aria-label="Terminal Tools">
+          <div class="term-side-tabs">
+            <button type="button" class="term-side-tab ${sideTab === "commands" ? "active" : ""}" data-term-side-tab="commands">${txt("Lệnh nhanh", "Commands")}</button>
+            <button type="button" class="term-side-tab ${sideTab === "ssh" ? "active" : ""}" data-term-side-tab="ssh">${txt("Danh sách SSH", "SSH List")}</button>
+          </div>
+          <div class="term-side-body">
+            ${sideBodyHtml}
+          </div>
+        </aside>
       </div>
     `;
   }
@@ -2460,15 +2726,29 @@
       state.websites.push({
         id: `site-${Date.now()}`,
         domain,
+        type: runtime.toLowerCase().includes("php") || runtime === "WordPress" ? "php" : runtime.toLowerCase().includes("node") ? "nodejs" : runtime.toLowerCase().includes("static") ? "static" : "proxy",
         runtime,
+        proxyTarget: runtime.toLowerCase().includes("node") ? "http://127.0.0.1:3002" : "",
         user,
-        root: `/var/www/${domain}/public`,
+        root: `/www/wwwroot/${domain}`,
+        requests: 0,
+        sparkline: [2, 4, 3, 6, 5, 8, 7, 10, 9, 12],
+        note: `${runtime} project`,
         ssl: false,
         sslExpiry: "N/A",
+        sslDays: 0,
         forceHttps: true,
         hsts: false,
         mtls: false,
         frozen: false,
+        domains: [domain],
+        rewritePreset: "default",
+        nginxConf: `server {\n  listen 80;\n  server_name ${domain};\n  root /www/wwwroot/${domain};\n}`,
+        redirects: [],
+        hotlink: false,
+        limits: { rate: 60, conn: 40 },
+        basicAuth: false,
+        denyIps: "",
         repo: "",
         branch: "main",
         env: "NODE_ENV=production\nPORT=3002"
@@ -2574,6 +2854,20 @@
   // 12. MODULE EVENT BINDINGS
   // =========================================================================
   function bindModuleEvents() {
+    const V = window.VBCPanelViews;
+    const DELEGATED_MODS = ["security", "waf", "mail", "files", "audit", "domains", "ai", "cron", "appstore", "settings"];
+    if (V && DELEGATED_MODS.includes(state.activeModule)) {
+      const ctx = getViewsCtx();
+      if (typeof V.bindEvents === "function") {
+        V.bindEvents(ctx, state.activeModule);
+        return;
+      }
+      if (typeof V.bindModuleEvents === "function") {
+        V.bindModuleEvents(ctx, state.activeModule);
+        return;
+      }
+    }
+
     const goSec = document.getElementById("btn-go-security");
     if (goSec) goSec.onclick = () => { state.activeModule = "security"; renderAll(); };
 
@@ -2600,6 +2894,123 @@
     // Websites
     const btnNewSite = document.getElementById("btn-new-site");
     if (btnNewSite) btnNewSite.onclick = openCreateSiteModal;
+
+    document.querySelectorAll("[data-website-tab]").forEach((btn) => {
+      btn.onclick = () => {
+        state.websiteTab = btn.dataset.websiteTab;
+        state.websitePage = 1;
+        renderMain();
+      };
+    });
+
+    const siteSearch = document.getElementById("website-search-input");
+    if (siteSearch) {
+      siteSearch.oninput = () => {
+        state.websiteSearch = siteSearch.value;
+        state.websitePage = 1;
+        renderMain();
+        const nextInp = document.getElementById("website-search-input");
+        if (nextInp) {
+          nextInp.focus();
+          nextInp.setSelectionRange(nextInp.value.length, nextInp.value.length);
+        }
+      };
+    }
+
+    const siteSelectAll = document.getElementById("site-select-all");
+    if (siteSelectAll) {
+      siteSelectAll.onchange = () => {
+        const visibleIds = Array.from(document.querySelectorAll("[data-site-select]")).map((el) => el.dataset.siteSelect);
+        if (siteSelectAll.checked) {
+          state.websiteSelected = Array.from(new Set([...(state.websiteSelected || []), ...visibleIds]));
+        } else {
+          state.websiteSelected = (state.websiteSelected || []).filter((id) => !visibleIds.includes(id));
+        }
+        renderMain();
+      };
+    }
+
+    document.querySelectorAll("[data-site-select]").forEach((chk) => {
+      chk.onchange = () => {
+        const id = chk.dataset.siteSelect;
+        const set = new Set(state.websiteSelected || []);
+        if (chk.checked) set.add(id);
+        else set.delete(id);
+        state.websiteSelected = Array.from(set);
+        renderMain();
+      };
+    });
+
+    const btnBatchDelSites = document.getElementById("btn-batch-del-sites");
+    if (btnBatchDelSites) {
+      btnBatchDelSites.onclick = async () => {
+        const sel = new Set(state.websiteSelected || []);
+        if (!sel.size) return;
+        state.websites = state.websites.filter((w) => !sel.has(w.id));
+        state.websiteSelected = [];
+        await appendAuditEvent("vbcadmin", "SITE_BATCH_DELETE", `${sel.size} sites`);
+        renderAll();
+        showToast(txt(`Đã xóa ${sel.size} dự án`, `Deleted ${sel.size} projects`), "warn");
+      };
+    }
+
+    const btnSitePrev = document.getElementById("btn-site-prev");
+    if (btnSitePrev) btnSitePrev.onclick = () => { state.websitePage = Math.max(1, (state.websitePage || 1) - 1); renderMain(); };
+    const btnSiteNext = document.getElementById("btn-site-next");
+    if (btnSiteNext) btnSiteNext.onclick = () => { state.websitePage = (state.websitePage || 1) + 1; renderMain(); };
+
+    const btnSiteStats = document.getElementById("btn-site-stats");
+    if (btnSiteStats) btnSiteStats.onclick = () => { state.activeModule = "monitor"; renderAll(); };
+    const btnSitePm2 = document.getElementById("btn-site-pm2");
+    if (btnSitePm2) btnSitePm2.onclick = () => showToast(txt("Supervisor / PM2: 4 tiến trình đang chạy ổn định.", "Supervisor / PM2: 4 processes running."), "ok");
+    const btnSiteDefault = document.getElementById("btn-site-default");
+    if (btnSiteDefault) {
+      btnSiteDefault.onclick = () => {
+        openModal({
+          title: txt("Trang mặc định (Default Page)", "Default Server Page"),
+          bodyHtml: `<p style="font-size:13px;color:var(--text-muted)">${txt("Trang trả về khi truy cập trực tiếp IP máy chủ (198.51.100.10) không khớp tên miền.", "Served when accessing VPS IP (198.51.100.10) directly without a matching host header.")}</p><textarea class="form-control mono" rows="6">&lt;h1&gt;444 Connection Closed - Zero-Trust Origin&lt;/h1&gt;</textarea>`,
+          footerHtml: `<button type="button" class="btn btn-sm btn-primary" id="btn-modal-cancel">${t("common.close")}</button>`
+        });
+        document.getElementById("btn-modal-cancel").onclick = closeModal;
+      };
+    }
+
+    document.querySelectorAll("[data-site-stats]").forEach((btn) => {
+      btn.onclick = () => {
+        const site = state.websites.find((w) => w.id === btn.dataset.siteStats);
+        if (!site) return;
+        openModal({
+          title: `${txt("Thống kê lưu lượng", "Traffic Statistics")} - ${site.domain}`,
+          bodyHtml: `<div class="waf-stats-4"><div class="waf-stat-card"><div class="waf-stat-label">Requests (24h)</div><div class="waf-stat-num">${Number(site.requests || 0).toLocaleString()}</div></div><div class="waf-stat-card"><div class="waf-stat-label">2xx OK</div><div class="waf-stat-num" style="color:var(--ok)">99.4%</div></div><div class="waf-stat-card"><div class="waf-stat-label">4xx / 5xx</div><div class="waf-stat-num">0.6%</div></div><div class="waf-stat-card"><div class="waf-stat-label">Avg Latency</div><div class="waf-stat-num">18ms</div></div></div>`,
+          footerHtml: `<button type="button" class="btn btn-sm btn-primary" id="btn-modal-cancel">${t("common.close")}</button>`
+        });
+        document.getElementById("btn-modal-cancel").onclick = closeModal;
+      };
+    });
+
+    document.querySelectorAll("[data-site-conf]").forEach((btn) => {
+      btn.onclick = () => {
+        const siteId = btn.dataset.siteConf;
+        const initialTab = btn.dataset.siteTab || "domain";
+        if (window.VBCPanelViews && typeof window.VBCPanelViews.openSiteSettingsModal === "function") {
+          window.VBCPanelViews.openSiteSettingsModal(getViewsCtx(), siteId, initialTab);
+        } else {
+          openSiteDeployModal(siteId);
+        }
+      };
+    });
+
+    document.querySelectorAll("[data-del-site]").forEach((btn) => {
+      btn.onclick = async () => {
+        const site = state.websites.find((w) => w.id === btn.dataset.delSite);
+        if (!site) return;
+        state.websites = state.websites.filter((w) => w.id !== site.id);
+        state.websiteSelected = (state.websiteSelected || []).filter((id) => id !== site.id);
+        await appendAuditEvent("vbcadmin", "SITE_DELETE", site.domain);
+        renderAll();
+        showToast(`${txt("Đã xóa", "Deleted")}: ${site.domain}`, "warn");
+      };
+    });
 
     document.querySelectorAll("[data-freeze-site]").forEach((chk) => {
       chk.onchange = async () => {
@@ -2792,6 +3203,77 @@
         renderMain();
       };
     }
+    const btnTermFullscreen = document.getElementById("btn-term-fullscreen");
+    if (btnTermFullscreen) {
+      btnTermFullscreen.onclick = () => {
+        state.terminal.fullscreen = !state.terminal.fullscreen;
+        renderMain();
+      };
+    }
+    const btnTermSideToggle = document.getElementById("btn-term-side-toggle");
+    if (btnTermSideToggle) {
+      btnTermSideToggle.onclick = () => {
+        state.terminal.sideOpen = !state.terminal.sideOpen;
+        renderMain();
+      };
+    }
+    document.querySelectorAll("[data-term-side-tab]").forEach((btn) => {
+      btn.onclick = () => {
+        state.terminal.sideTab = btn.dataset.termSideTab;
+        renderMain();
+      };
+    });
+    document.querySelectorAll("[data-term-session]").forEach((tab) => {
+      tab.onclick = (e) => {
+        if (e.target && e.target.dataset && e.target.dataset.termClose) return;
+        state.terminal.activeSession = tab.dataset.termSession;
+        renderMain();
+      };
+    });
+    document.querySelectorAll("[data-term-close]").forEach((btn) => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const id = btn.dataset.termClose;
+        state.terminal.sessions = (state.terminal.sessions || []).filter((s) => s.id !== id);
+        if (state.terminal.activeSession === id && state.terminal.sessions.length) {
+          state.terminal.activeSession = state.terminal.sessions[0].id;
+        }
+        renderMain();
+      };
+    });
+    const btnTermAddSession = document.getElementById("btn-term-add-session");
+    if (btnTermAddSession) {
+      btnTermAddSession.onclick = () => {
+        const idx = (state.terminal.sessions || []).length + 1;
+        const id = `sess-${Date.now()}`;
+        state.terminal.sessions.push({
+          id,
+          labelVi: `Phiên cục bộ #${idx} (198.51.100.10)`,
+          labelEn: `Local Session #${idx} (198.51.100.10)`,
+          host: "198.51.100.10",
+          user: "vbcadmin"
+        });
+        state.terminal.activeSession = id;
+        renderMain();
+      };
+    }
+    document.querySelectorAll("[data-ssh-connect]").forEach((btn) => {
+      btn.onclick = () => {
+        const host = (state.terminal.sshHosts || []).find((h) => h.id === btn.dataset.sshConnect);
+        if (!host) return;
+        const id = `sess-${Date.now()}`;
+        state.terminal.sessions.push({
+          id,
+          labelVi: `${host.name} (${host.host})`,
+          labelEn: `${host.name} (${host.host})`,
+          host: host.host,
+          user: host.user
+        });
+        state.terminal.activeSession = id;
+        state.terminal.lines.push({ cls: "term-line-ok", text: `SSH connected to ${host.user}@${host.host}:${host.port}` });
+        renderMain();
+      };
+    });
     const btnTermTranslate = document.getElementById("btn-term-ai-translate");
     if (btnTermTranslate) {
       btnTermTranslate.onclick = () => {
